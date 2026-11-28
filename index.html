@@ -788,7 +788,7 @@ function drawChartInto(sym){
     if(hov){const d=new Date(hov.t);
       cm.innerHTML='<b>'+etp(d).date.slice(5)+' '+TFMT.format(d)+'</b> · O '+f(hov.o)+' H '+f(hov.h)+' L '+f(hov.l)+' C <span class="'+(hov.c>=hov.o?'up':'dn')+'">'+f(hov.c)+'</span> · Vol '+(hov.v==null?'–':hov.v)}
     else cm.innerHTML='Last '+f(all[all.length-1].c)+' · <span class="'+(bull?'ok':'no')+'">cloud '+(bull?'green (bullish)':'red (bearish)')+'</span> · showing '+n+' of '+all.length+' bars · touch or hover for crosshair, pinch / wheel / Zoom to scale'+
-      (c.mode==='opt'?'<br>Option bars only print when trades occur, so thin contracts look choppy. Use the stock view to read the underlying trend.':'');
+      (c.mode==='opt'?'<br>':'');
   }
 }
 window.addEventListener('resize',()=>{for(const s in ST.chart)drawChartInto(s)});
