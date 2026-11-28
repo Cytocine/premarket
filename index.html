@@ -233,7 +233,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 const DATA='https://data.alpaca.markets';
-const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,GOOGL,AVGO,NFLX',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
+const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,SPY,QQQ,IWM,JPM,XOM,BABA',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=Object.assign({},DEF,ld('pmp_s',{}));
