@@ -98,6 +98,42 @@ details.sec>summary{font-size:13px;text-transform:uppercase;letter-spacing:.06em
 tr.sel td.nm{color:var(--tx)}
 #detail:empty{display:none}
 #picks .row{margin:0}
+/* ---------- visual refresh ---------- */
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:6px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"›";font-size:16px;line-height:1;transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+.idx{border:1px solid var(--line)}
+.idx.up{background:rgba(34,197,94,.10);border-color:rgba(34,197,94,.35)}.idx.up span{color:var(--up)}
+.idx.dn{background:rgba(239,68,68,.10);border-color:rgba(239,68,68,.35)}.idx.dn span{color:var(--dn)}
+.idx span{font-size:17px}
+.card.pc{--c:var(--acc);padding:14px;border:1px solid var(--line);border-left:4px solid var(--c);background:linear-gradient(180deg,var(--panel2),var(--panel) 70%);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.card.pc.vA{--c:var(--up)}.card.pc.vB{--c:var(--warn)}.card.pc.vS{--c:var(--dn)}
+.pc .hd{display:flex;align-items:center;gap:10px}
+.pc .nm1{flex:1;min-width:0}
+.pc .nm1 .tk{display:block;font-size:20px;line-height:1.1}
+.pc .px1{font-size:13px;margin-top:2px}
+.ring{--p:0;width:48px;height:48px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#243044 0);display:grid;place-items:center;flex:none}
+.ring b{width:38px;height:38px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:15px}
+.vd{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--c);color:var(--c);letter-spacing:.04em}
+.pc .x{min-height:34px;width:34px;padding:0;border-radius:50%;flex:none}
+.pc .st{font-size:12px;color:var(--mut);margin:8px 0 2px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.tiles>div{background:rgba(255,255,255,.04);border-radius:10px;padding:7px 4px;text-align:center;font-weight:700;font-size:15px}
+.tiles small{display:block;color:var(--mut);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
+.pc .chips{margin:0 0 6px}
+.pp{border-radius:12px;padding:8px 10px;margin:6px 0;background:rgba(255,255,255,.04);border-left:4px solid var(--up)}
+.pp.s{border-left-color:var(--dn)}
+.pp .t{font-size:12px;font-weight:700;letter-spacing:.05em;margin-bottom:6px}
+.pp .t.l{color:var(--up)}.pp .t.s{color:var(--dn)}
+.pp .v{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.pp .v div{font-weight:700;font-size:14px}
+.pp .v small{display:block;color:var(--mut);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.pp .v i{display:block;font-style:normal;color:var(--mut);font-size:10px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;gap:8px;align-items:center;margin:10px 0 0}
+.seg .grow{flex:1;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg .grow button{flex:1;border:0;border-radius:0;background:var(--panel2)}
+.seg .grow button.pri{background:var(--acc)}
 /* ---------- PWA / mobile additions ---------- */
 html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 body{min-height:100vh;min-height:100dvh;-webkit-touch-callout:none}
@@ -159,12 +195,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <p class="muted" style="font-size:12px">Keys are stored only on this device (localStorage) and sent only to Alpaca. An installed app keeps its own storage, so enter them again after installing. Use a read-only / paper key if you can.</p>
 </div>
 
-<h2>1 · Market backdrop</h2>
-<div class="panel">
-  <div class="grid g3" id="idx"></div>
-  <label>Events today (data, Fed speakers, earnings)</label>
-  <textarea id="notes" rows="2" placeholder="e.g. 8:30 CPI · NVDA earnings after close"></textarea>
-</div>
+<details class="sec" id="bd">
+  <summary>1 · Market backdrop</summary>
+  <div class="panel">
+    <div class="grid g3" id="idx"></div>
+    <label>Events today (data, Fed speakers, earnings)</label>
+    <textarea id="notes" rows="2" placeholder="e.g. 8:30 CPI · NVDA earnings after close"></textarea>
+  </div>
+</details>
 
 <h2>2 · Today's 1–2 picks</h2>
 <div id="picks"></div>
@@ -183,10 +221,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <div class="panel" id="disc"></div>
 </details>
 
+<p class="muted" style="font-size:12px;margin-top:20px">Decision-support only, not financial advice. Pre-market scoring is only as good as your data feed: IEX shows a small slice of pre-market volume, so use relative numbers, not absolute ones.</p>
+
 <script>
 'use strict';
 const DATA='https://data.alpaca.markets';
-const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,NFLX,SPY,QQQ,IWM,JPM',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
+const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,GOOGL,AVGO,NFLX',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=Object.assign({},DEF,ld('pmp_s',{}));
@@ -400,7 +440,7 @@ function render(){
   $('#ses').textContent=ST.session?'· '+ST.session:'';
   const p=PH[ST.phase];
   $('#banner').innerHTML='<div class="banner '+p[1]+'">'+p[0]+'</div>';
-  $('#idx').innerHTML=['SPY','QQQ','IWM'].map(s=>{const r=ST.idx[s];return '<div class="idx"><b>'+s+'</b><span class="'+(r&&!r.err?cl(r.chg):'')+'">'+(r&&!r.err?sg(r.chg)+'%':'–')+'</span></div>'}).join('');
+  $('#idx').innerHTML=['SPY','QQQ','IWM'].map(s=>{const r=ST.idx[s];const ok=r&&!r.err;return '<div class="idx '+(ok?(r.chg>=0?'up':'dn'):'')+'"><b>'+s+'</b><span>'+(ok?(r.chg>=0?'▲ ':'▼ ')+sg(r.chg)+'%':'–')+'</span></div>'}).join('');
   const picks=(pins.length?pins.filter(s=>ST.res[s]&&!ST.res[s].err):ST.order.filter(s=>ST.res[s].verdict!=='Skip').slice(0,2));
   $('#picks').innerHTML=picks.length?'<div class="row">'+picks.map(s=>{const r=ST.res[s];return '<button class="sm" data-act="sel" data-s="'+s+'"><b>'+s+'</b> <span class="'+cl(r.chg)+'">'+sg(r.chg)+'%</span> <span class="'+(r.verdict==='A'?'A':r.verdict==='B'?'B':'S')+'">'+r.score+' · '+r.verdict+'</span></button>'}).join('')+'</div><div class="muted" style="font-size:12px;margin-top:6px">Tap a name to open its plan and options.</div>':'<div class="panel muted">No name passes the filters right now. That is a valid answer: no setup, no trade.</div>';
   renderWL();
@@ -410,35 +450,36 @@ function render(){
 function chips(r){return '<div class="chips">'+r.flags.map(x=>'<span class="chip '+x[1]+'">'+x[0]+'</span>').join('')+'</div>'}
 const defSide=r=>r.bias==='short'?'put':'call';
 function detailCard(r){
-  const arrow=r.bias==='long'?'▲':r.bias==='short'?'▼':'◆';
   const mx={gap:25,rvol:25,room:20,stretch:10,align:10,liq:10};
-  const nm={gap:'Catalyst',rvol:'Rel. vol',room:'Room',stretch:'Not stretched',align:'Mkt align',liq:'Liquidity'};
-  const bars=Object.keys(mx).map(k=>'<div><span>'+nm[k]+'</span><u><i style="width:'+(r.sc[k]/mx[k]*100)+'%"></i></u><em>'+f(r.sc[k],0)+'</em></div>').join('');
+  const nmx={gap:'Catalyst',rvol:'Rel. vol',room:'Room',stretch:'Not stretched',align:'Mkt align',liq:'Liquidity'};
+  const bars=Object.keys(mx).map(k=>'<div><span>'+nmx[k]+'</span><u><i style="width:'+(r.sc[k]/mx[k]*100)+'%"></i></u><em>'+f(r.sc[k],0)+'</em></div>').join('');
   const ladder=[...r.levels,{n:'PRICE',v:r.price,px:1}].sort((a,b)=>b.v-a.v).map(x=>'<div class="'+(x.px?'px':'')+'"><span>'+x.n+'</span><span>'+f(x.v)+'</span></div>').join('');
   const L=r.plan;
-  const pl=side=>{
-    const long=side==='L';
+  const pp=long=>{
     const trig=long?L.trigL:L.trigS,tn=long?L.trigLn:L.trigSn,stop=long?L.stopL:L.stopS,tg=long?L.tgtL:L.tgtS,rr=long?L.rrL:L.rrS;
-    return '<div class="pl '+(long?'long':'short')+'"><b>'+(long?'▲ CALLS':'▼ PUTS')+'</b> if a 5m candle closes and holds '+(long?'above':'below')+' <b>'+f(trig)+'</b> ('+tn+').<br>'+
-      'Stop: 5m close back '+(long?'below':'above')+' '+f(trig)+' (~'+f(stop)+'). Target: '+(tg?f(tg.v)+' ('+tg.n+')':'open air')+(rr?' · R:R ≈ '+f(rr,1):'')+'</div>';
+    return '<div class="pp '+(long?'':'s')+'"><div class="t '+(long?'l':'s')+'">'+(long?'▲ CALLS':'▼ PUTS')+' · 5m close '+(long?'above':'below')+'</div><div class="v">'+
+      '<div><small>Trigger</small>'+f(trig)+'<i>'+tn+'</i></div>'+
+      '<div><small>Stop</small>'+f(stop)+'<i>&nbsp;</i></div>'+
+      '<div><small>Target</small>'+(tg?f(tg.v):'open')+'<i>'+(tg?tg.n:'air')+'</i></div>'+
+      '<div><small>R:R</small>'+(rr?f(rr,1):'–')+'<i>&nbsp;</i></div></div></div>';
   };
+  const plan=r.bias==='long'?pp(true):r.bias==='short'?pp(false):pp(true)+pp(false);
   const pinned=pins.includes(r.sym),sd=optSide[r.sym]||defSide(r);
-  return '<div class="card plan top" style="margin-top:10px">'+
-  '<div class="ch"><span class="tk">'+r.sym+'</span><span class="'+cl(r.chg)+'">'+arrow+' '+f(r.price)+' ('+sg(r.chg)+'%)</span><span class="sc '+(r.verdict==='A'?'A':r.verdict==='B'?'B':'S')+'">'+r.score+' · '+r.verdict+'</span><button class="sm" data-act="close" aria-label="Close card">✕</button></div>'+
-  '<div class="mt">'+
-  '<div><small>Gap</small>'+sg(r.open?r.gap:r.chg)+'%</div>'+
-  '<div><small>RVol (to now)</small>'+(r.rvol==null?'–':f(r.rvol,1)+'x')+'</div>'+
-  '<div><small>ATR used</small>'+f(r.used*100,0)+'%</div>'+
-  '<div><small>Next up</small>'+(r.up?f(r.up.v)+' <span class="muted">'+r.up.n+'</span>':'open air')+'</div>'+
-  '<div><small>Next down</small>'+(r.dn?f(r.dn.v)+' <span class="muted">'+r.dn.n+'</span>':'open air')+'</div>'+
-  '<div><small>Spread</small>'+(r.spreadPct==null?'–':f(r.spreadPct,2)+'%')+'</div></div>'+
-  chips(r)+
-  '<div class="banner" style="margin:6px 0">'+r.state+'<br><span class="muted">'+r.dte+' · Checklist '+checksFor(r).filter(x=>x[1]===true).length+'/8</span></div>'+
-  pl('L')+pl('S')+
-  '<div class="muted" style="font-size:12px">Enter on the first pullback to VWAP'+(r.vwap?' ('+f(r.vwap)+')':'')+' or the trigger, not on the break candle. ATR(14) = '+f(r.atr)+'.</div>'+
-  '<details><summary>Score breakdown &amp; level ladder</summary><div class="bars">'+bars+'</div><div class="lad" style="margin-top:8px">'+ladder+'</div></details>'+
-  '<div class="row"><button class="sm '+(sd==='call'?'pri':'')+'" data-act="opt" data-s="'+r.sym+'" data-t="call">Calls</button><button class="sm '+(sd==='put'?'pri':'')+'" data-act="opt" data-s="'+r.sym+'" data-t="put">Puts</button><button class="sm" data-act="pin" data-s="'+r.sym+'">'+(pinned?'Unpin':'Pin as pick')+'</button></div>'+
-  '<div id="opt-'+r.sym+'"></div><div id="ch-'+r.sym+'"></div></div>';
+  const vc=r.verdict==='A'?'A':r.verdict==='B'?'B':'S';
+  const bad=r.flags.filter(x=>x[1]==='b').slice(0,3).map(x=>'<span class="chip b">'+x[0]+'</span>').join('');
+  const gv=r.open?r.gap:r.chg;
+  return '<div class="card pc v'+vc+'" style="margin-top:10px">'+
+  '<div class="hd"><div class="nm1"><span class="tk">'+r.sym+'</span><div class="px1"><b>'+f(r.price)+'</b> <span class="'+cl(r.chg)+'">'+(r.chg>=0?'▲':'▼')+' '+sg(r.chg)+'%</span></div></div>'+
+  '<span class="vd">'+(r.verdict==='Skip'?'SKIP':r.verdict+' SETUP')+'</span>'+
+  '<div class="ring" style="--p:'+Math.max(0,Math.min(100,r.score))+'"><b>'+r.score+'</b></div>'+
+  '<button class="x" data-act="close" aria-label="Close card">✕</button></div>'+
+  '<div class="st">'+r.state+'</div>'+
+  '<div class="tiles"><div><small>Gap</small><span class="'+cl(gv)+'">'+sg(gv)+'%</span></div><div><small>RVol</small>'+(r.rvol==null?'–':f(r.rvol,1)+'x')+'</div><div><small>Range used</small>'+f(r.used*100,0)+'%</div></div>'+
+  (bad?'<div class="chips">'+bad+'</div>':'')+
+  plan+
+  '<div class="seg"><div class="grow"><button class="'+(sd==='call'?'pri':'')+'" data-act="opt" data-s="'+r.sym+'" data-t="call">Calls</button><button class="'+(sd==='put'?'pri':'')+'" data-act="opt" data-s="'+r.sym+'" data-t="put">Puts</button></div><button class="sm" data-act="pin" data-s="'+r.sym+'">'+(pinned?'★ Pinned':'☆ Pin')+'</button></div>'+
+  '<div id="opt-'+r.sym+'"></div><div id="ch-'+r.sym+'"></div>'+
+  '<details><summary>Details</summary><div class="bars">'+bars+'</div><div class="lad" style="margin-top:8px">'+ladder+'</div></details></div>';
 }
 function renderDetail(fresh){
   const box=$('#detail'),r=selSym&&ST.res[selSym];
@@ -492,7 +533,7 @@ async function loadOpt(sym,type){
       const qty=Math.floor(S.maxRisk/(x.mid*100*S.stopPct/100));
       return '<tr data-act="chart" data-s="'+sym+'" data-occ="'+x.occ+'"><td>'+dayDiff(t0,x.exp)+'D<br><span class="muted" style="font-size:10px">'+x.exp.slice(5)+'</span></td><td>'+f(x.strike)+'</td><td>'+f(x.bid)+'</td><td>'+f(x.ask)+'</td><td class="'+(x.spr>10?'dn':x.spr<=5?'up':'warn')+'">'+f(x.spr,1)+'</td><td>'+f(x.delta,2)+'</td><td>'+(x.iv?f(x.iv*100,0)+'%':'–')+'</td><td>'+x.vol.toLocaleString()+'</td><td>'+qty+'</td></tr>';
     }).join('')+'</table></div></div>';
-    html+='<div class="muted" style="font-size:11px;margin-top:6px">'+MINVOL.toLocaleString()+' '+(S.optfeed==='indicative'?'':'')+'</div>';
+    html+='<div class="muted" style="font-size:11px;margin-top:6px">Tap a row to chart it · volume ≥ '+MINVOL.toLocaleString()+(S.optfeed==='indicative'?' · indicative quotes':'')+'</div>';
     box.innerHTML=html;ST.opt[sym]=html;
     ST.optSpr[sym]=best.spr;renderWL();
     loadChart(sym,best.occ,null,'opt');
@@ -611,7 +652,7 @@ function renderWL(){
     return '<tr data-act="sel" data-s="'+s+'" class="'+(s===selSym?'sel':'')+'"><td class="nm">'+s+'</td>'+flowCell(r)+stackCells(s)+'</tr>'}).join('');
   const bad=Object.values(ST.res).filter(r=>r.err).map(r=>r.sym+' ('+r.err+')');
   $('#mx').innerHTML=ST.order.length?(rows?'<table><tr><th>Name</th><th>Flow 10m</th><th>Calls</th><th>Puts</th><th>Read</th></tr>'+rows+'</table>':'<div class="muted" style="padding:6px 2px">Nothing aligned right now: every name reads MIXED.</div>')+
-    '<div class="muted" style="font-size:11px;margin-top:8px">'+(hid?' ('+hid+' hidden)':'')+'.'+(bad.length?'<br>No data: '+bad.join(', '):'')+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
+    '<div class="muted" style="font-size:11px;margin-top:8px">Tap a name for its card · BULL = calls ▲ puts ▼, BEAR = the reverse'+(hid?' · '+hid+' mixed hidden':'')+(bad.length?'<br>No data: '+bad.join(', '):'')+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
 }
 
 /* ---------- option / stock chart with EMA10-EMA20 cloud ---------- */
@@ -623,7 +664,7 @@ function chartShell(sym,c){
   const md=[['opt','Option'],['stk','Stock']].map(m=>'<button class="sm '+(c.mode===m[0]?'pri':'')+'" data-act="chmode" data-s="'+sym+'" data-v="'+m[0]+'">'+m[1]+'</button>').join('');
   return '<div class="chwrap"><div class="row">'+md+tf+'<button class="sm" data-act="chre" data-s="'+sym+'">↻</button></div>'+
     '<div class="row" style="margin:0 0 6px"><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="out" aria-label="Zoom out">Zoom −</button><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="in" aria-label="Zoom in">Zoom +</button><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="left" aria-label="Earlier bars">◀</button><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="right" aria-label="Later bars">▶</button><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="fit">Reset</button></div>'+
-    '<div style="font-size:13px;font-weight:600;margin-bottom:4px">'+(c.mode==='opt'?occLabel(c.occ):sym+' (stock)')+' · trend cloud</div>'+
+    '<div style="font-size:13px;font-weight:600;margin-bottom:4px">'+(c.mode==='opt'?occLabel(c.occ):sym+' (stock)')+'</div>'+
     '<canvas id="cv-'+sym+'" class="cv"></canvas><div id="cm-'+sym+'" class="muted" style="font-size:12px;margin-top:4px"></div></div>';
 }
 async function loadChart(sym,occ,tf,mode){
@@ -785,8 +826,7 @@ function drawChartInto(sym){
     const L=n-1,bull=e10[L]>e20[L];
     if(hov){const d=new Date(hov.t);
       cm.innerHTML='<b>'+etp(d).date.slice(5)+' '+TFMT.format(d)+'</b> · O '+f(hov.o)+' H '+f(hov.h)+' L '+f(hov.l)+' C <span class="'+(hov.c>=hov.o?'up':'dn')+'">'+f(hov.c)+'</span> · Vol '+(hov.v==null?'–':hov.v)}
-    else cm.innerHTML='Last '+f(all[all.length-1].c)+' · <span class="'+(bull?'ok':'no')+'">cloud '+(bull?'green (bullish)':'red (bearish)')+'</span> · showing '+n+' of '+all.length+' bars · '+
-      (c.mode==='opt'?'<br>':'');
+    else cm.innerHTML='Last '+f(all[all.length-1].c)+' · <span class="'+(bull?'ok':'no')+'">cloud '+(bull?'green':'red')+'</span> · '+n+'/'+all.length+' bars';
   }
 }
 window.addEventListener('resize',()=>{for(const s in ST.chart)drawChartInto(s)});
