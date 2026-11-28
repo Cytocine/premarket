@@ -134,6 +134,10 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .seg .grow{flex:1;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg .grow button{flex:1;border:0;border-radius:0;background:var(--panel2)}
 .seg .grow button.pri{background:var(--acc)}
+.piv{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 2px}
+.pvt{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pvt.u{color:var(--up);border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.12)}
+.pvt.d{color:var(--dn);border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.12)}
 /* ---------- PWA / mobile additions ---------- */
 html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 body{min-height:100vh;min-height:100dvh;-webkit-touch-callout:none}
@@ -453,7 +457,8 @@ function detailCard(r){
   const mx={gap:25,rvol:25,room:20,stretch:10,align:10,liq:10};
   const nmx={gap:'Catalyst',rvol:'Rel. vol',room:'Room',stretch:'Not stretched',align:'Mkt align',liq:'Liquidity'};
   const bars=Object.keys(mx).map(k=>'<div><span>'+nmx[k]+'</span><u><i style="width:'+(r.sc[k]/mx[k]*100)+'%"></i></u><em>'+f(r.sc[k],0)+'</em></div>').join('');
-  const ladder=[...r.levels,{n:'PRICE',v:r.price,px:1}].sort((a,b)=>b.v-a.v).map(x=>'<div class="'+(x.px?'px':'')+'"><span>'+x.n+'</span><span>'+f(x.v)+'</span></div>').join('');
+  const SH={'Prev High':'PDH','Prev Low':'PDL','Prev Close':'PDC','5D High':'5D H','5D Low':'5D L','20D High':'20D H','20D Low':'20D L','Daily EMA200':'D200','PM High':'PMH','PM Low':'PML'};
+  const piv='<div class="piv">'+[...r.levels].sort((a,b)=>b.v-a.v).map(x=>{const dp=(r.price/x.v-1)*100,t=Math.abs(dp)<0.05?'e':dp>0?'u':'d';return '<span class="pvt '+t+'" title="'+x.n+' '+f(x.v)+' ('+sg(dp,1)+'%)">'+(SH[x.n]||x.n)+' '+(t==='u'?'▲':t==='d'?'▼':'●')+'</span>'}).join('')+'</div>';
   const L=r.plan;
   const pp=long=>{
     const trig=long?L.trigL:L.trigS,tn=long?L.trigLn:L.trigSn,stop=long?L.stopL:L.stopS,tg=long?L.tgtL:L.tgtS,rr=long?L.rrL:L.rrS;
@@ -473,13 +478,14 @@ function detailCard(r){
   '<span class="vd">'+(r.verdict==='Skip'?'SKIP':r.verdict+' SETUP')+'</span>'+
   '<div class="ring" style="--p:'+Math.max(0,Math.min(100,r.score))+'"><b>'+r.score+'</b></div>'+
   '<button class="x" data-act="close" aria-label="Close card">✕</button></div>'+
+  piv+
   '<div class="st">'+r.state+'</div>'+
   '<div class="tiles"><div><small>Gap</small><span class="'+cl(gv)+'">'+sg(gv)+'%</span></div><div><small>RVol</small>'+(r.rvol==null?'–':f(r.rvol,1)+'x')+'</div><div><small>Range used</small>'+f(r.used*100,0)+'%</div></div>'+
   (bad?'<div class="chips">'+bad+'</div>':'')+
   plan+
   '<div class="seg"><div class="grow"><button class="'+(sd==='call'?'pri':'')+'" data-act="opt" data-s="'+r.sym+'" data-t="call">Calls</button><button class="'+(sd==='put'?'pri':'')+'" data-act="opt" data-s="'+r.sym+'" data-t="put">Puts</button></div><button class="sm" data-act="pin" data-s="'+r.sym+'">'+(pinned?'★ Pinned':'☆ Pin')+'</button></div>'+
   '<div id="opt-'+r.sym+'"></div><div id="ch-'+r.sym+'"></div>'+
-  '<details><summary>Details</summary><div class="bars">'+bars+'</div><div class="lad" style="margin-top:8px">'+ladder+'</div></details></div>';
+  '<details><summary>Score breakdown</summary><div class="bars">'+bars+'</div></details></div>';
 }
 function renderDetail(fresh){
   const box=$('#detail'),r=selSym&&ST.res[selSym];
