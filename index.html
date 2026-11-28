@@ -94,6 +94,10 @@ details.sec>summary{font-size:13px;text-transform:uppercase;letter-spacing:.06em
 #set{display:none}
 #set.open{display:block}
 
+.mx td.nm{color:var(--acc);font-weight:700;text-decoration:underline dotted;text-underline-offset:3px}
+tr.sel td.nm{color:var(--tx)}
+#detail:empty{display:none}
+#picks .row{margin:0}
 /* ---------- PWA / mobile additions ---------- */
 html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 body{min-height:100vh;min-height:100dvh;-webkit-touch-callout:none}
@@ -163,11 +167,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 
 <h2>2 · Today's 1–2 picks</h2>
-<div id="picks" class="grid cards"></div>
+<div id="picks"></div>
 
 <h2>3 · Watchlist: checklist &amp; ranking</h2>
 <div class="panel tw mx" id="mx"></div>
-<div id="wl" class="grid cards"></div>
+<div id="detail"></div>
 
 <details class="sec">
   <summary>4 · Pre-market checklist (tap to open)</summary>
@@ -184,13 +188,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 const DATA='https://data.alpaca.markets';
-const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,GOOGL,SPY,QQQ,IWM,XOM,NFLX,JPM',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
+const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,GOOGL,AVGO,NFLX',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=Object.assign({},DEF,ld('pmp_s',{}));
 let pins=ld('pmp_pins',[]);
 let ST={res:{},idx:{},session:'',live:false,phase:'closed',order:[],opt:{},chart:{},optSpr:{},stack:{},stackMsg:''};
 let timer=null;
+let selSym=null;const optSide={};const MINVOL=1000;
 const $=s=>document.querySelector(s);
 
 /* ---------- time helpers ---------- */
@@ -399,22 +404,29 @@ function render(){
   $('#banner').innerHTML='<div class="banner '+p[1]+'">'+p[0]+'</div>';
   $('#idx').innerHTML=['SPY','QQQ','IWM'].map(s=>{const r=ST.idx[s];return '<div class="idx"><b>'+s+'</b><span class="'+(r&&!r.err?cl(r.chg):'')+'">'+(r&&!r.err?sg(r.chg)+'%':'–')+'</span></div>'}).join('');
   const picks=(pins.length?pins.filter(s=>ST.res[s]&&!ST.res[s].err):ST.order.filter(s=>ST.res[s].verdict!=='Skip').slice(0,2));
-  const pk=$('#picks');
-  pk.innerHTML=picks.length?picks.map(s=>planCard(ST.res[s])).join(''):'<div class="panel muted">No name passes the filters right now. That is a valid answer: no setup, no trade.</div>';
-  for(const s of picks){if(ST.opt[s]){const b=document.getElementById('opt-'+s);if(b)b.innerHTML=ST.opt[s]}restoreChart(s)}
+  $('#picks').innerHTML=picks.length?'<div class="row">'+picks.map(s=>{const r=ST.res[s];return '<button class="sm" data-act="sel" data-s="'+s+'"><b>'+s+'</b> <span class="'+cl(r.chg)+'">'+sg(r.chg)+'%</span> <span class="'+(r.verdict==='A'?'A':r.verdict==='B'?'B':'S')+'">'+r.score+' · '+r.verdict+'</span></button>'}).join('')+'</div><div class="muted" style="font-size:12px;margin-top:6px">Tap a name to open its plan and options.</div>':'<div class="panel muted">No name passes the filters right now. That is a valid answer: no setup, no trade.</div>';
   renderWL();
+  renderDetail();
   renderDisc();
 }
 function chips(r){return '<div class="chips">'+r.flags.map(x=>'<span class="chip '+x[1]+'">'+x[0]+'</span>').join('')+'</div>'}
-function card(r,i){
+const defSide=r=>r.bias==='short'?'put':'call';
+function detailCard(r){
   const arrow=r.bias==='long'?'▲':r.bias==='short'?'▼':'◆';
   const mx={gap:25,rvol:25,room:20,stretch:10,align:10,liq:10};
   const nm={gap:'Catalyst',rvol:'Rel. vol',room:'Room',stretch:'Not stretched',align:'Mkt align',liq:'Liquidity'};
   const bars=Object.keys(mx).map(k=>'<div><span>'+nm[k]+'</span><u><i style="width:'+(r.sc[k]/mx[k]*100)+'%"></i></u><em>'+f(r.sc[k],0)+'</em></div>').join('');
   const ladder=[...r.levels,{n:'PRICE',v:r.price,px:1}].sort((a,b)=>b.v-a.v).map(x=>'<div class="'+(x.px?'px':'')+'"><span>'+x.n+'</span><span>'+f(x.v)+'</span></div>').join('');
-  const pinned=pins.includes(r.sym);
-  return '<div class="card '+(i<2&&r.verdict!=='Skip'?'top':'')+'">'+
-  '<div class="ch"><span class="tk">'+r.sym+'</span><span class="'+cl(r.chg)+'">'+arrow+' '+f(r.price)+' ('+sg(r.chg)+'%)</span><span class="sc '+(r.verdict==='A'?'A':r.verdict==='B'?'B':'S')+'">'+r.score+' · '+r.verdict+'</span></div>'+
+  const L=r.plan;
+  const pl=side=>{
+    const long=side==='L';
+    const trig=long?L.trigL:L.trigS,tn=long?L.trigLn:L.trigSn,stop=long?L.stopL:L.stopS,tg=long?L.tgtL:L.tgtS,rr=long?L.rrL:L.rrS;
+    return '<div class="pl '+(long?'long':'short')+'"><b>'+(long?'▲ CALLS':'▼ PUTS')+'</b> if a 5m candle closes and holds '+(long?'above':'below')+' <b>'+f(trig)+'</b> ('+tn+').<br>'+
+      'Stop: 5m close back '+(long?'below':'above')+' '+f(trig)+' (~'+f(stop)+'). Target: '+(tg?f(tg.v)+' ('+tg.n+')':'open air')+(rr?' · R:R ≈ '+f(rr,1):'')+'</div>';
+  };
+  const pinned=pins.includes(r.sym),sd=optSide[r.sym]||defSide(r);
+  return '<div class="card plan top" style="margin-top:10px">'+
+  '<div class="ch"><span class="tk">'+r.sym+'</span><span class="'+cl(r.chg)+'">'+arrow+' '+f(r.price)+' ('+sg(r.chg)+'%)</span><span class="sc '+(r.verdict==='A'?'A':r.verdict==='B'?'B':'S')+'">'+r.score+' · '+r.verdict+'</span><button class="sm" data-act="close" aria-label="Close card">✕</button></div>'+
   '<div class="mt">'+
   '<div><small>Gap</small>'+sg(r.open?r.gap:r.chg)+'%</div>'+
   '<div><small>RVol (to now)</small>'+(r.rvol==null?'–':f(r.rvol,1)+'x')+'</div>'+
@@ -422,32 +434,29 @@ function card(r,i){
   '<div><small>Next up</small>'+(r.up?f(r.up.v)+' <span class="muted">'+r.up.n+'</span>':'open air')+'</div>'+
   '<div><small>Next down</small>'+(r.dn?f(r.dn.v)+' <span class="muted">'+r.dn.n+'</span>':'open air')+'</div>'+
   '<div><small>Spread</small>'+(r.spreadPct==null?'–':f(r.spreadPct,2)+'%')+'</div></div>'+
-  chips(r)+'<div class="muted" style="font-size:12px">Checklist '+checksFor(r).filter(x=>x[1]===true).length+'/8 · '+r.dte+'</div>'+
-  '<details><summary>Score breakdown &amp; level ladder</summary><div class="bars">'+bars+'</div><div class="lad" style="margin-top:8px">'+ladder+'</div></details>'+
-  '<div class="row"><button class="sm" data-act="pin" data-s="'+r.sym+'">'+(pinned?'Unpin':'Pin as pick')+'</button></div></div>';
-}
-function planCard(r){
-  const L=r.plan,arrow=r.bias==='long'?'▲':r.bias==='short'?'▼':'◆';
-  const pl=(side)=>{
-    const long=side==='L';
-    const trig=long?L.trigL:L.trigS,nm=long?L.trigLn:L.trigSn,stop=long?L.stopL:L.stopS,tg=long?L.tgtL:L.tgtS,rr=long?L.rrL:L.rrS;
-    return '<div class="pl '+(long?'long':'short')+'"><b>'+(long?'▲ CALLS':'▼ PUTS')+'</b> if a 5m candle closes and holds '+(long?'above':'below')+' <b>'+f(trig)+'</b> ('+nm+').<br>'+
-      'Stop: 5m close back '+(long?'below':'above')+' '+f(trig)+' (~'+f(stop)+'). Target: '+(tg?f(tg.v)+' ('+tg.n+')':'open air')+(rr?' · R:R ≈ '+f(rr,1):'')+'</div>';
-  };
-  return '<div class="card plan top">'+
-  '<div class="ch"><span class="tk">'+r.sym+'</span><span class="'+cl(r.chg)+'">'+arrow+' '+f(r.price)+' ('+sg(r.chg)+'%)</span><span class="sc '+(r.verdict==='A'?'A':r.verdict==='B'?'B':'S')+'">'+r.score+' · '+r.verdict+'</span></div>'+
   chips(r)+
-  '<div class="banner" style="margin:6px 0">'+r.state+'<br><span class="muted">'+r.dte+'</span></div>'+
+  '<div class="banner" style="margin:6px 0">'+r.state+'<br><span class="muted">'+r.dte+' · Checklist '+checksFor(r).filter(x=>x[1]===true).length+'/8</span></div>'+
   pl('L')+pl('S')+
   '<div class="muted" style="font-size:12px">Enter on the first pullback to VWAP'+(r.vwap?' ('+f(r.vwap)+')':'')+' or the trigger, not on the break candle. ATR(14) = '+f(r.atr)+'.</div>'+
-  '<div class="row"><button class="sm" data-act="opt" data-s="'+r.sym+'" data-t="call">Load calls</button><button class="sm" data-act="opt" data-s="'+r.sym+'" data-t="put">Load puts</button>'+(pins.includes(r.sym)?'<button class="sm" data-act="pin" data-s="'+r.sym+'">Unpin</button>':'')+'</div>'+
+  '<details><summary>Score breakdown &amp; level ladder</summary><div class="bars">'+bars+'</div><div class="lad" style="margin-top:8px">'+ladder+'</div></details>'+
+  '<div class="row"><button class="sm '+(sd==='call'?'pri':'')+'" data-act="opt" data-s="'+r.sym+'" data-t="call">Calls</button><button class="sm '+(sd==='put'?'pri':'')+'" data-act="opt" data-s="'+r.sym+'" data-t="put">Puts</button><button class="sm" data-act="pin" data-s="'+r.sym+'">'+(pinned?'Unpin':'Pin as pick')+'</button></div>'+
   '<div id="opt-'+r.sym+'"></div><div id="ch-'+r.sym+'"></div></div>';
+}
+function renderDetail(fresh){
+  const box=$('#detail'),r=selSym&&ST.res[selSym];
+  if(!r||r.err){box.innerHTML='';return}
+  box.innerHTML=detailCard(r);
+  const o=document.getElementById('opt-'+selSym);
+  if(ST.opt[selSym]){if(o)o.innerHTML=ST.opt[selSym];restoreChart(selSym)}
+  else if(fresh)loadOpt(selSym,optSide[selSym]||defSide(r));
+  if(fresh)box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 /* ---------- options ---------- */
 async function loadOpt(sym,type){
   const r=ST.res[sym],box=document.getElementById('opt-'+sym);
   if(!r||!box)return;
+  optSide[sym]=type;document.querySelectorAll('#detail [data-act="opt"]').forEach(b=>b.classList.toggle('pri',b.dataset.t===type));
   box.innerHTML='<span class="muted">Loading '+type+'s…</span>';
   try{
     const t0=ST.live?ST.session:(todayET()>ST.session?todayET():ST.session);
@@ -466,21 +475,26 @@ async function loadOpt(sym,type){
         delta:s.greeks?s.greeks.delta:null,iv:s.impliedVolatility,vol:s.dailyBar?s.dailyBar.v:null});
     }
     if(!rows.length){box.innerHTML='<span class="muted">No quoted contracts returned (market closed or no data on this feed).</span>';ST.opt[sym]=box.innerHTML;return}
-    const exps=[...new Set(rows.map(x=>x.exp))].sort();
-    const pick=[exps[0]];const two=exps.find(x=>dayDiff(t0,x)>=2);if(two&&two!==exps[0])pick.push(two);
-    const dsort=(a,b)=>Math.abs(Math.abs(a.delta==null?.45:a.delta)-.45)-Math.abs(Math.abs(b.delta==null?.45:b.delta)-.45);
-    const best=rows.filter(x=>x.exp===pick[0]).sort(dsort)[0];
-    let html='';
-    for(const ex of pick){
-      const dte=dayDiff(t0,ex);
-      const list=rows.filter(x=>x.exp===ex).sort((a,b)=>Math.abs(Math.abs(a.delta==null?.45:a.delta)-.45)-Math.abs(Math.abs(b.delta==null?.45:b.delta)-.45)).slice(0,4).sort((a,b)=>a.strike-b.strike);
-      html+='<div style="margin-top:10px"><b>'+type.toUpperCase()+'S · '+ex+' ('+dte+'DTE)</b><div class="tw"><table><tr><th>Strike</th><th>Bid</th><th>Ask</th><th>Spr%</th><th>Δ</th><th>IV</th><th>Vol</th><th>Qty</th></tr>'+
-      list.map(x=>{
-        const qty=Math.floor(S.maxRisk/(x.mid*100*S.stopPct/100));
-        return '<tr data-act="chart" data-s="'+sym+'" data-occ="'+x.occ+'"><td>'+f(x.strike)+'</td><td>'+f(x.bid)+'</td><td>'+f(x.ask)+'</td><td class="'+(x.spr>10?'dn':x.spr<=5?'up':'warn')+'">'+f(x.spr,1)+'</td><td>'+f(x.delta,2)+'</td><td>'+(x.iv?f(x.iv*100,0)+'%':'–')+'</td><td>'+(x.vol==null?'–':x.vol)+'</td><td>'+qty+'</td></tr>';
-      }).join('')+'</table></div></div>';
+    /* only contracts with >= 1,000 volume; show 2: best for the nearest expiry + best for the next one */
+    const liquid=rows.filter(x=>x.vol!=null&&x.vol>=MINVOL);
+    if(!liquid.length){
+      const nl='<span class="muted">No '+type+' contracts with at least '+MINVOL.toLocaleString()+' volume (0–6 DTE, within 4% of price).'+(rows.length?' '+rows.length+' quoted contracts were below that.':'')+'</span>';
+      box.innerHTML=nl;ST.opt[sym]=nl;delete ST.optSpr[sym];renderWL();return;
     }
-    html+='<div class="muted" style="font-size:11px;margin-top:6px">Tap a row to chart that contract. Nearest-to-0.45-delta strikes. Spread under ~5% is good; over ~10% is a skip. Qty = max risk ÷ (premium × stop %). '+(S.optfeed==='indicative'?'Indicative feed quotes are estimates; confirm bid/ask in your broker.':'')+'</div>';
+    const dsort=(a,b)=>(Math.abs(Math.abs(a.delta==null?.45:a.delta)-.45)-Math.abs(Math.abs(b.delta==null?.45:b.delta)-.45))||(a.spr-b.spr);
+    const exps=[...new Set(liquid.map(x=>x.exp))].sort();
+    const top=ex=>liquid.filter(x=>x.exp===ex).sort(dsort)[0];
+    const picks=[top(exps[0])];
+    const later=exps.find(x=>x!==exps[0]&&dayDiff(t0,x)>=2)||exps.find(x=>x!==exps[0]);
+    if(later)picks.push(top(later));
+    else{const nx=liquid.filter(x=>!picks.includes(x)).sort(dsort)[0];if(nx)picks.push(nx)}
+    const best=picks[0];
+    let html='<div style="margin-top:10px"><b>'+type.toUpperCase()+'S · '+picks.length+' contract'+(picks.length>1?'s':'')+', volume ≥ '+MINVOL.toLocaleString()+'</b><div class="tw"><table><tr><th>DTE</th><th>Strike</th><th>Bid</th><th>Ask</th><th>Spr%</th><th>Δ</th><th>IV</th><th>Vol</th><th>Qty</th></tr>'+
+    picks.map(x=>{
+      const qty=Math.floor(S.maxRisk/(x.mid*100*S.stopPct/100));
+      return '<tr data-act="chart" data-s="'+sym+'" data-occ="'+x.occ+'"><td>'+dayDiff(t0,x.exp)+'D<br><span class="muted" style="font-size:10px">'+x.exp.slice(5)+'</span></td><td>'+f(x.strike)+'</td><td>'+f(x.bid)+'</td><td>'+f(x.ask)+'</td><td class="'+(x.spr>10?'dn':x.spr<=5?'up':'warn')+'">'+f(x.spr,1)+'</td><td>'+f(x.delta,2)+'</td><td>'+(x.iv?f(x.iv*100,0)+'%':'–')+'</td><td>'+x.vol.toLocaleString()+'</td><td>'+qty+'</td></tr>';
+    }).join('')+'</table></div></div>';
+    html+='<div class="muted" style="font-size:11px;margin-top:6px">Tap a row to chart that contract. Only contracts with at least '+MINVOL.toLocaleString()+' volume (latest daily bar) are listed: the strike closest to 0.45 delta for the nearest expiry, then for the next one. Spread under ~5% is good; over ~10% is a skip. Qty = max risk ÷ (premium × stop %). '+(S.optfeed==='indicative'?'Indicative feed quotes are estimates; confirm bid/ask in your broker.':'')+'</div>';
     box.innerHTML=html;ST.opt[sym]=html;
     ST.optSpr[sym]=best.spr;renderWL();
     loadChart(sym,best.occ,null,'opt');
@@ -525,13 +539,17 @@ function flowCalc(bars){
   return{cyan:last===1};
 }
 function flowCell(r){return r.flow?'<td><span style="color:'+(r.flow.cyan?'#00C8FF':'#FF005D')+';font-weight:700">● '+(r.flow.cyan?'Cyan':'Red')+'</span></td>':'<td><span class="un">?</span></td>'}
+function readOf(s){
+  const st=ST.stack[s]||{},c=st.call&&st.call.dir,p=st.put&&st.put.dir;
+  if(!(c&&p))return '?';
+  return (c==='bull'&&p==='bear')?'BULL':(c==='bear'&&p==='bull')?'BEAR':'MIXED';
+}
 function stackCells(s){
   const st=ST.stack[s]||{};
   const one=x=>!x?'<span class="un">?</span>':(x.dir==='bull'?'<span class="ok">▲</span>':x.dir==='bear'?'<span class="no">▼</span>':'<span class="un">?</span>')+'<small class="muted"> '+x.strike+'</small>';
-  const c=st.call&&st.call.dir,p=st.put&&st.put.dir;
-  let rd='<span class="un">?</span>';
-  if(c&&p)rd=(c==='bull'&&p==='bear')?'<b class="ok">BULL</b>':(c==='bear'&&p==='bull')?'<b class="no">BEAR</b>':'<span class="warn">MIXED</span>';
-  return '<td>'+one(st.call)+'</td><td>'+one(st.put)+'</td><td>'+rd+'</td>';
+  const rd=readOf(s);
+  const rdH=rd==='BULL'?'<b class="ok">BULL</b>':rd==='BEAR'?'<b class="no">BEAR</b>':rd==='MIXED'?'<span class="warn">MIXED</span>':'<span class="un">?</span>';
+  return '<td>'+one(st.call)+'</td><td>'+one(st.put)+'</td><td>'+rdH+'</td>';
 }
 /* Nearest in-the-money call and put (nearest expiry): EMA10 vs EMA20 on the option's own bars */
 let stackBusy=false;
@@ -590,11 +608,12 @@ async function loadStacks(syms){
   finally{stackBusy=false;renderWL()}
 }
 function renderWL(){
-  const rows=ST.order.map(s=>{const r=ST.res[s];
-    return '<tr><td>'+s+'</td>'+flowCell(r)+stackCells(s)+'</tr>'}).join('');
-  $('#mx').innerHTML=ST.order.length?'<table><tr><th>Name</th><th>Flow 10m</th><th>Calls</th><th>Puts</th><th>Read</th></tr>'+rows+'</table>'+
-    '<div class="muted" style="font-size:11px;margin-top:8px">Flow 10m: Flow Basis color from your indicator logic on 10-minute bars (cyan = bullish regime, red = bearish). Calls / Puts: EMA10 vs EMA20 on the nearest in-the-money contract of the nearest expiry (▲ EMA10 above EMA20, ▼ below; the number is the strike; ? = fewer than 20 option bars printed). Read: BULL = calls ▲ and puts ▼, BEAR = calls ▼ and puts ▲, otherwise MIXED.'+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
-  $('#wl').innerHTML=ST.order.map((s,i)=>card(ST.res[s],i)).join('')+Object.values(ST.res).filter(r=>r.err).map(r=>'<div class="card"><b>'+r.sym+'</b> <span class="muted">'+r.err+'</span></div>').join('');
+  const shown=ST.order.filter(s=>readOf(s)!=='MIXED'),hid=ST.order.length-shown.length;
+  const rows=shown.map(s=>{const r=ST.res[s];
+    return '<tr data-act="sel" data-s="'+s+'" class="'+(s===selSym?'sel':'')+'"><td class="nm">'+s+'</td>'+flowCell(r)+stackCells(s)+'</tr>'}).join('');
+  const bad=Object.values(ST.res).filter(r=>r.err).map(r=>r.sym+' ('+r.err+')');
+  $('#mx').innerHTML=ST.order.length?(rows?'<table><tr><th>Name</th><th>Flow 10m</th><th>Calls</th><th>Puts</th><th>Read</th></tr>'+rows+'</table>':'<div class="muted" style="padding:6px 2px">Nothing aligned right now: every name reads MIXED.</div>')+
+    '<div class="muted" style="font-size:11px;margin-top:8px">Tap a name to open its card. Flow 10m: Flow Basis color from your indicator logic on 10-minute bars (cyan = bullish regime, red = bearish). Calls / Puts: EMA10 vs EMA20 on the nearest in-the-money contract of the nearest expiry (▲ EMA10 above EMA20, ▼ below; the number is the strike; ? = fewer than 20 option bars printed). Read: BULL = calls ▲ and puts ▼, BEAR = calls ▼ and puts ▲. MIXED names are hidden'+(hid?' ('+hid+' hidden)':'')+'.'+(bad.length?'<br>No data: '+bad.join(', '):'')+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
 }
 
 /* ---------- option / stock chart with EMA10-EMA20 cloud ---------- */
@@ -721,7 +740,9 @@ function discAct(a){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,s=b.dataset.s;
-  if(a==='pin'){pins=pins.includes(s)?pins.filter(x=>x!==s):[...pins,s].slice(-2);sv('pmp_pins',pins);render()}
+  if(a==='sel'){selSym=(selSym===s&&b.tagName==='TR')?null:s;renderWL();renderDetail(true)}
+  else if(a==='close'){selSym=null;renderWL();renderDetail()}
+  else if(a==='pin'){pins=pins.includes(s)?pins.filter(x=>x!==s):[...pins,s].slice(-2);sv('pmp_pins',pins);render()}
   else if(a==='opt')loadOpt(s,b.dataset.t);
   else if(a==='chart')loadChart(s,b.dataset.occ,null,'opt');
   else if(a==='chtf')loadChart(s,null,b.dataset.v,null);
@@ -748,7 +769,7 @@ if(S.key&&S.secret)refresh();else{$('#set').classList.add('open');$('#banner').i
 
 /* ---------- PWA: install, offline, updates, resume ---------- */
 (function(){
-  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   const bI=$('#bInstall');let dip=null;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(!standalone)bI.hidden=false});
   bI.onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(_){}dip=null;bI.hidden=true};
