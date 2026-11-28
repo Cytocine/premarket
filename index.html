@@ -494,7 +494,7 @@ async function loadOpt(sym,type){
       const qty=Math.floor(S.maxRisk/(x.mid*100*S.stopPct/100));
       return '<tr data-act="chart" data-s="'+sym+'" data-occ="'+x.occ+'"><td>'+dayDiff(t0,x.exp)+'D<br><span class="muted" style="font-size:10px">'+x.exp.slice(5)+'</span></td><td>'+f(x.strike)+'</td><td>'+f(x.bid)+'</td><td>'+f(x.ask)+'</td><td class="'+(x.spr>10?'dn':x.spr<=5?'up':'warn')+'">'+f(x.spr,1)+'</td><td>'+f(x.delta,2)+'</td><td>'+(x.iv?f(x.iv*100,0)+'%':'–')+'</td><td>'+x.vol.toLocaleString()+'</td><td>'+qty+'</td></tr>';
     }).join('')+'</table></div></div>';
-    html+='<div class="muted" style="font-size:11px;margin-top:6px">':'')+'</div>';
+    html+='<div class="muted" style="font-size:11px;margin-top:6px">Tap a row to chart that contract. Only contracts with at least '+MINVOL.toLocaleString()+' volume (latest daily bar) are listed: the strike closest to 0.45 delta for the nearest expiry, then for the next one. Spread under ~5% is good; over ~10% is a skip. Qty = max risk ÷ (premium × stop %). '+(S.optfeed==='indicative'?'Indicative feed quotes are estimates; confirm bid/ask in your broker.':'')+'</div>';
     box.innerHTML=html;ST.opt[sym]=html;
     ST.optSpr[sym]=best.spr;renderWL();
     loadChart(sym,best.occ,null,'opt');
