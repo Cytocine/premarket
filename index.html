@@ -139,6 +139,8 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .fbc{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .fbc.c{color:#00C8FF;border-color:rgba(0,200,255,.5);background:rgba(0,200,255,.12)}
 .fbc.r{color:#FF005D;border-color:rgba(255,0,93,.5);background:rgba(255,0,93,.12)}
+.mx tr.dim td{opacity:.45}
+.spk{vertical-align:middle}
 /* ---------- PWA / mobile additions ---------- */
 html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 body{min-height:100vh;min-height:100dvh;-webkit-touch-callout:none}
@@ -231,14 +233,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <script>
 'use strict';
 const DATA='https://data.alpaca.markets';
-const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,GOOGL,AVGO,IWM',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
+const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,GOOGL,AVGO,NFLX',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let S=Object.assign({},DEF,ld('pmp_s',{}));
 let pins=ld('pmp_pins',[]);
 let ST={res:{},idx:{},session:'',live:false,phase:'closed',order:[],opt:{},chart:{},optSpr:{},stack:{},stackMsg:''};
 let timer=null;
-let selSym=null;const optSide={};const MINVOL=1000;
+let showHid=false;let selSym=null;const optSide={};const MINVOL=1000;
 const $=s=>document.querySelector(s);
 
 /* ---------- time helpers ---------- */
@@ -592,6 +594,26 @@ function readOf(s){
   if(!(c&&p))return '?';
   return (c==='bull'&&p==='bear')?'BULL':(c==='bear'&&p==='bull')?'BEAR':'MIXED';
 }
+function chartOf(s){
+  if(!ST.stack[s])return null;                       // option data not loaded yet
+  const rd=readOf(s),side=rd==='BULL'?'call':rd==='BEAR'?'put':null;
+  if(!side)return{grade:'C',none:true};
+  const st=ST.stack[s][side];return st&&st.q?st.q:{grade:'C',none:true};
+}
+function hideWhy(s){
+  const rd=readOf(s);
+  if(rd==='MIXED')return 'mixed';
+  const c=chartOf(s);
+  if(c&&c.grade==='C')return 'weak';
+  return '';
+}
+function chartCell(s){
+  const c=chartOf(s);
+  if(!c)return '<td><span class="un">…</span></td>';
+  if(c.none)return '<td><span class="no">No chart</span></td>';
+  const good=c.grade!=='C';
+  return '<td>'+sparkSvg(c.spark,good)+' '+(c.grade==='A'?'<b class="ok">Clean</b>':c.grade==='B'?'<span class="warn">OK</span>':'<span class="no">Weak</span>')+'</td>';
+}
 function stackCells(s){
   const st=ST.stack[s]||{};
   const one=x=>!x?'<span class="un">?</span>':(x.dir==='bull'?'<span class="ok">▲</span>':x.dir==='bear'?'<span class="no">▼</span>':'<span class="un">?</span>')+'<small class="muted"> '+x.strike+'</small>';
@@ -601,6 +623,28 @@ function stackCells(s){
 }
 /* Nearest in-the-money call and put (nearest expiry): EMA10 vs EMA20 on the option's own bars */
 let stackBusy=false;
+/* Option-chart quality: green EMA10/20 cloud most of the time, steady rise (regression R²), real gain, still near its high */
+function optQuality(bars){
+  const n=bars.length;if(n<30)return null;
+  const cs=bars.map(b=>b.c),e10=emaSeries(cs,10),e20=emaSeries(cs,20);
+  const W=Math.min(40,n),s=n-W;
+  let g=0,sx=0,sy=0,sxy=0,sxx=0,syy=0;
+  for(let i=0;i<W;i++){const y=cs[s+i];if(e10[s+i]>e20[s+i])g++;sx+=i;sy+=y;sxy+=i*y;sxx+=i*i;syy+=y*y}
+  const den=W*sxx-sx*sx,slope=(W*sxy-sx*sy)/den,ic=(sy-slope*sx)/W,sst=syy-sy*sy/W;
+  let ssr=0;for(let i=0;i<W;i++){const e=cs[s+i]-(ic+slope*i);ssr+=e*e}
+  const r2=sst>0?1-ssr/sst:0,y1=ic+slope*(W-1),gain=ic>0?(y1/ic-1)*100:0;
+  const hi=Math.max(...cs.slice(s)),last=cs[n-1],nearHi=hi>0?last/hi:0,share=g/W,up=e10[n-1]>e20[n-1];
+  let grade='C';
+  if(up&&share>=0.7&&r2>=0.5&&gain>=5&&nearHi>=0.9)grade='A';
+  else if(up&&slope>0&&share>=0.5&&r2>=0.3&&nearHi>=0.8)grade='B';
+  const sp=[];for(let i=0;i<24;i++)sp.push(cs[s+Math.round(i/23*(W-1))]);
+  return{grade,share,r2,gain,nearHi,spark:sp};
+}
+function sparkSvg(a,good){
+  const w=54,hh=20,mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;
+  const pts=a.map((v,i)=>(i/(a.length-1)*w).toFixed(1)+','+(hh-2-(v-mn)/r*(hh-4)).toFixed(1)).join(' ');
+  return '<svg class="spk" width="'+w+'" height="'+hh+'" viewBox="0 0 '+w+' '+hh+'"><polyline points="'+pts+'" fill="none" stroke="'+(good?'#22c55e':'#ef4444')+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
 async function loadStacks(syms){
   if(stackBusy)return;stackBusy=true;
   ST.stackMsg='Loading option EMA stacks…';renderWL();
@@ -642,10 +686,10 @@ async function loadStacks(syms){
       out[s]={};
       for(const side of ['call','put']){
         const list=cand[s][side];if(!list.length)continue;
-        let ch={dir:null,strike:list[0].strike,occ:list[0].occ};
+        let ch={dir:null,strike:list[0].strike,occ:list[0].occ,q:null};
         for(const x of list){
           const b=bars[x.occ];
-          if(b&&b.length>=20){const cs=b.map(y=>y.c),a=emaSeries(cs,10),z=emaSeries(cs,20),L=cs.length-1;ch={dir:a[L]>z[L]?'bull':'bear',strike:x.strike,occ:x.occ};break}
+          if(b&&b.length>=20){const cs=b.map(y=>y.c),a=emaSeries(cs,10),z=emaSeries(cs,20),L=cs.length-1;ch={dir:a[L]>z[L]?'bull':'bear',strike:x.strike,occ:x.occ,q:optQuality(b)};break}
         }
         out[s][side]=ch;
       }
@@ -656,12 +700,17 @@ async function loadStacks(syms){
   finally{stackBusy=false;renderWL()}
 }
 function renderWL(){
-  const shown=ST.order.filter(s=>readOf(s)!=='MIXED'),hid=ST.order.length-shown.length;
+  const why={};ST.order.forEach(s=>why[s]=hideWhy(s));
+  const rank=s=>{const c=chartOf(s);return c&&c.grade==='A'?0:c&&c.grade==='B'?1:2};
+  const shown=ST.order.filter(s=>showHid||!why[s]).sort((a,b)=>rank(a)-rank(b));
+  const hid=ST.order.filter(s=>why[s]).length;
   const rows=shown.map(s=>{const r=ST.res[s];
-    return '<tr data-act="sel" data-s="'+s+'" class="'+(s===selSym?'sel':'')+'"><td class="nm">'+s+'</td>'+flowCell(r)+stackCells(s)+'</tr>'}).join('');
+    return '<tr data-act="sel" data-s="'+s+'" class="'+(s===selSym?'sel ':'')+(why[s]?'dim':'')+'"><td class="nm">'+s+'</td>'+flowCell(r)+stackCells(s)+chartCell(s)+'</tr>'}).join('');
   const bad=Object.values(ST.res).filter(r=>r.err).map(r=>r.sym+' ('+r.err+')');
-  $('#mx').innerHTML=ST.order.length?(rows?'<table><tr><th>Name</th><th>Flow 10m</th><th>Calls</th><th>Puts</th><th>Read</th></tr>'+rows+'</table>':'<div class="muted" style="padding:6px 2px">Nothing aligned right now: every name reads MIXED.</div>')+
-    '<div class="muted" style="font-size:11px;margin-top:8px">Tap a name for its card · BULL = calls ▲ puts ▼, BEAR = the reverse'+(hid?' · '+hid+' mixed hidden':'')+(bad.length?'<br>No data: '+bad.join(', '):'')+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
+  $('#mx').innerHTML=ST.order.length?(rows?'<table><tr><th>Name</th><th>Flow 10m</th><th>Calls</th><th>Puts</th><th>Read</th><th>Option chart</th></tr>'+rows+'</table>':'<div class="muted" style="padding:6px 2px">No clean option charts right now. Mixed or weak names are hidden.</div>')+
+    '<div class="muted" style="font-size:11px;margin-top:8px">Tap a name for its card · chart = option on the Read side (BULL: call, BEAR: put) · Clean = steady climb, green cloud'+
+    (hid?' · '+hid+' hidden (mixed or weak) <button class="sm" data-act="hid">'+(showHid?'Hide':'Show')+'</button>':'')+
+    (bad.length?'<br>No data: '+bad.join(', '):'')+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
 }
 
 /* ---------- option / stock chart with EMA10-EMA20 cloud ---------- */
@@ -871,6 +920,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,s=b.dataset.s;
   if(a==='sel'){selSym=(selSym===s&&b.tagName==='TR')?null:s;renderWL();renderDetail(true)}
+  else if(a==='hid'){showHid=!showHid;renderWL()}
   else if(a==='close'){selSym=null;renderWL();renderDetail()}
   else if(a==='pin'){pins=pins.includes(s)?pins.filter(x=>x!==s):[...pins,s].slice(-2);sv('pmp_pins',pins);render()}
   else if(a==='opt')loadOpt(s,b.dataset.t);
