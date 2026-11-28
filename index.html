@@ -624,12 +624,14 @@ function chartShell(sym,c){
   const tf=['1Min','2Min','5Min'].map(t=>'<button class="sm '+(c.tf===t?'pri':'')+'" data-act="chtf" data-s="'+sym+'" data-v="'+t+'">'+t.replace('Min','m')+'</button>').join('');
   const md=[['opt','Option'],['stk','Stock']].map(m=>'<button class="sm '+(c.mode===m[0]?'pri':'')+'" data-act="chmode" data-s="'+sym+'" data-v="'+m[0]+'">'+m[1]+'</button>').join('');
   return '<div class="chwrap"><div class="row">'+md+tf+'<button class="sm" data-act="chre" data-s="'+sym+'">↻</button></div>'+
-    '<div style="font-size:13px;font-weight:600;margin-bottom:4px">'+(c.mode==='opt'?occLabel(c.occ):sym+' (stock)')+' · EMA10 / EMA20 cloud</div>'+
+    '<div class="row" style="margin:0 0 6px"><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="out" aria-label="Zoom out">Zoom −</button><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="in" aria-label="Zoom in">Zoom +</button><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="left" aria-label="Earlier bars">◀</button><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="right" aria-label="Later bars">▶</button><button class="sm" data-act="czoom" data-s="'+sym+'" data-v="fit">Reset</button></div>'+
+    '<div style="font-size:13px;font-weight:600;margin-bottom:4px">'+(c.mode==='opt'?occLabel(c.occ):sym+' (stock)')+' · trend cloud</div>'+
     '<canvas id="cv-'+sym+'" class="cv"></canvas><div id="cm-'+sym+'" class="muted" style="font-size:12px;margin-top:4px"></div></div>';
 }
 async function loadChart(sym,occ,tf,mode){
   const box=document.getElementById('ch-'+sym);if(!box)return;
   const c=ST.chart[sym]=ST.chart[sym]||{};
+  if((occ&&occ!==c.occ)||(mode&&mode!==c.mode)||(tf&&tf!==c.tf))c.off=0;
   if(occ)c.occ=occ;c.tf=tf||c.tf||'2Min';c.mode=mode||c.mode||'opt';
   box.innerHTML=chartShell(sym,c);
   const cm=()=>document.getElementById('cm-'+sym);
@@ -647,7 +649,7 @@ async function loadChart(sym,occ,tf,mode){
     }else{
       const m=await getBars([sym],c.tf,start);bars=m[sym]||[];
     }
-    c.bars=bars.slice(-160);
+    c.bars=bars.slice(-600);
     drawChartInto(sym);markSel(sym);
   }catch(err){const el=cm();if(el)el.innerHTML='<span class="dn">'+String(err.message).replace(/</g,'&lt;')+'</span>'}
 }
@@ -660,36 +662,98 @@ function markSel(sym){
   const c=ST.chart[sym]||{};
   document.querySelectorAll('#opt-'+sym+' tr[data-occ]').forEach(tr=>tr.classList.toggle('sel',c.mode==='opt'&&tr.dataset.occ===c.occ));
 }
+function chView(c){
+  const len=(c.bars||[]).length;
+  let n=Math.round(c.n||120);n=Math.max(Math.min(10,len),Math.min(len,n));
+  const off=Math.max(0,Math.min(c.off||0,len-n));
+  return{len,n,off,s0:len-off-n};
+}
+function zoomBy(sym,factor,fx){
+  const c=ST.chart[sym];if(!c||!c.bars||!c.bars.length||!c.geo)return;
+  const v=chView(c),gx=c.geo;
+  const frac=Math.max(0,Math.min(1,(fx-gx.padL)/(gx.W-gx.padL-gx.padR)));
+  const idx=v.s0+frac*v.n;
+  const n2=Math.max(Math.min(10,v.len),Math.min(v.len,(c.n||v.n)*factor));
+  c.n=n2;
+  const nr=Math.round(n2);
+  c.off=Math.max(0,Math.min(v.len-nr,Math.round(v.len-(idx-frac*nr+nr))));
+  drawChartInto(sym);
+}
+function chartCtl(sym,v){
+  const c=ST.chart[sym];if(!c||!c.bars||!c.geo)return;
+  const gx=c.geo,vw=chView(c),mid=gx.padL+(gx.W-gx.padL-gx.padR)/2;
+  if(v==='in')zoomBy(sym,1/1.4,mid);
+  else if(v==='out')zoomBy(sym,1.4,mid);
+  else if(v==='fit'){c.n=120;c.off=0;c.cross=null;drawChartInto(sym)}
+  else{const step=Math.max(1,Math.round(vw.n/3));c.off=Math.max(0,Math.min(vw.len-vw.n,vw.off+(v==='left'?step:-step)));drawChartInto(sym)}
+}
+function bindChart(sym,cv){
+  if(cv._b)return;cv._b=1;
+  const ptr=new Map();let pinch=0,drag=null;
+  cv.style.touchAction='pan-y';
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  const redraw=()=>{if(cv._raf)return;cv._raf=requestAnimationFrame(()=>{cv._raf=0;drawChartInto(sym)})};
+  cv.addEventListener('pointerdown',e=>{
+    const c=ST.chart[sym];if(!c)return;
+    const p=pos(e);ptr.set(e.pointerId,p);
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);c.cross=null;drag=null}
+    else{c.cross=p;drag=e.pointerType==='mouse'?{x:p.x,off:chView(c).off}:null}
+    redraw();
+  });
+  cv.addEventListener('pointermove',e=>{
+    const c=ST.chart[sym];if(!c)return;
+    const p=pos(e);
+    if(!ptr.has(e.pointerId)){if(e.pointerType==='mouse'){c.cross=p;redraw()}return}
+    ptr.set(e.pointerId,p);
+    if(ptr.size===2){
+      const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(pinch>0&&d>0)zoomBy(sym,pinch/d,(a.x+b.x)/2);
+      pinch=d;return;
+    }
+    c.cross=p;
+    if(drag&&c.geo){const v=chView(c);c.off=Math.max(0,Math.min(v.len-v.n,drag.off+Math.round((p.x-drag.x)/c.geo.cw)))}
+    redraw();
+  });
+  const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;if(!ptr.size)drag=null};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){const c=ST.chart[sym];if(c){c.cross=null;redraw()}}});
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(sym,e.deltaY>0?1.15:1/1.15,pos(e).x)},{passive:false});
+}
 function drawChartInto(sym){
   const c=ST.chart[sym],cv=document.getElementById('cv-'+sym),cm=document.getElementById('cm-'+sym);
   if(!c||!cv)return;
-  const bars=c.bars||[],W=Math.max(280,cv.parentElement.clientWidth),H=280,dpr=window.devicePixelRatio||1;
+  bindChart(sym,cv);
+  const all=c.bars||[],W=Math.max(280,cv.parentElement.clientWidth),H=300,dpr=window.devicePixelRatio||1;
   cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  if(!bars.length){g.fillStyle='#8a98ab';g.font='12px sans-serif';g.fillText('No bars',10,24);
+  if(!all.length){g.fillStyle='#8a98ab';g.font='12px sans-serif';g.fillText('No bars',10,24);
     if(cm)cm.textContent='No bars returned. Option bars only print when a trade happens, so illiquid strikes have gaps; try 5m, another strike, or Stock view.';return}
-  const n=bars.length,closes=bars.map(b=>b.c),e10=emaSeries(closes,10),e20=emaSeries(closes,20);
-  const padL=6,padR=48,padT=8,padB=20;
+  /* the cloud is computed on all loaded bars, then the visible window is cut out */
+  const cl2=all.map(b=>b.c),E10=emaSeries(cl2,10),E20=emaSeries(cl2,20);
+  const v=chView(c),bars=all.slice(v.s0,v.s0+v.n),e10=E10.slice(v.s0,v.s0+v.n),e20=E20.slice(v.s0,v.s0+v.n),n=bars.length;
+  const padL=6,padR=52,padT=8,padB=22;
   let hi=Math.max(...bars.map(b=>b.h),...e10,...e20),lo=Math.min(...bars.map(b=>b.l),...e10,...e20);
   const pd=(hi-lo)*0.06||0.01;hi+=pd;lo-=pd;
-  const cw=(W-padL-padR)/n,x=i=>padL+cw*(i+0.5),y=v=>padT+(hi-v)/(hi-lo)*(H-padT-padB);
+  const cw=(W-padL-padR)/n,x=i=>padL+cw*(i+0.5),y=val=>padT+(hi-val)/(hi-lo)*(H-padT-padB);
+  c.geo={W,H,padL,padR,padT,padB,cw,n,s0:v.s0,hi,lo};
   g.font='10px sans-serif';g.textAlign='left';
   for(let k=0;k<=4;k++){
-    const v=lo+(hi-lo)*k/4,yy=y(v);
+    const val=lo+(hi-lo)*k/4,yy=y(val);
     g.strokeStyle='#243044';g.lineWidth=1;g.beginPath();g.moveTo(padL,yy);g.lineTo(W-padR,yy);g.stroke();
-    g.fillStyle='#8a98ab';g.fillText(v.toFixed(2),W-padR+4,yy+3);
+    g.fillStyle='#8a98ab';g.fillText(val.toFixed(2),W-padR+4,yy+3);
   }
   const step=Math.max(1,Math.ceil(n/5));let prevD=null;
   for(let i=0;i<n;i++){
     const d=new Date(bars[i].t),ed=etp(d).date;
     if(prevD&&ed!==prevD){g.strokeStyle='#38465e';g.setLineDash([3,3]);g.beginPath();g.moveTo(x(i)-cw/2,padT);g.lineTo(x(i)-cw/2,H-padB);g.stroke();g.setLineDash([]);g.fillStyle='#8a98ab';g.fillText(ed.slice(5),x(i)-cw/2+3,padT+10)}
     prevD=ed;
-    if(i%step===0){g.fillStyle='#8a98ab';g.fillText(TFMT.format(d),Math.max(padL,x(i)-12),H-6)}
+    if(i%step===0){g.fillStyle='#8a98ab';g.fillText(TFMT.format(d),Math.max(padL,x(i)-12),H-8)}
   }
-  /* cloud between EMA10 and EMA20 */
+  /* trend cloud only (fill between EMA10 and EMA20, no lines) */
   for(let i=0;i<n-1;i++){
     const up=(e10[i]+e10[i+1])>=(e20[i]+e20[i+1]);
-    g.fillStyle=up?'rgba(34,197,94,0.28)':'rgba(239,68,68,0.28)';
+    g.fillStyle=up?'rgba(34,197,94,0.32)':'rgba(239,68,68,0.32)';
     g.beginPath();g.moveTo(x(i),y(e10[i]));g.lineTo(x(i+1),y(e10[i+1]));g.lineTo(x(i+1),y(e20[i+1]));g.lineTo(x(i),y(e20[i]));g.closePath();g.fill();
   }
   /* candles */
@@ -698,15 +762,34 @@ function drawChartInto(sym){
     const b=bars[i],col=b.c>=b.o?'#22c55e':'#ef4444';
     g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;
     g.beginPath();g.moveTo(x(i),y(b.h));g.lineTo(x(i),y(b.l));g.stroke();
-    const t=y(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(y(b.o)-y(b.c)));
-    g.fillRect(x(i)-bw/2,t,bw,h);
+    const t=y(Math.max(b.o,b.c)),hh=Math.max(1,Math.abs(y(b.o)-y(b.c)));
+    g.fillRect(x(i)-bw/2,t,bw,hh);
   }
-  const line=(arr,col)=>{g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();arr.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke()};
-  line(e10,'#38bdf8');line(e20,'#f59e0b');
-  g.fillStyle='#38bdf8';g.fillText('EMA10',padL+4,padT+22);g.fillStyle='#f59e0b';g.fillText('EMA20',padL+46,padT+22);
-  const L=n-1,bull=e10[L]>e20[L];
-  if(cm)cm.innerHTML='Last '+f(closes[L])+' · EMA10 '+f(e10[L])+' · EMA20 '+f(e20[L])+' · <span class="'+(bull?'ok':'no')+'">cloud '+(bull?'green (EMA10 above EMA20)':'red (EMA10 below EMA20)')+'</span> · '+n+' bars'+
-    (c.mode==='opt'?'<br>Option bars only print when trades occur, so thin contracts look choppy. Use the stock view to read the underlying trend.':'');
+  /* crosshair: snaps to the bar, shows time on the bottom axis and the price level on the right axis */
+  let hov=null;
+  const cr=c.cross;
+  if(cr&&cr.x>=padL&&cr.x<=W-padR){
+    const idx=Math.max(0,Math.min(n-1,Math.floor((cr.x-padL)/cw))),cx=x(idx);
+    const cy=Math.max(padT,Math.min(H-padB,cr.y)),price=hi-(cy-padT)/(H-padT-padB)*(hi-lo);
+    hov=bars[idx];
+    g.save();g.strokeStyle='rgba(230,237,245,0.65)';g.lineWidth=1;g.setLineDash([4,3]);
+    g.beginPath();g.moveTo(cx,padT);g.lineTo(cx,H-padB);g.moveTo(padL,cy);g.lineTo(W-padR,cy);g.stroke();g.restore();
+    g.font='11px sans-serif';
+    const pt=price.toFixed(2);
+    g.fillStyle='#38bdf8';g.fillRect(W-padR+1,cy-9,padR-2,18);
+    g.fillStyle='#04202e';g.textAlign='left';g.fillText(pt,W-padR+5,cy+4);
+    const d=new Date(hov.t),tl=etp(d).date.slice(5)+' '+TFMT.format(d),tw=g.measureText(tl).width+12;
+    const tx=Math.max(padL,Math.min(W-padR-tw,cx-tw/2));
+    g.fillStyle='#38bdf8';g.fillRect(tx,H-padB+1,tw,17);
+    g.fillStyle='#04202e';g.fillText(tl,tx+6,H-padB+13);
+  }
+  if(cm){
+    const L=n-1,bull=e10[L]>e20[L];
+    if(hov){const d=new Date(hov.t);
+      cm.innerHTML='<b>'+etp(d).date.slice(5)+' '+TFMT.format(d)+'</b> · O '+f(hov.o)+' H '+f(hov.h)+' L '+f(hov.l)+' C <span class="'+(hov.c>=hov.o?'up':'dn')+'">'+f(hov.c)+'</span> · Vol '+(hov.v==null?'–':hov.v)}
+    else cm.innerHTML='Last '+f(all[all.length-1].c)+' · <span class="'+(bull?'ok':'no')+'">cloud '+(bull?'green (bullish)':'red (bearish)')+'</span> · showing '+n+' of '+all.length+' bars · touch or hover for crosshair, pinch / wheel / Zoom to scale'+
+      (c.mode==='opt'?'<br>Option bars only print when trades occur, so thin contracts look choppy. Use the stock view to read the underlying trend.':'');
+  }
 }
 window.addEventListener('resize',()=>{for(const s in ST.chart)drawChartInto(s)});
 
@@ -748,6 +831,7 @@ document.addEventListener('click',e=>{
   else if(a==='chtf')loadChart(s,null,b.dataset.v,null);
   else if(a==='chmode')loadChart(s,null,null,b.dataset.v);
   else if(a==='chre')loadChart(s,null,null,null);
+  else if(a==='czoom')chartCtl(s,b.dataset.v);
   else discAct(a);
 });
 document.addEventListener('change',e=>{
