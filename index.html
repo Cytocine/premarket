@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="description" content="Pre-market watchlist ranking, option plan and discipline checklist powered by Alpaca.">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pre-Market">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Pre-Market Planner</title>
+<style>
+:root{--bg:#0b0f14;--panel:#121923;--panel2:#18212e;--line:#243044;--tx:#e6edf5;--mut:#8a98ab;--up:#22c55e;--dn:#ef4444;--acc:#38bdf8;--warn:#f59e0b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:0 12px calc(40px + env(safe-area-inset-bottom));max-width:1100px;margin:0 auto}
+header{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0;flex:1;min-width:140px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 0 8px}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer;min-height:38px}
+button.pri{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:600}
+button.sm{min-height:30px;padding:4px 10px;font-size:12px}
+button:disabled{opacity:.5}
+input,textarea,select{width:100%}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.banner{border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--panel2);border-left:4px solid var(--acc)}
+.banner.warn{border-left-color:var(--warn)}.banner.bad{border-left-color:var(--dn)}
+.muted{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}.warn{color:var(--warn)}
+.grid{display:grid;gap:10px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.cards{grid-template-columns:1fr}
+@media(min-width:760px){.cards{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr 1fr}}
+.two{display:grid;gap:10px}
+.idx{display:flex;flex-direction:column;align-items:center;padding:8px;background:var(--panel2);border-radius:10px}
+.idx b{font-size:12px;color:var(--mut)}.idx span{font-size:16px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card.top{border-color:var(--acc)}
+.ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tk{font-size:18px;font-weight:700}
+.sc{margin-left:auto;font-weight:700;font-size:16px;padding:2px 10px;border-radius:999px;background:var(--panel2)}
+.A{color:var(--up)}.B{color:var(--warn)}.S{color:var(--dn)}
+.mt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.mt div{background:var(--panel2);border-radius:8px;padding:6px 8px}
+.mt small{display:block;color:var(--mut);font-size:11px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.chip.b{border-color:var(--dn);color:var(--dn)}.chip.g{border-color:var(--up);color:var(--up)}
+.bars div{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin:2px 0}
+.bars i{display:block;height:6px;background:var(--acc);border-radius:3px}
+.bars span{width:62px}.bars em{width:34px;text-align:right;font-style:normal}
+.bars u{flex:1;height:6px;background:var(--panel2);border-radius:3px;text-decoration:none;display:block}
+.plan .pl{padding:8px 10px;border-radius:8px;margin:6px 0;background:var(--panel2)}
+.pl.long{border-left:4px solid var(--up)}.pl.short{border-left:4px solid var(--dn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}
+.tw{overflow-x:auto}
+details>summary{cursor:pointer;color:var(--acc);padding:6px 0}
+.lad div{display:flex;justify-content:space-between;padding:3px 6px;font-size:12px;border-radius:4px}
+.lad .px{background:var(--acc);color:#04202e;font-weight:700}
+.ck label{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px;margin:6px 0}
+.ck input{width:20px;height:20px;padding:0}
+.cv{width:100%;display:block;background:var(--panel2);border-radius:10px}
+.mx td,.mx th{text-align:center;padding:6px 4px}.mx td:first-child,.mx th:first-child{text-align:left;font-weight:700}
+.ok{color:var(--up)}.no{color:var(--dn)}.un{color:var(--mut)}
+tr[data-act]{cursor:pointer}tr.sel td{background:rgba(56,189,248,.18)}
+.chwrap{margin-top:10px}
+.mx{overflow:visible;padding:8px}
+.mx table{table-layout:fixed;font-size:14px}
+.mx th:nth-child(1),.mx td:nth-child(1){width:19%}
+.mx th:nth-child(2),.mx td:nth-child(2){width:23%}
+.mx th:nth-child(5),.mx td:nth-child(5){width:21%}
+.mx td{padding:9px 3px;white-space:nowrap}
+input,select,textarea{font-size:16px}
+@media(max-width:520px){
+  body{padding-left:10px;padding-right:10px}
+  .mt{grid-template-columns:repeat(2,1fr)}
+  .tk{font-size:17px}
+  .mx table{font-size:13px}
+  .mx td small{display:block;font-size:10px}
+  h1{font-size:15px}
+}
+details.sec{margin-top:18px}
+details.sec>summary{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:0 0 8px}
+#set{display:none}
+#set.open{display:block}
+
+/* ---------- PWA / mobile additions ---------- */
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body{min-height:100vh;min-height:100dvh;-webkit-touch-callout:none}
+button,summary,label,select,[data-act]{touch-action:manipulation}
+button,input,select,textarea{-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+input[type=checkbox]{-webkit-appearance:auto;appearance:auto}
+button:active{transform:scale(.97);filter:brightness(1.15)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,textarea{-webkit-user-select:text;user-select:text}
+@media(pointer:coarse){
+  button{min-height:44px}
+  button.sm{min-height:40px;padding:6px 14px;font-size:13px}
+  details>summary{min-height:44px;display:flex;align-items:center}
+  .ck label{min-height:44px;margin:0}
+  .ck input{width:24px;height:24px;flex:none}
+  tr[data-act] td{padding-top:10px;padding-bottom:10px}
+}
+.pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
+.pill[hidden],#bInstall[hidden],#offline[hidden],#toast[hidden],#iosTip[hidden]{display:none}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;max-width:520px;margin:0 auto;background:var(--panel2);border:1px solid var(--acc);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast span{flex:1}
+@media(display-mode:standalone){body{-webkit-user-select:none;user-select:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pre-Market Planner <span id="ses" class="muted" style="font-size:12px"></span></h1>
+  <span id="netPill" class="pill" hidden>Offline</span>
+  <button id="bInstall" class="sm" hidden>Install</button>
+  <button id="bSet" class="sm">Settings</button>
+  <button id="bGo" class="pri">Refresh</button>
+</header>
+
+<div id="err"></div>
+<div id="offline" class="banner warn" hidden>You are offline. The app opened from cache, but live Alpaca data needs a connection. Reconnect and tap Refresh.</div>
+<div id="iosTip" class="banner" hidden>To install on iPhone/iPad: tap the Share button, then <b>Add to Home Screen</b>. <button class="sm" id="iosTipX" style="margin-left:6px">Got it</button></div>
+<div id="banner"></div>
+
+<div id="set" class="panel">
+  <label>Alpaca API key ID</label><input id="sKey" autocomplete="off" autocapitalize="off">
+  <label>Alpaca secret</label><input id="sSec" type="password" autocomplete="off">
+  <div class="two">
+    <div><label>Stock data feed</label><select id="sFeed"><option value="iex">IEX (free; thin pre-market volume)</option><option value="sip">SIP (paid plan; full volume)</option></select></div>
+    <div><label>Options feed</label><select id="sOpt"><option value="indicative">Indicative (free; spreads are estimates)</option><option value="opra">OPRA (paid; real quotes)</option></select></div>
+  </div>
+  <label>Watchlist (up to 12 tickers, comma separated)</label><input id="sWl" autocapitalize="characters">
+  <div class="two">
+    <div><label>Max $ risk per trade</label><input id="sRisk" type="number" inputmode="decimal"></div>
+    <div><label>Stop-loss on option premium (%)</label><input id="sStop" type="number" inputmode="decimal"></div>
+  </div>
+  <label>Option EMA stack timeframe (Calls / Puts columns)</label>
+  <select id="sOTF"><option value="1Min">1 min</option><option value="2Min">2 min</option><option value="5Min">5 min</option></select>
+  <div class="two">
+    <div><label>Auto-refresh</label><select id="sAuto"><option value="0">Off</option><option value="30">30 s</option><option value="60">60 s</option><option value="120">2 min</option></select></div>
+    <div><label>&nbsp;</label><button id="bSave" class="pri" style="width:100%">Save</button></div>
+  </div>
+  <p class="muted" style="font-size:12px">Keys are stored only on this device (localStorage) and sent only to Alpaca. An installed app keeps its own storage, so enter them again after installing. Use a read-only / paper key if you can.</p>
+</div>
+
+<h2>1 · Market backdrop</h2>
+<div class="panel">
+  <div class="grid g3" id="idx"></div>
+  <label>Events today (data, Fed speakers, earnings)</label>
+  <textarea id="notes" rows="2" placeholder="e.g. 8:30 CPI · NVDA earnings after close"></textarea>
+</div>
+
+<h2>2 · Today's 1–2 picks</h2>
+<div id="picks" class="grid cards"></div>
+
+<h2>3 · Watchlist: checklist &amp; ranking</h2>
+<div class="panel tw mx" id="mx"></div>
+<div id="wl" class="grid cards"></div>
+
+<details class="sec">
+  <summary>4 · Pre-market checklist (tap to open)</summary>
+  <div class="panel ck" id="ck"></div>
+</details>
+
+<details class="sec">
+  <summary>5 · Discipline <span id="discTag"></span></summary>
+  <div class="panel" id="disc"></div>
+</details>
+
+<p class="muted" style="font-size:12px;margin-top:20px">Decision-support only, not financial advice. Pre-market scoring is only as good as your data feed: IEX shows a small slice of pre-market volume, so use relative numbers, not absolute ones.</p>
+
+<script>
+'use strict';
+const DATA='https://data.alpaca.markets';
+const DEF={key:'',secret:'',feed:'iex',optfeed:'indicative',wl:'MSFT,NVDA,TSLA,AAPL,AMD,META,AMZN,GOOGL,AVGO,NFLX',maxRisk:200,stopPct:30,auto:0,optTF:'2Min'};
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=Object.assign({},DEF,ld('pmp_s',{}));
+let pins=ld('pmp_pins',[]);
+let ST={res:{},idx:{},session:'',live:false,phase:'closed',order:[],opt:{},chart:{},optSpr:{},stack:{},stackMsg:''};
+let timer=null;
+const $=s=>document.querySelector(s);
+
+/* ---------- time helpers ---------- */
+const ETF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function etp(d){const o={};for(const p of ETF.formatToParts(d))o[p.type]=p.value;return{date:o.year+'-'+o.month+'-'+o.day,min:(+o.hour)*60+(+o.minute)}}
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dow=s=>new Date(s+'T12:00:00Z').getUTCDay();
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const f=(x,d=2)=>(x==null||!isFinite(x))?'–':(+x).toFixed(d);
+const sg=(x,d=2)=>(x==null||!isFinite(x))?'–':((x>=0?'+':'')+(+x).toFixed(d));
+const cl=x=>x>=0?'up':'dn';
+function ema(a,p){if(a.length<p)return null;const k=2/(p+1);let e=avg(a.slice(0,p));for(let i=p;i<a.length;i++)e=a[i]*k+e*(1-k);return e}
+const todayET=()=>etp(new Date()).date;
+
+/* ---------- API ---------- */
+async function api(u){
+  const r=await fetch(u,{headers:{'APCA-API-KEY-ID':S.key,'APCA-API-SECRET-KEY':S.secret}});
+  if(!r.ok){const t=(await r.text()).slice(0,240);throw new Error(r.status+' '+t)}
+  return r.json();
+}
+async function getBars(syms,tf,start){
+  const out={};let tok=null,guard=0;
+  do{
+    const u=DATA+'/v2/stocks/bars?symbols='+syms.join(',')+'&timeframe='+tf+'&start='+start+'&limit=10000&adjustment=split&sort=asc&feed='+S.feed+(tok?'&page_token='+tok:'');
+    const j=await api(u);
+    for(const s in (j.bars||{})) (out[s]=out[s]||[]).push(...j.bars[s]);
+    tok=j.next_page_token;guard++;
+  }while(tok&&guard<12);
+  return out;
+}
+
+/* ---------- analysis ---------- */
+function analyze(sym,ctx,snap,spyChg){
+  const d=(ctx.daily[sym]||[]).filter(b=>b.t.slice(0,10)<ctx.session);
+  if(d.length<15) return {sym,err:'Not enough daily history'};
+  const prev=d[d.length-1];
+  const trs=[];
+  for(let i=d.length-14;i<d.length;i++){const b=d[i],pc=d[i-1].c;trs.push(Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc)))}
+  const atr=avg(trs);
+  const ema200=ema(d.map(b=>b.c),200);
+  const l20=d.slice(-20),l5=d.slice(-5);
+  const avgVol=avg(l20.map(b=>b.v));
+
+  const byDate={};
+  for(const b of (ctx.intra[sym]||[])){
+    const p=etp(new Date(b.t));
+    if(p.min<240||p.min>=960)continue;
+    (byDate[p.date]=byDate[p.date]||[]).push({o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,vw:b.vw,min:p.min});
+  }
+  const today=byDate[ctx.session]||[];
+  const cum=arr=>sum(arr.filter(b=>b.min<ctx.cutoff).map(b=>b.v));
+  const prior=Object.keys(byDate).filter(x=>x<ctx.session).sort().slice(-8).map(x=>cum(byDate[x])).filter(x=>x>0);
+  const todayCum=cum(today);
+  const rvol=(prior.length&&avg(prior)>0)?todayCum/avg(prior):null;
+
+  const pm=today.filter(b=>b.min<570),reg=today.filter(b=>b.min>=570);
+  const pmH=pm.length?Math.max(...pm.map(b=>b.h)):null;
+  const pmL=pm.length?Math.min(...pm.map(b=>b.l)):null;
+  const pmVol=sum(pm.map(b=>b.v));
+  const open=reg.length?reg[0].o:null;
+  const orBars=reg.filter(b=>b.min<585);
+  const orH=orBars.length?Math.max(...orBars.map(b=>b.h)):null;
+  const orL=orBars.length?Math.min(...orBars.map(b=>b.l)):null;
+  const orDone=ctx.live?ctx.nowMin>=585:reg.length>0;
+  const vwNum=sum(reg.map(b=>(b.vw||(b.h+b.l+b.c)/3)*b.v)),vwDen=sum(reg.map(b=>b.v));
+  const vwap=vwDen>0?vwNum/vwDen:null;
+
+  const lt=snap&&snap.latestTrade?snap.latestTrade.p:null;
+  const price=lt||(today.length?today[today.length-1].c:prev.c);
+  const q=snap&&snap.latestQuote?snap.latestQuote:null;
+  const mid=q&&q.ap>0&&q.bp>0?(q.ap+q.bp)/2:null;
+  const spreadPct=mid?(q.ap-q.bp)/mid*100:null;
+
+  const hs=today.map(b=>b.h),ls=today.map(b=>b.l);
+  const dayH=hs.length?Math.max(...hs,price):price,dayL=ls.length?Math.min(...ls,price):price;
+  const rng=Math.max(dayH,prev.c)-Math.min(dayL,prev.c);
+  const used=rng/atr;
+  const chg=(price/prev.c-1)*100;
+  const gap=((open||price)/prev.c-1)*100;
+
+  const levels=[
+    {n:'Prev High',v:prev.h},{n:'Prev Low',v:prev.l},{n:'Prev Close',v:prev.c},
+    {n:'5D High',v:Math.max(...l5.map(b=>b.h))},{n:'5D Low',v:Math.min(...l5.map(b=>b.l))},
+    {n:'20D High',v:Math.max(...l20.map(b=>b.h))},{n:'20D Low',v:Math.min(...l20.map(b=>b.l))}
+  ];
+  if(ema200)levels.push({n:'Daily EMA200',v:ema200});
+  if(pmH!=null){levels.push({n:'PM High',v:pmH});levels.push({n:'PM Low',v:pmL})}
+  const above=v=>levels.filter(x=>x.v>v*1.0005).sort((a,b)=>a.v-b.v)[0]||null;
+  const below=v=>levels.filter(x=>x.v<v*0.9995).sort((a,b)=>b.v-a.v)[0]||null;
+  const up=above(price),dn=below(price);
+  const roomUp=up?(up.v-price)/atr:1,roomDn=dn?(price-dn.v)/atr:1;
+
+  const bias=chg>=0.3?'long':chg<=-0.3?'short':'neutral';
+  const room=bias==='long'?roomUp:bias==='short'?roomDn:Math.max(roomUp,roomDn);
+
+  /* score */
+  const gm=Math.abs(open?gap:chg);
+  const sc={
+    gap:Math.min(25,gm/2*25),
+    rvol:rvol==null?0:Math.min(25,rvol/3*25),
+    room:Math.min(20,room/0.8*20),
+    stretch:used<=0.4?10:used>=1?0:10*(1-(used-0.4)/0.6),
+    align:3,
+    liq:0
+  };
+  const rel=chg-spyChg;
+  if(bias==='long')sc.align=spyChg>0.1?10:(rel>=1?7:3);
+  else if(bias==='short')sc.align=spyChg<-0.1?10:(rel<=-1?7:3);
+  sc.liq=Math.min(5,avgVol/5e6*5)+(spreadPct==null?2.5:spreadPct<=0.05?5:spreadPct>=0.3?0:5*(1-(spreadPct-0.05)/0.25));
+  const score=Math.round(sum(Object.values(sc)));
+
+  const flags=[];
+  if(used>=0.7)flags.push(['Stretched ('+f(used*100,0)+'% ATR used)','b']);
+  if(room<0.3)flags.push(['Little room to next level','b']);
+  if(rvol!=null&&rvol<1)flags.push(['Volume below normal','b']);
+  if(gm<0.5&&(rvol==null||rvol<1.5))flags.push(['No catalyst','b']);
+  if(spreadPct!=null&&spreadPct>0.3)flags.push(['Wide stock spread','b']);
+  if(rvol!=null&&rvol>=2)flags.push(['RVol '+f(rvol,1)+'x','g']);
+  if(gm>=1.5)flags.push(['Gap/move '+sg(open?gap:chg,1)+'%','g']);
+  const hard=used>=0.7||room<0.3;
+  const verdict=hard?'Skip':score>=65?'A':score>=50?'B':'Skip';
+
+  /* plan */
+  const trigL=orH!=null?orH:(pmH!=null?pmH:prev.h);
+  const trigS=orL!=null?orL:(pmL!=null?pmL:prev.l);
+  const trigLn=orH!=null?(orDone?'15m range high':'opening range high (forming)'):(pmH!=null?'PM high':'prev high');
+  const trigSn=orL!=null?(orDone?'15m range low':'opening range low (forming)'):(pmL!=null?'PM low':'prev low');
+  const sd=0.2*atr;
+  const tgtL=levels.filter(x=>x.v>trigL*1.001).sort((a,b)=>a.v-b.v)[0]||null;
+  const tgtS=levels.filter(x=>x.v<trigS*0.999).sort((a,b)=>b.v-a.v)[0]||null;
+  const rrL=tgtL?(tgtL.v-trigL)/sd:null,rrS=tgtS?(trigS-tgtS.v)/sd:null;
+  let state='Waiting for the open';
+  if(ctx.live&&reg.length){state=price>trigL?'▲ Long trigger hit — wait for pullback':price<trigS?'▼ Short trigger hit — wait for pullback':'Inside range — no trade yet'}
+  else if(!ctx.live&&reg.length){state='Session closed — levels from '+ctx.session}
+
+  let dte;
+  if(used>=0.7)dte='Late: skip, or 2DTE pullback entry only';
+  else if(gm>=1&&rvol!=null&&rvol>=1.5&&used<0.5&&(ctx.phase==='pre'||ctx.phase==='drive'||!ctx.live))dte='0DTE okay (early catalyst momentum)';
+  else dte='2DTE preferred (slower setup / cushion vs theta)';
+
+  return {sym,price,prevC:prev.c,chg,gap,open,atr,used,rvol,pmH,pmL,pmVol,vwap,orH,orL,spreadPct,avgVol,
+    levels,up,dn,room,roomUp,roomDn,bias,sc,score,flags,verdict,hard,state,dte,
+    plan:{trigL,trigS,trigLn,trigSn,stopL:trigL-sd,stopS:trigS+sd,tgtL,tgtS,rrL,rrS},flow:flowCalc((ctx.intra10||{})[sym]||[])};
+}
+
+/* ---------- refresh ---------- */
+let lastRefresh=Date.now();
+async function refresh(){
+  lastRefresh=Date.now();
+  if(!S.key||!S.secret){$('#set').classList.add('open');showErr('Add your Alpaca keys in Settings, then tap Refresh.');return}
+  if(!navigator.onLine){showErr('You are offline. Reconnect, then tap Refresh.');return}
+  $('#bGo').disabled=true;$('#bGo').textContent='Loading…';showErr('');
+  try{
+    const wl=S.wl.toUpperCase().split(/[\s,]+/).filter(x=>/^[A-Z.]{1,6}$/.test(x)).slice(0,12);
+    const idxS=['SPY','QQQ','IWM'];
+    const syms=[...new Set([...wl,...idxS])];
+    const now=new Date(),e=etp(now);
+    const [daily,intra,intra10,snapRaw]=await Promise.all([
+      getBars(syms,'1Day',addDays(e.date,-420)),
+      getBars(syms,'5Min',addDays(e.date,-12)),
+      getBars(syms,'10Min',addDays(e.date,-20)),
+      api(DATA+'/v2/stocks/snapshots?symbols='+syms.join(',')+'&feed='+S.feed)
+    ]);
+    const snaps=snapRaw.snapshots||snapRaw;
+    const wd=dow(e.date);
+    let session;
+    if(wd>=1&&wd<=5&&e.min>=240&&e.min<1200)session=e.date;
+    else{
+      session=e.date;let best='';
+      for(const s of idxS){const a=intra[s]||[];if(a.length){const d=etp(new Date(a[a.length-1].t)).date;if(d>best)best=d}}
+      if(best)session=best;
+    }
+    const live=session===e.date&&e.min>=240&&e.min<960;
+    const phase=!live?'closed':e.min<570?'pre':e.min<630?'drive':e.min<690?'morning':e.min<840?'chop':'power';
+    const ctx={daily,intra,intra10,session,live,phase,nowMin:e.min,cutoff:live?e.min:960};
+    ST={res:{},idx:{},session,live,phase,order:[],opt:ST.opt||{},chart:ST.chart||{},optSpr:ST.optSpr||{},stack:ST.stack||{},stackMsg:ST.stackMsg||''};
+    for(const s of idxS)ST.idx[s]=analyze(s,ctx,snaps[s],0);
+    const spyChg=ST.idx.SPY&&!ST.idx.SPY.err?ST.idx.SPY.chg:0;
+    for(const s of wl)ST.res[s]=analyze(s,ctx,snaps[s],spyChg);
+    ST.order=wl.filter(s=>!ST.res[s].err).sort((a,b)=>(ST.res[b].hard-ST.res[a].hard)*-1||ST.res[b].score-ST.res[a].score);
+    render();
+    loadStacks(wl);
+  }catch(err){
+    let m=String(err.message||err);
+    if(/subscription|sip/i.test(m))m+='  → Switch the stock feed to IEX in Settings.';
+    if(/^40[13]/.test(m))m+='  → Check your API key and secret.';
+    showErr(m);
+  }finally{$('#bGo').disabled=false;$('#bGo').textContent='Refresh'}
+}
+function showErr(m){$('#err').innerHTML=m?'<div class="banner bad">'+m.replace(/</g,'&lt;')+'</div>':''}
+
+/* ---------- render ---------- */
+const PH={
+  pre:['Pre-market: build the plan. Pick 1–2 names and write the if/then triggers now.',''],
+  drive:['Opening drive (9:30–10:30): the best window for 0DTE. Enter on the first pullback after the range break, not on the break candle and not on a cloud flip.',''],
+  morning:['Late morning: pullback entries only. Check how much of the daily range is already used.','warn'],
+  chop:['Midday chop (11:30–2:00): avoid forcing entries.','warn'],
+  power:['Power hour: only trade clear trend or momentum; 0DTE theta is steep.','warn'],
+  closed:['Session closed. Showing data from the last session. Run this 8:00–9:25 ET before the next open.','warn']
+};
+function render(){
+  $('#ses').textContent=ST.session?'· '+ST.session:'';
+  const p=PH[ST.phase];
+  $('#banner').innerHTML='<div class="banner '+p[1]+'">'+p[0]+'</div>';
+  $('#idx').innerHTML=['SPY','QQQ','IWM'].map(s=>{const r=ST.idx[s];return '<div class="idx"><b>'+s+'</b><span class="'+(r&&!r.err?cl(r.chg):'')+'">'+(r&&!r.err?sg(r.chg)+'%':'–')+'</span></div>'}).join('');
+  const picks=(pins.length?pins.filter(s=>ST.res[s]&&!ST.res[s].err):ST.order.filter(s=>ST.res[s].verdict!=='Skip').slice(0,2));
+  const pk=$('#picks');
+  pk.innerHTML=picks.length?picks.map(s=>planCard(ST.res[s])).join(''):'<div class="panel muted">No name passes the filters right now. That is a valid answer: no setup, no trade.</div>';
+  for(const s of picks){if(ST.opt[s]){const b=document.getElementById('opt-'+s);if(b)b.innerHTML=ST.opt[s]}restoreChart(s)}
+  renderWL();
+  renderDisc();
+}
+function chips(r){return '<div class="chips">'+r.flags.map(x=>'<span class="chip '+x[1]+'">'+x[0]+'</span>').join('')+'</div>'}
+function card(r,i){
+  const arrow=r.bias==='long'?'▲':r.bias==='short'?'▼':'◆';
+  const mx={gap:25,rvol:25,room:20,stretch:10,align:10,liq:10};
+  const nm={gap:'Catalyst',rvol:'Rel. vol',room:'Room',stretch:'Not stretched',align:'Mkt align',liq:'Liquidity'};
+  const bars=Object.keys(mx).map(k=>'<div><span>'+nm[k]+'</span><u><i style="width:'+(r.sc[k]/mx[k]*100)+'%"></i></u><em>'+f(r.sc[k],0)+'</em></div>').join('');
+  const ladder=[...r.levels,{n:'PRICE',v:r.price,px:1}].sort((a,b)=>b.v-a.v).map(x=>'<div class="'+(x.px?'px':'')+'"><span>'+x.n+'</span><span>'+f(x.v)+'</span></div>').join('');
+  const pinned=pins.includes(r.sym);
+  return '<div class="card '+(i<2&&r.verdict!=='Skip'?'top':'')+'">'+
+  '<div class="ch"><span class="tk">'+r.sym+'</span><span class="'+cl(r.chg)+'">'+arrow+' '+f(r.price)+' ('+sg(r.chg)+'%)</span><span class="sc '+(r.verdict==='A'?'A':r.verdict==='B'?'B':'S')+'">'+r.score+' · '+r.verdict+'</span></div>'+
+  '<div class="mt">'+
+  '<div><small>Gap</small>'+sg(r.open?r.gap:r.chg)+'%</div>'+
+  '<div><small>RVol (to now)</small>'+(r.rvol==null?'–':f(r.rvol,1)+'x')+'</div>'+
+  '<div><small>ATR used</small>'+f(r.used*100,0)+'%</div>'+
+  '<div><small>Next up</small>'+(r.up?f(r.up.v)+' <span class="muted">'+r.up.n+'</span>':'open air')+'</div>'+
+  '<div><small>Next down</small>'+(r.dn?f(r.dn.v)+' <span class="muted">'+r.dn.n+'</span>':'open air')+'</div>'+
+  '<div><small>Spread</small>'+(r.spreadPct==null?'–':f(r.spreadPct,2)+'%')+'</div></div>'+
+  chips(r)+'<div class="muted" style="font-size:12px">Checklist '+checksFor(r).filter(x=>x[1]===true).length+'/8 · '+r.dte+'</div>'+
+  '<details><summary>Score breakdown &amp; level ladder</summary><div class="bars">'+bars+'</div><div class="lad" style="margin-top:8px">'+ladder+'</div></details>'+
+  '<div class="row"><button class="sm" data-act="pin" data-s="'+r.sym+'">'+(pinned?'Unpin':'Pin as pick')+'</button></div></div>';
+}
+function planCard(r){
+  const L=r.plan,arrow=r.bias==='long'?'▲':r.bias==='short'?'▼':'◆';
+  const pl=(side)=>{
+    const long=side==='L';
+    const trig=long?L.trigL:L.trigS,nm=long?L.trigLn:L.trigSn,stop=long?L.stopL:L.stopS,tg=long?L.tgtL:L.tgtS,rr=long?L.rrL:L.rrS;
+    return '<div class="pl '+(long?'long':'short')+'"><b>'+(long?'▲ CALLS':'▼ PUTS')+'</b> if a 5m candle closes and holds '+(long?'above':'below')+' <b>'+f(trig)+'</b> ('+nm+').<br>'+
+      'Stop: 5m close back '+(long?'below':'above')+' '+f(trig)+' (~'+f(stop)+'). Target: '+(tg?f(tg.v)+' ('+tg.n+')':'open air')+(rr?' · R:R ≈ '+f(rr,1):'')+'</div>';
+  };
+  return '<div class="card plan top">'+
+  '<div class="ch"><span class="tk">'+r.sym+'</span><span class="'+cl(r.chg)+'">'+arrow+' '+f(r.price)+' ('+sg(r.chg)+'%)</span><span class="sc '+(r.verdict==='A'?'A':r.verdict==='B'?'B':'S')+'">'+r.score+' · '+r.verdict+'</span></div>'+
+  chips(r)+
+  '<div class="banner" style="margin:6px 0">'+r.state+'<br><span class="muted">'+r.dte+'</span></div>'+
+  pl('L')+pl('S')+
+  '<div class="muted" style="font-size:12px">Enter on the first pullback to VWAP'+(r.vwap?' ('+f(r.vwap)+')':'')+' or the trigger, not on the break candle. ATR(14) = '+f(r.atr)+'.</div>'+
+  '<div class="row"><button class="sm" data-act="opt" data-s="'+r.sym+'" data-t="call">Load calls</button><button class="sm" data-act="opt" data-s="'+r.sym+'" data-t="put">Load puts</button>'+(pins.includes(r.sym)?'<button class="sm" data-act="pin" data-s="'+r.sym+'">Unpin</button>':'')+'</div>'+
+  '<div id="opt-'+r.sym+'"></div><div id="ch-'+r.sym+'"></div></div>';
+}
+
+/* ---------- options ---------- */
+async function loadOpt(sym,type){
+  const r=ST.res[sym],box=document.getElementById('opt-'+sym);
+  if(!r||!box)return;
+  box.innerHTML='<span class="muted">Loading '+type+'s…</span>';
+  try{
+    const t0=ST.live?ST.session:(todayET()>ST.session?todayET():ST.session);
+    const base=DATA+'/v1beta1/options/snapshots/'+sym+'?feed='+S.optfeed+'&type='+type+
+      '&strike_price_gte='+(r.price*0.96).toFixed(2)+'&strike_price_lte='+(r.price*1.04).toFixed(2)+
+      '&expiration_date_gte='+t0+'&expiration_date_lte='+addDays(t0,6)+'&limit=1000';
+    let snaps={},tok=null,g=0;
+    do{const j=await api(base+(tok?'&page_token='+tok:''));Object.assign(snaps,j.snapshots||{});tok=j.next_page_token;g++}while(tok&&g<4);
+    const rows=[];
+    for(const k in snaps){
+      const m=k.match(/^(.+?)(\d{6})([CP])(\d{8})$/);if(!m)continue;
+      const s=snaps[k],q=s.latestQuote||{},bid=q.bp,ask=q.ap;
+      if(!(bid>0&&ask>0))continue;
+      const mid=(bid+ask)/2;
+      rows.push({occ:k,exp:'20'+m[2].slice(0,2)+'-'+m[2].slice(2,4)+'-'+m[2].slice(4),strike:+m[4]/1000,bid,ask,mid,spr:(ask-bid)/mid*100,
+        delta:s.greeks?s.greeks.delta:null,iv:s.impliedVolatility,vol:s.dailyBar?s.dailyBar.v:null});
+    }
+    if(!rows.length){box.innerHTML='<span class="muted">No quoted contracts returned (market closed or no data on this feed).</span>';ST.opt[sym]=box.innerHTML;return}
+    const exps=[...new Set(rows.map(x=>x.exp))].sort();
+    const pick=[exps[0]];const two=exps.find(x=>dayDiff(t0,x)>=2);if(two&&two!==exps[0])pick.push(two);
+    const dsort=(a,b)=>Math.abs(Math.abs(a.delta==null?.45:a.delta)-.45)-Math.abs(Math.abs(b.delta==null?.45:b.delta)-.45);
+    const best=rows.filter(x=>x.exp===pick[0]).sort(dsort)[0];
+    let html='';
+    for(const ex of pick){
+      const dte=dayDiff(t0,ex);
+      const list=rows.filter(x=>x.exp===ex).sort((a,b)=>Math.abs(Math.abs(a.delta==null?.45:a.delta)-.45)-Math.abs(Math.abs(b.delta==null?.45:b.delta)-.45)).slice(0,4).sort((a,b)=>a.strike-b.strike);
+      html+='<div style="margin-top:10px"><b>'+type.toUpperCase()+'S · '+ex+' ('+dte+'DTE)</b><div class="tw"><table><tr><th>Strike</th><th>Bid</th><th>Ask</th><th>Spr%</th><th>Δ</th><th>IV</th><th>Vol</th><th>Qty</th></tr>'+
+      list.map(x=>{
+        const qty=Math.floor(S.maxRisk/(x.mid*100*S.stopPct/100));
+        return '<tr data-act="chart" data-s="'+sym+'" data-occ="'+x.occ+'"><td>'+f(x.strike)+'</td><td>'+f(x.bid)+'</td><td>'+f(x.ask)+'</td><td class="'+(x.spr>10?'dn':x.spr<=5?'up':'warn')+'">'+f(x.spr,1)+'</td><td>'+f(x.delta,2)+'</td><td>'+(x.iv?f(x.iv*100,0)+'%':'–')+'</td><td>'+(x.vol==null?'–':x.vol)+'</td><td>'+qty+'</td></tr>';
+      }).join('')+'</table></div></div>';
+    }
+    html+='<div class="muted" style="font-size:11px;margin-top:6px">Tap a row to chart that contract. Nearest-to-0.45-delta strikes. Spread under ~5% is good; over ~10% is a skip. Qty = max risk ÷ (premium × stop %). '+(S.optfeed==='indicative'?'Indicative feed quotes are estimates; confirm bid/ask in your broker.':'')+'</div>';
+    box.innerHTML=html;ST.opt[sym]=html;
+    ST.optSpr[sym]=best.spr;renderWL();
+    loadChart(sym,best.occ,null,'opt');
+  }catch(err){box.innerHTML='<span class="dn">'+String(err.message).replace(/</g,'&lt;')+'</span>'}
+}
+
+/* ---------- per-name checklist matrix ---------- */
+const CKN=['Mkt','Cat','Vol','Lvl','Room','ATR','Sprd','Opt'];
+function checksFor(r){
+  const o=ST.optSpr[r.sym];
+  return [
+    ['Mkt',r.bias==='neutral'?null:r.sc.align>=7],
+    ['Cat',Math.abs(r.open?r.gap:r.chg)>=1],
+    ['Vol',r.rvol==null?null:r.rvol>=1.5],
+    ['Lvl',r.pmH!=null],
+    ['Room',r.room>=0.5],
+    ['ATR',r.used<0.6],
+    ['Sprd',r.spreadPct==null?null:r.spreadPct<=0.1],
+    ['Opt',o==null?null:o<=10]
+  ];
+}
+/* Flow Basis regime (same logic as the Trend Cloud + Smart Money Flow script) on 10m bars */
+function smaArr(a,p){const o=[];let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=p)s-=a[i-p];o.push(i>=p-1?s/p:null)}return o}
+function emaArr(a,p){const k=2/(p+1),o=[];let e=null;for(const v of a){if(v!=null)e=e==null?v:v*k+e*(1-k);o.push(e)}return o}
+function flowCalc(bars){
+  const n=bars.length;if(n<60)return null;
+  const len=34,bs=3,mfLen=24,mfSm=5,pw=1.2,atrLen=14,minM=0.9,maxM=2.2;
+  const bC=emaArr(emaArr(bars.map(b=>b.c),len),bs);
+  const raw=bars.map(b=>((b.c-b.l)-(b.h-b.c))/(b.h-b.l+1e-7)*b.v);
+  const mfNum=smaArr(raw,mfLen),mfDen=smaArr(raw.map(Math.abs),mfLen);
+  const mfS=emaArr(mfNum.map((v,i)=>v==null?null:v/(mfDen[i]+1e-9)),mfSm);
+  const atr=emaArr(bars.map((b,i)=>{const pc=i?bars[i-1].c:b.c;return Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc))}),atrLen*2-1);
+  let last=0,pu=0,pl=0,pc=0;
+  for(let i=0;i<n;i++){
+    const m=Math.abs(mfS[i]||0),st=Math.min(1,Math.max(0,m*(1+(pw-1)*(m-1))));
+    const mult=minM+(maxM-minM)*st,up=bC[i]+atr[i]*mult,lo=bC[i]-atr[i]*mult,c=bars[i].c;
+    if(i===0)last=c>=bC[i]?1:-1;
+    else if(c>up&&pc<=pu)last=1;
+    else if(c<lo&&pc>=pl)last=-1;
+    pu=up;pl=lo;pc=c;
+  }
+  return{cyan:last===1};
+}
+function flowCell(r){return r.flow?'<td><span style="color:'+(r.flow.cyan?'#00C8FF':'#FF005D')+';font-weight:700">● '+(r.flow.cyan?'Cyan':'Red')+'</span></td>':'<td><span class="un">?</span></td>'}
+function stackCells(s){
+  const st=ST.stack[s]||{};
+  const one=x=>!x?'<span class="un">?</span>':(x.dir==='bull'?'<span class="ok">▲</span>':x.dir==='bear'?'<span class="no">▼</span>':'<span class="un">?</span>')+'<small class="muted"> '+x.strike+'</small>';
+  const c=st.call&&st.call.dir,p=st.put&&st.put.dir;
+  let rd='<span class="un">?</span>';
+  if(c&&p)rd=(c==='bull'&&p==='bear')?'<b class="ok">BULL</b>':(c==='bear'&&p==='bull')?'<b class="no">BEAR</b>':'<span class="warn">MIXED</span>';
+  return '<td>'+one(st.call)+'</td><td>'+one(st.put)+'</td><td>'+rd+'</td>';
+}
+/* Nearest in-the-money call and put (nearest expiry): EMA10 vs EMA20 on the option's own bars */
+let stackBusy=false;
+async function loadStacks(syms){
+  if(stackBusy)return;stackBusy=true;
+  ST.stackMsg='Loading option EMA stacks…';renderWL();
+  try{
+    const t0=ST.live?ST.session:(todayET()>ST.session?todayET():ST.session);
+    const cand={};let failed=0;
+    const jobs=syms.filter(s=>ST.res[s]&&!ST.res[s].err);
+    for(let i=0;i<jobs.length;i+=4){
+      await Promise.all(jobs.slice(i,i+4).map(async s=>{
+        try{
+          const px=ST.res[s].price;
+          const j=await api(DATA+'/v1beta1/options/snapshots/'+s+'?feed='+S.optfeed+'&strike_price_gte='+(px*0.95).toFixed(2)+'&strike_price_lte='+(px*1.05).toFixed(2)+'&expiration_date_gte='+t0+'&expiration_date_lte='+addDays(t0,5)+'&limit=1000');
+          const list=[];
+          for(const k in (j.snapshots||{})){const m=k.match(/^(.+?)(\d{6})([CP])(\d{8})$/);if(m)list.push({occ:k,exp:m[2],t:m[3],strike:+m[4]/1000})}
+          if(!list.length){failed++;return}
+          const ex=list.map(x=>x.exp).sort()[0],near=list.filter(x=>x.exp===ex);
+          const pick=type=>{
+            const a=near.filter(x=>x.t===type);
+            const itm=a.filter(x=>type==='C'?x.strike<=px:x.strike>=px).sort((p,q)=>type==='C'?q.strike-p.strike:p.strike-q.strike);
+            const rest=a.slice().sort((p,q)=>Math.abs(p.strike-px)-Math.abs(q.strike-px));
+            return (itm.length?itm:rest).slice(0,2);
+          };
+          cand[s]={call:pick('C'),put:pick('P')};
+        }catch(e){failed++}
+      }));
+    }
+    const occs=[...new Set(Object.values(cand).flatMap(c=>[...c.call,...c.put].map(x=>x.occ)))];
+    const bars={};
+    for(let i=0;i<occs.length;i+=20){
+      const chunk=occs.slice(i,i+20);let tok=null,g=0;
+      do{
+        const j=await api(DATA+'/v1beta1/options/bars?symbols='+chunk.join(',')+'&timeframe='+S.optTF+'&start='+addDays(ST.session,-3)+'&limit=10000&sort=asc'+(tok?'&page_token='+tok:''));
+        for(const k in (j.bars||{}))(bars[k]=bars[k]||[]).push(...j.bars[k]);
+        tok=j.next_page_token;g++;
+      }while(tok&&g<4);
+    }
+    const out={};
+    for(const s in cand){
+      out[s]={};
+      for(const side of ['call','put']){
+        const list=cand[s][side];if(!list.length)continue;
+        let ch={dir:null,strike:list[0].strike,occ:list[0].occ};
+        for(const x of list){
+          const b=bars[x.occ];
+          if(b&&b.length>=20){const cs=b.map(y=>y.c),a=emaSeries(cs,10),z=emaSeries(cs,20),L=cs.length-1;ch={dir:a[L]>z[L]?'bull':'bear',strike:x.strike,occ:x.occ};break}
+        }
+        out[s][side]=ch;
+      }
+    }
+    ST.stack=out;
+    ST.stackMsg=failed?failed+' name(s) returned no option chain.':'';
+  }catch(err){ST.stackMsg='Option stacks: '+String(err.message).slice(0,160).replace(/</g,'&lt;')}
+  finally{stackBusy=false;renderWL()}
+}
+function renderWL(){
+  const rows=ST.order.map(s=>{const r=ST.res[s];
+    return '<tr><td>'+s+'</td>'+flowCell(r)+stackCells(s)+'</tr>'}).join('');
+  $('#mx').innerHTML=ST.order.length?'<table><tr><th>Name</th><th>Flow 10m</th><th>Calls</th><th>Puts</th><th>Read</th></tr>'+rows+'</table>'+
+    '<div class="muted" style="font-size:11px;margin-top:8px">Flow 10m: Flow Basis color from your indicator logic on 10-minute bars (cyan = bullish regime, red = bearish). Calls / Puts: EMA10 vs EMA20 on the nearest in-the-money contract of the nearest expiry (▲ EMA10 above EMA20, ▼ below; the number is the strike; ? = fewer than 20 option bars printed). Read: BULL = calls ▲ and puts ▼, BEAR = calls ▼ and puts ▲, otherwise MIXED.'+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
+  $('#wl').innerHTML=ST.order.map((s,i)=>card(ST.res[s],i)).join('')+Object.values(ST.res).filter(r=>r.err).map(r=>'<div class="card"><b>'+r.sym+'</b> <span class="muted">'+r.err+'</span></div>').join('');
+}
+
+/* ---------- option / stock chart with EMA10-EMA20 cloud ---------- */
+const TFMT=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function emaSeries(a,p){const k=2/(p+1),o=[];let e=a[0];for(let i=0;i<a.length;i++){e=i?a[i]*k+e*(1-k):a[0];o.push(e)}return o}
+function occLabel(occ){const m=(occ||'').match(/^(.+?)(\d{6})([CP])(\d{8})$/);return m?m[1]+' '+(+m[4]/1000)+(m[3]==='C'?' Call':' Put')+' · exp 20'+m[2].slice(0,2)+'-'+m[2].slice(2,4)+'-'+m[2].slice(4):occ}
+function chartShell(sym,c){
+  const tf=['1Min','2Min','5Min'].map(t=>'<button class="sm '+(c.tf===t?'pri':'')+'" data-act="chtf" data-s="'+sym+'" data-v="'+t+'">'+t.replace('Min','m')+'</button>').join('');
+  const md=[['opt','Option'],['stk','Stock']].map(m=>'<button class="sm '+(c.mode===m[0]?'pri':'')+'" data-act="chmode" data-s="'+sym+'" data-v="'+m[0]+'">'+m[1]+'</button>').join('');
+  return '<div class="chwrap"><div class="row">'+md+tf+'<button class="sm" data-act="chre" data-s="'+sym+'">↻</button></div>'+
+    '<div style="font-size:13px;font-weight:600;margin-bottom:4px">'+(c.mode==='opt'?occLabel(c.occ):sym+' (stock)')+' · EMA10 / EMA20 cloud</div>'+
+    '<canvas id="cv-'+sym+'" class="cv"></canvas><div id="cm-'+sym+'" class="muted" style="font-size:12px;margin-top:4px"></div></div>';
+}
+async function loadChart(sym,occ,tf,mode){
+  const box=document.getElementById('ch-'+sym);if(!box)return;
+  const c=ST.chart[sym]=ST.chart[sym]||{};
+  if(occ)c.occ=occ;c.tf=tf||c.tf||'2Min';c.mode=mode||c.mode||'opt';
+  box.innerHTML=chartShell(sym,c);
+  const cm=()=>document.getElementById('cm-'+sym);
+  if(c.mode==='opt'&&!c.occ){cm().textContent='Load calls or puts, then tap a contract row.';return}
+  cm().textContent='Loading chart…';
+  try{
+    const start=addDays(ST.session,-4);
+    let bars=[];
+    if(c.mode==='opt'){
+      let tok=null,g=0;
+      do{
+        const j=await api(DATA+'/v1beta1/options/bars?symbols='+c.occ+'&timeframe='+c.tf+'&start='+start+'&limit=10000&sort=asc'+(tok?'&page_token='+tok:''));
+        bars.push(...((j.bars||{})[c.occ]||[]));tok=j.next_page_token;g++;
+      }while(tok&&g<6);
+    }else{
+      const m=await getBars([sym],c.tf,start);bars=m[sym]||[];
+    }
+    c.bars=bars.slice(-160);
+    drawChartInto(sym);markSel(sym);
+  }catch(err){const el=cm();if(el)el.innerHTML='<span class="dn">'+String(err.message).replace(/</g,'&lt;')+'</span>'}
+}
+function restoreChart(sym){
+  const c=ST.chart[sym],box=document.getElementById('ch-'+sym);
+  if(!c||!c.bars||!box)return;
+  box.innerHTML=chartShell(sym,c);drawChartInto(sym);markSel(sym);
+}
+function markSel(sym){
+  const c=ST.chart[sym]||{};
+  document.querySelectorAll('#opt-'+sym+' tr[data-occ]').forEach(tr=>tr.classList.toggle('sel',c.mode==='opt'&&tr.dataset.occ===c.occ));
+}
+function drawChartInto(sym){
+  const c=ST.chart[sym],cv=document.getElementById('cv-'+sym),cm=document.getElementById('cm-'+sym);
+  if(!c||!cv)return;
+  const bars=c.bars||[],W=Math.max(280,cv.parentElement.clientWidth),H=280,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  if(!bars.length){g.fillStyle='#8a98ab';g.font='12px sans-serif';g.fillText('No bars',10,24);
+    if(cm)cm.textContent='No bars returned. Option bars only print when a trade happens, so illiquid strikes have gaps; try 5m, another strike, or Stock view.';return}
+  const n=bars.length,closes=bars.map(b=>b.c),e10=emaSeries(closes,10),e20=emaSeries(closes,20);
+  const padL=6,padR=48,padT=8,padB=20;
+  let hi=Math.max(...bars.map(b=>b.h),...e10,...e20),lo=Math.min(...bars.map(b=>b.l),...e10,...e20);
+  const pd=(hi-lo)*0.06||0.01;hi+=pd;lo-=pd;
+  const cw=(W-padL-padR)/n,x=i=>padL+cw*(i+0.5),y=v=>padT+(hi-v)/(hi-lo)*(H-padT-padB);
+  g.font='10px sans-serif';g.textAlign='left';
+  for(let k=0;k<=4;k++){
+    const v=lo+(hi-lo)*k/4,yy=y(v);
+    g.strokeStyle='#243044';g.lineWidth=1;g.beginPath();g.moveTo(padL,yy);g.lineTo(W-padR,yy);g.stroke();
+    g.fillStyle='#8a98ab';g.fillText(v.toFixed(2),W-padR+4,yy+3);
+  }
+  const step=Math.max(1,Math.ceil(n/5));let prevD=null;
+  for(let i=0;i<n;i++){
+    const d=new Date(bars[i].t),ed=etp(d).date;
+    if(prevD&&ed!==prevD){g.strokeStyle='#38465e';g.setLineDash([3,3]);g.beginPath();g.moveTo(x(i)-cw/2,padT);g.lineTo(x(i)-cw/2,H-padB);g.stroke();g.setLineDash([]);g.fillStyle='#8a98ab';g.fillText(ed.slice(5),x(i)-cw/2+3,padT+10)}
+    prevD=ed;
+    if(i%step===0){g.fillStyle='#8a98ab';g.fillText(TFMT.format(d),Math.max(padL,x(i)-12),H-6)}
+  }
+  /* cloud between EMA10 and EMA20 */
+  for(let i=0;i<n-1;i++){
+    const up=(e10[i]+e10[i+1])>=(e20[i]+e20[i+1]);
+    g.fillStyle=up?'rgba(34,197,94,0.28)':'rgba(239,68,68,0.28)';
+    g.beginPath();g.moveTo(x(i),y(e10[i]));g.lineTo(x(i+1),y(e10[i+1]));g.lineTo(x(i+1),y(e20[i+1]));g.lineTo(x(i),y(e20[i]));g.closePath();g.fill();
+  }
+  /* candles */
+  const bw=Math.max(1,cw*0.7);
+  for(let i=0;i<n;i++){
+    const b=bars[i],col=b.c>=b.o?'#22c55e':'#ef4444';
+    g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;
+    g.beginPath();g.moveTo(x(i),y(b.h));g.lineTo(x(i),y(b.l));g.stroke();
+    const t=y(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(y(b.o)-y(b.c)));
+    g.fillRect(x(i)-bw/2,t,bw,h);
+  }
+  const line=(arr,col)=>{g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();arr.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke()};
+  line(e10,'#38bdf8');line(e20,'#f59e0b');
+  g.fillStyle='#38bdf8';g.fillText('EMA10',padL+4,padT+22);g.fillStyle='#f59e0b';g.fillText('EMA20',padL+46,padT+22);
+  const L=n-1,bull=e10[L]>e20[L];
+  if(cm)cm.innerHTML='Last '+f(closes[L])+' · EMA10 '+f(e10[L])+' · EMA20 '+f(e20[L])+' · <span class="'+(bull?'ok':'no')+'">cloud '+(bull?'green (EMA10 above EMA20)':'red (EMA10 below EMA20)')+'</span> · '+n+' bars'+
+    (c.mode==='opt'?'<br>Option bars only print when trades occur, so thin contracts look choppy. Use the stock view to read the underlying trend.':'');
+}
+window.addEventListener('resize',()=>{for(const s in ST.chart)drawChartInto(s)});
+
+/* ---------- discipline & checklist ---------- */
+const CK=['Check SPY/QQQ pre-market and futures','Note scheduled events and earnings','Review gap, pre-market volume and catalyst for each name','Mark key levels (prev H/L, PM H/L, daily EMA200)','Cut the list to 1–2 names','Write the if/then plan with stop and target','Check option spreads (0DTE and 2DTE)','Confirm max risk per trade'];
+function dayKey(k){return 'pmp_'+k+'_'+todayET()}
+function renderCk(){
+  const st=ld(dayKey('ck'),[]);
+  $('#ck').innerHTML=CK.map((t,i)=>'<label><input type="checkbox" data-ck="'+i+'" '+(st.includes(i)?'checked':'')+'>'+t+'</label>').join('');
+  $('#notes').value=ld(dayKey('notes'),'');
+}
+function renderDisc(){
+  const d=ld(dayKey('disc'),{trades:0,losses:0,wins:0});
+  const locked=d.trades>=2||d.losses>=2;
+  $('#disc').innerHTML=
+   (locked?'<div class="banner bad"><b>Done for the day.</b> '+(d.losses>=2?'Two losses.':'Two trades taken.')+' Close the platform.</div>':'<div class="banner">Max 2 trades. Stop after 2 stopped-out trades.</div>')+
+   '<div class="grid g3"><div class="idx"><b>Trades</b><span>'+d.trades+' / 2</span></div><div class="idx"><b>Wins</b><span class="up">'+d.wins+'</span></div><div class="idx"><b>Losses</b><span class="dn">'+d.losses+'</span></div></div>'+
+   '<div class="row"><button data-act="win">+ Win</button><button data-act="loss">+ Loss</button><button data-act="undo" class="sm">Undo</button><button data-act="reset" class="sm">Reset day</button></div>';
+  const tg=$('#discTag');if(tg)tg.innerHTML=locked?'<span class="dn">· LOCKED</span>':'<span class="muted">· '+d.trades+'/2 trades</span>';
+}
+function discAct(a){
+  const k=dayKey('disc'),d=ld(k,{trades:0,losses:0,wins:0});
+  if(a==='win'){d.trades++;d.wins++}
+  else if(a==='loss'){d.trades++;d.losses++}
+  else if(a==='undo'){if(d.trades>0){d.trades--;if(d.losses>0&&d.wins===0)d.losses--;else if(d.wins>0)d.wins--;else if(d.losses>0)d.losses--}}
+  else if(a==='reset'){d.trades=0;d.wins=0;d.losses=0}
+  sv(k,d);renderDisc();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,s=b.dataset.s;
+  if(a==='pin'){pins=pins.includes(s)?pins.filter(x=>x!==s):[...pins,s].slice(-2);sv('pmp_pins',pins);render()}
+  else if(a==='opt')loadOpt(s,b.dataset.t);
+  else if(a==='chart')loadChart(s,b.dataset.occ,null,'opt');
+  else if(a==='chtf')loadChart(s,null,b.dataset.v,null);
+  else if(a==='chmode')loadChart(s,null,null,b.dataset.v);
+  else if(a==='chre')loadChart(s,null,null,null);
+  else discAct(a);
+});
+document.addEventListener('change',e=>{
+  const c=e.target.closest('[data-ck]');if(!c)return;
+  const k=dayKey('ck'),st=ld(k,[]),i=+c.dataset.ck;
+  sv(k,c.checked?[...new Set([...st,i])]:st.filter(x=>x!==i));
+});
+$('#notes').addEventListener('input',e=>sv(dayKey('notes'),e.target.value));
+$('#bGo').onclick=refresh;
+$('#bSet').onclick=()=>$('#set').classList.toggle('open');
+function fillSet(){$('#sKey').value=S.key;$('#sSec').value=S.secret;$('#sFeed').value=S.feed;$('#sOpt').value=S.optfeed;$('#sWl').value=S.wl;$('#sRisk').value=S.maxRisk;$('#sStop').value=S.stopPct;$('#sAuto').value=String(S.auto);$('#sOTF').value=S.optTF}
+$('#bSave').onclick=()=>{
+  S={key:$('#sKey').value.trim(),secret:$('#sSec').value.trim(),feed:$('#sFeed').value,optfeed:$('#sOpt').value,wl:$('#sWl').value,maxRisk:+$('#sRisk').value||200,stopPct:+$('#sStop').value||30,auto:+$('#sAuto').value,optTF:$('#sOTF').value};
+  sv('pmp_s',S);$('#set').classList.remove('open');setAuto();refresh();
+};
+function setAuto(){clearInterval(timer);if(S.auto>0)timer=setInterval(()=>{if(!document.hidden)refresh()},S.auto*1000)}
+fillSet();renderCk();renderDisc();setAuto();
+if(S.key&&S.secret)refresh();else{$('#set').classList.add('open');$('#banner').innerHTML='<div class="banner">Enter your Alpaca keys and watchlist, then tap Save.</div>'}
+
+/* ---------- PWA: install, offline, updates, resume ---------- */
+(function(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const bI=$('#bInstall');let dip=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(!standalone)bI.hidden=false});
+  bI.onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(_){}dip=null;bI.hidden=true};
+  addEventListener('appinstalled',()=>{bI.hidden=true;dip=null});
+  // iOS has no install prompt: show a one-time tip
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&!standalone&&!ld('pmp_iostip',false)){$('#iosTip').hidden=false}
+  $('#iosTipX').onclick=()=>{$('#iosTip').hidden=true;sv('pmp_iostip',true)};
+
+  // online / offline
+  const net=()=>{const off=!navigator.onLine;$('#netPill').hidden=!off;$('#offline').hidden=!off};
+  addEventListener('online',()=>{net();if(S.key&&S.secret)refresh()});addEventListener('offline',net);net();
+
+  // refresh when the app returns to the foreground and data is stale (>60 s)
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&navigator.onLine&&S.key&&S.secret&&Date.now()-lastRefresh>60000)refresh();
+  });
+
+  // ask the browser not to evict saved keys/settings
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+
+  // service worker + update prompt
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){
+    addEventListener('load',()=>{
+      navigator.serviceWorker.register('sw.js').then(reg=>{
+        const offer=w=>{$('#toast').hidden=false;$('#bUpd').onclick=()=>w.postMessage('SKIP_WAITING')};
+        if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+        reg.addEventListener('updatefound',()=>{const w=reg.installing;
+          w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+      }).catch(()=>{});
+      let reloaded=false;
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});
+    });
+  }
+})();
+</script>
+<div id="toast" hidden role="status"><span>A new version is ready.</span><button class="sm pri" id="bUpd">Update</button></div>
+</body>
+</html>
