@@ -611,7 +611,7 @@ function renderWL(){
     return '<tr data-act="sel" data-s="'+s+'" class="'+(s===selSym?'sel':'')+'"><td class="nm">'+s+'</td>'+flowCell(r)+stackCells(s)+'</tr>'}).join('');
   const bad=Object.values(ST.res).filter(r=>r.err).map(r=>r.sym+' ('+r.err+')');
   $('#mx').innerHTML=ST.order.length?(rows?'<table><tr><th>Name</th><th>Flow 10m</th><th>Calls</th><th>Puts</th><th>Read</th></tr>'+rows+'</table>':'<div class="muted" style="padding:6px 2px">Nothing aligned right now: every name reads MIXED.</div>')+
-    '<div class="muted" style="font-size:11px;margin-top:8px">Tap a name to open its card. Flow 10m: Flow Basis color from your indicator logic on 10-minute bars (cyan = bullish regime, red = bearish). Calls / Puts: EMA10 vs EMA20 on the nearest in-the-money contract of the nearest expiry (▲ EMA10 above EMA20, ▼ below; the number is the strike; ? = fewer than 20 option bars printed). Read: BULL = calls ▲ and puts ▼, BEAR = calls ▼ and puts ▲. MIXED names are hidden'+(hid?' ('+hid+' hidden)':'')+'.'+(bad.length?'<br>No data: '+bad.join(', '):'')+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
+    '<div class="muted" style="font-size:11px;margin-top:8px">'+(hid?' ('+hid+' hidden)':'')+'.'+(bad.length?'<br>No data: '+bad.join(', '):'')+(ST.stackMsg?'<br><b>'+ST.stackMsg+'</b>':'')+'</div>':'';
 }
 
 /* ---------- option / stock chart with EMA10-EMA20 cloud ---------- */
