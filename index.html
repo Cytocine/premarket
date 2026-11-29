@@ -204,6 +204,15 @@
     .warn { color: var(--warn); }
     .fb-bull { color: #00C8FF; font-weight: 700; }
     .fb-bear { color: #FF005D; font-weight: 700; }
+    .fb-early { color: #fbbf24; font-weight: 800; }
+    .th-sort { background: none; border: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 0; min-height: 32px; cursor: pointer; white-space: nowrap; }
+    .sort-ind { margin-left: 3px; font-size: 9px; color: var(--accent); }
+    .cf-up { color: #00C8FF; font-weight: 800; }
+    .cf-dn { color: #FF005D; font-weight: 800; }
+    .cf-new { background: rgba(251, 191, 36, 0.2); border-radius: 4px; padding: 1px 5px; }
+    tr.wl-new { background: rgba(251, 191, 36, 0.06); }
+    .wl-alert { margin: 6px 0; padding: 10px 12px; border-radius: 8px; background: rgba(251, 191, 36, 0.14); border: 1px solid #fbbf24; color: #fde68a; font-size: 13px; font-weight: 600; }
+    .btn-toggle.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .rm-x { color: var(--text-muted); cursor: pointer; padding: 0 5px; font-size: 12px; }
     .spike-inp { width: 56px; text-align: center; }
     .spike-settings { width: 100%; }
@@ -300,6 +309,7 @@
     @media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
       input, select { font-size: 16px; }              /* stops iOS focus-zoom */
       .tab-btn { min-height: 44px; font-size: 13px; }
+      .th-sort { min-height: 40px; }
       button.link-btn, button.rm-x { min-height: 44px; }
       button.rm-x { min-width: 44px; }
       td { padding-top: 4px; padding-bottom: 4px; }
@@ -349,23 +359,37 @@
       <div class="metrics-group">
         <span class="pill">Tickers: <strong id="wl-count">0</strong></span>
         <span class="pill">Updated: <strong id="wl-sync">—</strong></span>
+        <select id="wl-view" aria-label="Watchlist view" onchange="localStorage.setItem('cytoswing_wl_view', this.value); renderWatchlistRows()">
+          <option value="all">All</option>
+          <option value="conf">✓ Confirmed</option>
+          <option value="confbuild">✓ + ◔ Building</option>
+          <option value="fresh">Freshest first</option>
+        </select>
+        <select id="wl-auto" aria-label="Auto refresh" onchange="setWlAuto()">
+          <option value="0">Auto off</option>
+          <option value="60">Auto 1m</option>
+          <option value="120">Auto 2m</option>
+          <option value="300">Auto 5m</option>
+        </select>
       </div>
     </div>
+    <div id="wl-alert" class="wl-alert" style="display:none" onclick="this.style.display='none'"></div>
 
     <div class="panel" style="padding: 6px;">
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Symbol</th>
-              <th>Day %</th>
-              <th>Cloud (1D)</th>
-              <th>Flow 5m</th>
-              <th>Flow 15m</th>
+              <th data-sort="sym" aria-sort="none"><button class="th-sort" onclick="sortWl('sym')">Symbol<span class="sort-ind"></span></button></th>
+              <th data-sort="chg" aria-sort="none"><button class="th-sort" onclick="sortWl('chg')">Day %<span class="sort-ind"></span></button></th>
+              <th data-sort="confirm" aria-sort="none"><button class="th-sort" onclick="sortWl('confirm')">5m+15m<span class="sort-ind"></span></button></th>
+              <th data-sort="cloud" aria-sort="none"><button class="th-sort" onclick="sortWl('cloud')">Cloud (15m)<span class="sort-ind"></span></button></th>
+              <th data-sort="f5" aria-sort="none"><button class="th-sort" onclick="sortWl('f5')">Flow 5m<span class="sort-ind"></span></button></th>
+              <th data-sort="f15" aria-sort="none"><button class="th-sort" onclick="sortWl('f15')">Flow 15m<span class="sort-ind"></span></button></th>
             </tr>
           </thead>
           <tbody id="watchlist-body">
-            <tr><td colspan="5" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
+            <tr><td colspan="6" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
           </tbody>
         </table>
       </div>
@@ -381,6 +405,7 @@
         <input type="text" id="chart-symbol" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Chart symbol" value="SPY" style="width: 64px; text-transform: uppercase; font-weight: 700; text-align: center;" onchange="loadDualCharts()" />
         <button onclick="stepWatchlist(1)" title="Next Stock" aria-label="Next stock">▶</button>
         <span id="wl-pos-badge" class="pill">1/10</span>
+        <span id="confirm-pill" class="pill" style="display:none" title="5m + 15m flow basis"></span>
 
         <select id="chart-tf" onchange="loadDualCharts()">
           <option value="5Min">5m</option>
@@ -402,6 +427,7 @@
         <button class="btn-tool" data-tool="hline" onclick="setDrawTool('hline', this)">― H-Line</button>
         <button class="btn-tool" data-tool="trend" onclick="setDrawTool('trend', this)">╱ Trend</button>
         <button class="btn-tool" data-tool="fib" onclick="setDrawTool('fib', this)">⫼ Fib</button>
+        <button id="fb-toggle" class="btn-toggle active" aria-pressed="true" onclick="toggleFB(this)">FB</button>
         <button onclick="undoDrawing()" aria-label="Undo drawing">↩</button>
         <button onclick="clearDrawings()" aria-label="Clear drawings">🗑</button>
         <button onclick="zoomChart(0.75)" aria-label="Zoom in">＋</button>
@@ -646,6 +672,7 @@
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
     const idx = watchlist.indexOf(sym);
     document.getElementById('wl-pos-badge').textContent = idx >= 0 ? `${idx + 1}/${watchlist.length}` : `Custom`;
+    if (typeof updateConfirmPill === 'function') updateConfirmPill();
   }
 
   function stepWatchlist(delta) {
@@ -733,12 +760,14 @@
     return out;
   }
 
-  // Returns { bull, since } = current regime (cyan/bull vs pink/bear) and bars since it last flipped.
-  function flowBasisState(bars) {
+  // Full Flow Basis series: basis line, bands, regime per bar, confirmed flips and "early" signals.
+  function flowBasisSeries(bars) {
     const n = bars.length;
     if (n < FB.len + FB.mfLen + 10) return null;
+    const key = n + ':' + bars[n - 1].c + ':' + bars[n - 1].t;
+    if (bars._fb && bars._fb.key === key) return bars._fb;
     const close = bars.map(b => b.c);
-    const bMain = emaSeries(emaSeries(close, FB.len), FB.basisSmooth);
+    const basis = emaSeries(emaSeries(close, FB.len), FB.basisSmooth);
 
     const rawMF = bars.map(b => (((b.c - b.l) - (b.h - b.c)) / (b.h - b.l + 0.0000001)) * (b.v || 0));
     const absMF = rawMF.map(Math.abs);
@@ -758,29 +787,52 @@
       const strRaw = a * (1 + (FB.mfPower - 1) * (a - 1));
       const strength = Math.min(1, Math.max(0, strRaw));
       const mult = FB.minMult + (FB.maxMult - FB.minMult) * strength;
-      upper[i] = bMain[i] + atr[i] * mult;
-      lower[i] = bMain[i] - atr[i] * mult;
+      upper[i] = basis[i] + atr[i] * mult;
+      lower[i] = basis[i] - atr[i] * mult;
     }
 
     // Seed the regime at the first bar where the bands exist (price vs basis), then follow band crosses.
     let v = 0;
     while (v < n && (Number.isNaN(upper[v]) || Number.isNaN(lower[v]))) v++;
     if (v >= n) return null;
-    let sig = close[v] >= bMain[v] ? 1 : -1;
+    const sig = new Array(n).fill(0);
+    const flips = [], early = [];
+    let cur = close[v] >= basis[v] ? 1 : -1;
+    sig[v] = cur;
     let since = 0;
     for (let i = v + 1; i < n; i++) {
       const longC = close[i] > upper[i] && close[i - 1] <= upper[i - 1];
       const shortC = close[i] < lower[i] && close[i - 1] >= lower[i - 1];
-      const next = longC ? 1 : shortC ? -1 : sig;
-      since = next === sig ? since + 1 : 0;
-      sig = next;
+      const next = longC ? 1 : shortC ? -1 : cur;
+      if (next !== cur) flips.push({ i, dir: next });
+      since = next === cur ? since + 1 : 0;
+      cur = next;
+      sig[i] = cur;
+      // EARLY: price reclaims/loses the basis line while money flow agrees, but the regime has not flipped yet
+      const upX = close[i] > basis[i] && close[i - 1] <= basis[i - 1] && mfSm[i] > 0 && cur === -1;
+      const dnX = close[i] < basis[i] && close[i - 1] >= basis[i - 1] && mfSm[i] < 0 && cur === 1;
+      if (upX) early.push({ i, dir: 1 });
+      else if (dnX) early.push({ i, dir: -1 });
     }
-    return { bull: sig === 1, since };
+    const L = n - 1;
+    const earlyNow = (cur === -1 && close[L] > basis[L] && mfSm[L] > 0) ? 1
+                   : (cur === 1 && close[L] < basis[L] && mfSm[L] < 0) ? -1 : 0;
+    const out = { key, basis, upper, lower, sig, mfSm, flips, early, bull: cur === 1, since, earlyNow };
+    bars._fb = out;
+    return out;
+  }
+
+  // Returns { bull, since, early } = current regime (cyan/bull vs pink/bear), bars since it last flipped,
+  // and early = +1/-1 when price has crossed the basis with money flow agreeing before the regime flips.
+  function flowBasisState(bars) {
+    const r = flowBasisSeries(bars);
+    return r ? { bull: r.bull, since: r.since, early: r.earlyNow } : null;
   }
 
   function fbCell(st) {
     if (!st) return '<span class="dim">—</span>';
-    return `<span class="${st.bull ? 'fb-bull' : 'fb-bear'}">${st.bull ? '▲ BULL' : '▼ BEAR'}</span> <span class="dim">${st.since}b</span>`;
+    const early = st.early ? ` <span class="fb-early" title="Price crossed the basis with money flow agreeing; regime not flipped yet">⚡${st.early > 0 ? '▲' : '▼'}</span>` : '';
+    return `<span class="${st.bull ? 'fb-bull' : 'fb-bear'}">${st.bull ? '▲ BULL' : '▼ BEAR'}</span> <span class="dim">${st.since}b</span>${early}`;
   }
 
   async function fetchBarsMulti(syms, tf, daysBack) {
@@ -798,54 +850,188 @@
     return out;
   }
 
-  async function refreshWatchlist() {
+  /* ---- 5m + 15m flow basis confirmation ---- */
+  const WL_CLOSED_ONLY = true;   // evaluate only fully closed 5m/15m bars (set false to include the live bar)
+  let wlRows = [];               // last computed watchlist rows
+  let wlConfirm = {};            // sym -> confirmation state
+  let wlPrevDirs = null;         // sym -> confirmed direction at previous refresh (null until first load)
+  let wlBusy = false, wlTimer = null, wlBaseTitle = document.title;
+  let wlSort = (() => { try { return JSON.parse(localStorage.getItem('cytoswing_wl_sort')) || { key: null, dir: 1 }; } catch (e) { return { key: null, dir: 1 }; } })();
+
+  // Click cycles: best-first (A→Z for Symbol) → reversed → off
+  function sortWl(key) {
+    const first = key === 'sym' ? 1 : -1;
+    if (wlSort.key !== key) wlSort = { key, dir: first };
+    else if (wlSort.dir === first) wlSort = { key, dir: -first };
+    else wlSort = { key: null, dir: 1 };
+    localStorage.setItem('cytoswing_wl_sort', JSON.stringify(wlSort));
+    renderWatchlistRows();
+  }
+
+  function updateSortHeaders() {
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      const on = th.dataset.sort === wlSort.key;
+      th.setAttribute('aria-sort', on ? (wlSort.dir === 1 ? 'ascending' : 'descending') : 'none');
+      th.querySelector('.sort-ind').textContent = on ? (wlSort.dir === 1 ? '▲' : '▼') : '';
+    });
+  }
+
+  function closedBars(bars, tfMin) {
+    if (!bars || !bars.length) return [];
+    if (!WL_CLOSED_ONLY) return bars;
+    const last = bars[bars.length - 1];
+    return (last.t && Date.parse(last.t) + tfMin * 60000 > Date.now()) ? bars.slice(0, -1) : bars;
+  }
+
+  // CONFIRMED = 5m and 15m regimes agree. BUILDING = both lean the same way but at least one is only an early signal.
+  function confirmState(s5, s15) {
+    if (!s5 || !s15) return null;
+    if (s5.bull === s15.bull) {
+      const dir = s5.bull ? 1 : -1;
+      const ageMin = Math.min(s5.since * 5, s15.since * 15);
+      return { kind: 'CONFIRMED', dir, ageMin, fresh: ageMin <= 30, fading: s5.early === -dir || s15.early === -dir };
+    }
+    const l5 = s5.early || (s5.bull ? 1 : -1);
+    const l15 = s15.early || (s15.bull ? 1 : -1);
+    return l5 === l15 ? { kind: 'BUILDING', dir: l5 } : null;
+  }
+
+  function ageTxt(m) { return m <= 0 ? 'now' : m < 60 ? m + 'm' : (m / 60).toFixed(1).replace(/\.0$/, '') + 'h'; }
+
+  function confirmCell(c) {
+    if (!c) return '<span class="dim">—</span>';
+    const cls = c.dir > 0 ? 'cf-up' : 'cf-dn', arrow = c.dir > 0 ? '▲' : '▼';
+    if (c.kind === 'CONFIRMED') {
+      const fade = c.fading ? ' <span class="fb-early" title="One timeframe shows an early signal against this direction">⚠</span>' : '';
+      return `<span class="${cls}${c.fresh ? ' cf-new' : ''}">✓ ${arrow}</span> <span class="dim">${ageTxt(c.ageMin)}</span>${fade}`;
+    }
+    return `<span class="${cls}">◔ ${arrow}</span> <span class="dim">building</span>`;
+  }
+
+  function updateConfirmPill() {
+    const el = document.getElementById('confirm-pill');
+    if (!el) return;
+    const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
+    const c = wlConfirm[sym];
+    if (!c) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    el.style.color = c.dir > 0 ? '#00C8FF' : '#FF005D';
+    el.textContent = `5m+15m ${c.kind === 'CONFIRMED' ? '✓' : '◔'} ${c.dir > 0 ? '▲' : '▼'}`;
+  }
+
+  function renderWatchlistRows() {
+    const tbody = document.getElementById('watchlist-body');
+    const mode = document.getElementById('wl-view').value;
+    let rows = wlRows.slice();
+    if (mode === 'conf') rows = rows.filter(r => r.c && r.c.kind === 'CONFIRMED');
+    else if (mode === 'confbuild') rows = rows.filter(r => r.c);
+    if (wlSort.key) {
+      const k = wlSort.key;
+      rows.sort((x, y) => {
+        const a = x.vals[k], b = y.vals[k];
+        if (a === null && b === null) return x.idx - y.idx;
+        if (a === null) return 1;      // missing data always last
+        if (b === null) return -1;
+        const cmp = typeof a === 'string' ? a.localeCompare(b) : a - b;
+        return cmp * wlSort.dir || x.idx - y.idx;
+      });
+    } else if (mode !== 'all') {
+      rows.sort((x, y) => x.rank - y.rank);
+    }
+    updateSortHeaders();
+    tbody.innerHTML = rows.map(r => r.html).join('') ||
+      `<tr><td colspan="6" class="muted">${wlRows.length ? 'Nothing matches this view yet.' : 'No data returned. Check API keys.'}</td></tr>`;
+  }
+
+  function setWlAuto() {
+    const sec = parseInt(document.getElementById('wl-auto').value, 10) || 0;
+    localStorage.setItem('cytoswing_wl_auto', String(sec));
+    if (wlTimer) { clearInterval(wlTimer); wlTimer = null; }
+    if (sec > 0) wlTimer = setInterval(() => { if (!document.hidden) refreshWatchlist(true); }, sec * 1000);
+  }
+
+  async function refreshWatchlist(silent = false) {
     const headers = getHeaders();
     document.getElementById('wl-count').textContent = watchlist.length;
     if (!headers['APCA-API-KEY-ID'] || watchlist.length === 0) return;
+    if (wlBusy) return;
+    wlBusy = true;
 
     const tbody = document.getElementById('watchlist-body');
-    tbody.innerHTML = '<tr><td colspan="5" class="muted">Syncing snapshots, daily bars and 5m/15m flow…</td></tr>';
+    if (!silent || wlRows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">Syncing snapshots, daily bars and 5m/15m flow…</td></tr>';
+    }
 
     try {
       const syms = watchlist.join(',');
-      const dailyStart = new Date(Date.now() - 45 * 86400000).toISOString().split('T')[0];
-      const [snaps, dailyRes, bars5, bars15] = await Promise.all([
+      const [snaps, bars5, bars15] = await Promise.all([
         fetchJSON(`https://data.alpaca.markets/v2/stocks/snapshots?symbols=${syms}&feed=iex`),
-        fetchJSON(`https://data.alpaca.markets/v2/stocks/bars?symbols=${syms}&timeframe=1Day&start=${dailyStart}&limit=1000&feed=iex`),
         fetchBarsMulti(syms, '5Min', 10),
         fetchBarsMulti(syms, '15Min', 14)
       ]);
-      const dailyBars = dailyRes.bars || {};
 
-      let html = '';
-      for (const sym of watchlist) {
+      const rows = [];
+      const dirs = {};
+      wlConfirm = {};
+      watchlist.forEach((sym, idx) => {
         const s = snaps[sym];
         const price = s?.latestTrade?.p;
         const prevClose = s?.prevDailyBar?.c || price;
         const chgPct = price ? ((price - prevClose) / prevClose) * 100 : null;
 
-        let cloudHtml = '<span class="dim">—</span>';
-        const d = dailyBars[sym] || [];
-        if (d.length >= 20 && price) {
-          const closes = d.map(b => b.c);
+        const c15 = closedBars(bars15[sym], 15);
+        const st5 = flowBasisState(closedBars(bars5[sym], 5));
+        const st15 = flowBasisState(c15);
+
+        // 15m EMA 10/20 cloud
+        let cloudHtml = '<span class="dim">—</span>', cloudVal = null;
+        if (c15.length >= 20 && price) {
+          const closes = c15.map(b => b.c);
           const ema10 = calcEMA(closes, 10).pop();
           const ema20 = calcEMA(closes, 20).pop();
-          cloudHtml = (ema10 > ema20 && price > ema10) ? '<span class="bull">BULL</span>' : '<span class="bear">BEAR</span>';
+          const bullCloud = ema10 > ema20 && price > ema10;
+          cloudVal = bullCloud ? 1 : -1;
+          cloudHtml = bullCloud ? '<span class="bull">BULL</span>' : '<span class="bear">BEAR</span>';
         }
+        const c = confirmState(st5, st15);
+        if (c) wlConfirm[sym] = c;
+        if (c && c.kind === 'CONFIRMED') dirs[sym] = c.dir;
+        const rank = c ? (c.kind === 'CONFIRMED' ? c.ageMin : 10000 + idx) : 20000 + idx;
 
-        html += `
-          <tr class="wl-row" onclick="openInChart('${sym}')">
+        const flowVal = st => st ? (st.bull ? 1 : -1) * (1000 - Math.min(st.since, 999)) : null;   // bull+fresh highest
+        const confVal = c ? c.dir * (c.kind === 'CONFIRMED' ? 2000 - Math.min(c.ageMin, 1999) : 500) : null;
+        rows.push({ sym, idx, c, rank, vals: { sym, chg: chgPct, confirm: confVal, cloud: cloudVal, f5: flowVal(st5), f15: flowVal(st15) }, html: `
+          <tr class="wl-row${c && c.fresh ? ' wl-new' : ''}" onclick="openInChart('${sym}')">
             <td><button class="link-btn ticker-link" aria-label="Open ${sym} chart">${sym}</button><button class="rm-x" aria-label="Remove ${sym}" onclick="event.stopPropagation(); if (confirm('Remove ${sym} from watchlist?')) removeTicker('${sym}')">✕</button></td>
             <td class="${chgPct === null ? 'dim' : chgPct >= 0 ? 'bull' : 'bear'}">${chgPct === null ? '—' : (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%'}</td>
+            <td>${confirmCell(c)}</td>
             <td>${cloudHtml}</td>
-            <td>${fbCell(flowBasisState(bars5[sym] || []))}</td>
-            <td>${fbCell(flowBasisState(bars15[sym] || []))}</td>
-          </tr>`;
+            <td>${fbCell(st5)}</td>
+            <td>${fbCell(st15)}</td>
+          </tr>` });
+      });
+
+      // Alert on symbols that just became confirmed (skipped on the very first load)
+      if (wlPrevDirs) {
+        const fresh = rows.filter(r => r.c && r.c.kind === 'CONFIRMED' && wlPrevDirs[r.sym] !== r.c.dir);
+        if (fresh.length) {
+          const box = document.getElementById('wl-alert');
+          box.textContent = '✓ New 5m+15m confirm: ' + fresh.map(r => `${r.sym} ${r.c.dir > 0 ? '▲' : '▼'}`).join(', ');
+          box.style.display = '';
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+          if (document.hidden) document.title = `(${fresh.length}) ${wlBaseTitle}`;
+        }
       }
-      tbody.innerHTML = html || '<tr><td colspan="5" class="muted">No data returned. Check API keys.</td></tr>';
+      wlPrevDirs = dirs;
+      wlRows = rows;
+      renderWatchlistRows();
+      updateConfirmPill();
       document.getElementById('wl-sync').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="5" class="bear">Error: ${err.message}</td></tr>`;
+      if (silent && wlRows.length) document.getElementById('wl-sync').textContent = '⚠ retry';
+      else tbody.innerHTML = `<tr><td colspan="6" class="bear">Error: ${err.message}</td></tr>`;
+    } finally {
+      wlBusy = false;
     }
   }
 
@@ -1116,6 +1302,19 @@
     renderAllCharts();
   }
 
+  let showFB = localStorage.getItem('cytoswing_show_fb') !== '0';
+  function toggleFB(btn) {
+    showFB = !showFB;
+    localStorage.setItem('cytoswing_show_fb', showFB ? '1' : '0');
+    btn.classList.toggle('active', showFB);
+    btn.setAttribute('aria-pressed', showFB ? 'true' : 'false');
+    renderAllCharts();
+  }
+  (function syncFBButton() {
+    const b = document.getElementById('fb-toggle');
+    if (b) { b.classList.toggle('active', showFB); b.setAttribute('aria-pressed', showFB ? 'true' : 'false'); }
+  })();
+
   let _renderRaf = 0;
   function scheduleRender() {
     if (_renderRaf) return;
@@ -1254,6 +1453,60 @@
       const bot = yOf(Math.min(b.o, b.c));
       ctx.fillRect(x - candleW / 2, top, candleW, Math.max(1.5, bot - top));
     });
+
+    // 4b. Flow Basis overlay: basis line (regime colour), bands, confirmed flips (solid) and early signals (hollow)
+    if (showFB) {
+      const fb = flowBasisSeries(allBars);
+      if (fb) {
+        const BULL = '0, 200, 255', BEAR = '255, 0, 93';
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, plotW, priceH); ctx.clip();
+        for (let i = 1; i < bars.length; i++) {
+          const g0 = startIdx + i - 1, g1 = startIdx + i;
+          if (Number.isNaN(fb.upper[g0]) || Number.isNaN(fb.upper[g1]) || !fb.sig[g1]) continue;
+          const x0 = (i - 0.5) * stepX, x1 = (i + 0.5) * stepX;
+          const col = fb.sig[g1] === 1 ? BULL : BEAR;
+          ctx.fillStyle = `rgba(${col}, 0.07)`;
+          ctx.beginPath();
+          ctx.moveTo(x0, yOf(fb.upper[g0])); ctx.lineTo(x1, yOf(fb.upper[g1]));
+          ctx.lineTo(x1, yOf(fb.lower[g1])); ctx.lineTo(x0, yOf(fb.lower[g0]));
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = `rgba(${col}, 0.35)`; ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0, yOf(fb.upper[g0])); ctx.lineTo(x1, yOf(fb.upper[g1]));
+          ctx.moveTo(x0, yOf(fb.lower[g0])); ctx.lineTo(x1, yOf(fb.lower[g1]));
+          ctx.stroke();
+          ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x0, yOf(fb.basis[g0])); ctx.lineTo(x1, yOf(fb.basis[g1]));
+          ctx.stroke();
+        }
+        ctx.lineWidth = 1;
+        const sz = Math.min(7, Math.max(3.5, stepX * 0.6));
+        const tri = (x, y, up, size) => {
+          ctx.beginPath();
+          if (up) { ctx.moveTo(x, y); ctx.lineTo(x - size, y + size * 1.6); ctx.lineTo(x + size, y + size * 1.6); }
+          else    { ctx.moveTo(x, y); ctx.lineTo(x - size, y - size * 1.6); ctx.lineTo(x + size, y - size * 1.6); }
+          ctx.closePath();
+        };
+        fb.early.forEach(e => {
+          if (e.i < startIdx || e.i >= endIdx) return;
+          const b = allBars[e.i], x = (e.i - startIdx + 0.5) * stepX;
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+          if (e.dir === 1) tri(x, yOf(b.l) + 3, true, sz * 0.8); else tri(x, yOf(b.h) - 3, false, sz * 0.8);
+          ctx.stroke();
+        });
+        fb.flips.forEach(f => {
+          if (f.i < startIdx || f.i >= endIdx) return;
+          const b = allBars[f.i], x = (f.i - startIdx + 0.5) * stepX;
+          ctx.fillStyle = f.dir === 1 ? '#00C8FF' : '#FF005D';
+          if (f.dir === 1) tri(x, yOf(b.l) + 3, true, sz); else tri(x, yOf(b.h) - 3, false, sz);
+          ctx.fill();
+        });
+        ctx.lineWidth = 1;
+        ctx.restore();
+      }
+    }
 
     // 5. Advanced Drawings (Stock Chart)
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
@@ -1966,13 +2219,25 @@
 
   // Refresh once when the tab comes back to the foreground (interval skips scans while hidden)
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && spikeTimer && !spikeBusy) runSpikeScan();
+    if (!document.hidden) {
+      document.title = wlBaseTitle;
+      if (wlTimer) refreshWatchlist(true);
+      if (spikeTimer && !spikeBusy) runSpikeScan();
+    }
   });
 
   // Boot
   initAuth();
   attachCanvasInteractions('price-canvas');
   attachCanvasInteractions('option-canvas');
+  (function initWatchlistControls() {
+    const v = localStorage.getItem('cytoswing_wl_view');
+    if (v) document.getElementById('wl-view').value = v;
+    updateSortHeaders();
+    const a = localStorage.getItem('cytoswing_wl_auto');
+    document.getElementById('wl-auto').value = a === null ? '120' : a;
+    setWlAuto();
+  })();
   if (localStorage.getItem('APCA_API_KEY_ID')) refreshWatchlist();
 </script>
 </body>
