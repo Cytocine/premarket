@@ -11,7 +11,7 @@
       --bg-elevated: #1e222d;
       --border: #2a2e39;
       --text-main: #d1d4dc;
-      --text-muted: #787b86;
+      --text-muted: #9398a6; /* Improved contrast (~6.1:1 on #131722) for WCAG AA */
       --accent: #2962ff;
       --bull: #26a69a;
       --bear: #ef5350;
@@ -62,7 +62,7 @@
       padding: 5px 8px;
       border-radius: 5px;
       font-size: 12px;
-      min-height: 32px;
+      min-height: 34px;
       outline: none;
     }
     input:focus, select:focus { border-color: var(--accent); }
@@ -70,7 +70,7 @@
     button:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-danger { background: var(--bear); border-color: var(--bear); color: #fff; }
-    .btn-tool.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-tool.active, .btn-toggle.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     /* Desktop Tab Bar */
     .tab-bar {
@@ -88,7 +88,7 @@
       padding: 8px 14px;
       border-radius: 6px 6px 0 0;
       font-size: 13px;
-      min-height: 36px;
+      min-height: 38px;
     }
     .tab-btn.active { background: var(--bg-main); color: #fff; border-color: var(--border); }
 
@@ -131,8 +131,8 @@
       white-space: nowrap;
     }
     .pill strong { color: #fff; margin-left: 3px; }
-    .badge-bull { background: rgba(38, 166, 154, 0.18); color: var(--bull); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10px; }
-    .badge-neutral { background: rgba(245, 158, 11, 0.18); color: var(--warn); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10px; }
+    .badge-bull { background: rgba(38, 166, 154, 0.2); color: #4dd0e1; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10.5px; }
+    .badge-neutral { background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10.5px; }
 
     .panel {
       background: var(--bg-panel);
@@ -150,7 +150,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 4px;
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     /* Tables */
@@ -161,12 +161,12 @@
       top: 0;
       background: var(--bg-elevated);
       color: var(--text-muted);
-      padding: 8px 6px;
+      padding: 6px 5px;
       border-bottom: 1px solid var(--border);
       z-index: 2;
       white-space: nowrap;
     }
-    td { padding: 7px 6px; border-bottom: 1px solid var(--bg-elevated); white-space: nowrap; }
+    td { padding: 6px 5px; border-bottom: 1px solid var(--bg-elevated); white-space: nowrap; }
     th:first-child, td:first-child {
       text-align: left;
       position: sticky;
@@ -175,8 +175,8 @@
       z-index: 1;
     }
     th:first-child { background: var(--bg-elevated); z-index: 3; }
-    .bull { color: var(--bull) !important; font-weight: 600; }
-    .bear { color: var(--bear) !important; font-weight: 600; }
+    .bull { color: #2dd4bf !important; font-weight: 600; }
+    .bear { color: #f87171 !important; font-weight: 600; }
     .muted { text-align: center !important; color: var(--text-muted) !important; padding: 20px !important; }
     .ticker-link { color: #60a5fa; font-weight: 700; cursor: pointer; font-size: 13px; }
 
@@ -189,7 +189,7 @@
     .chart-box {
       position: relative;
       width: 100%;
-      height: calc(100dvh - 190px);
+      height: calc(100dvh - 195px);
       min-height: 260px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
@@ -198,10 +198,9 @@
     }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 
-
-    /* Spike detector */
+    /* Spike detector & Indicators */
     .dim { color: var(--text-muted); }
-    .warn { color: var(--warn); }
+    .warn { color: #fbbf24; }
     .fb-bull { color: #00C8FF; font-weight: 700; }
     .fb-bear { color: #FF005D; font-weight: 700; }
     .fb-early { color: #fbbf24; font-weight: 800; }
@@ -211,16 +210,17 @@
     .cf-dn { color: #FF005D; font-weight: 800; }
     .cf-new { background: rgba(251, 191, 36, 0.2); border-radius: 4px; padding: 1px 5px; }
     tr.wl-new { background: rgba(251, 191, 36, 0.06); }
-    .wl-alert { margin: 6px 0; padding: 10px 12px; border-radius: 8px; background: rgba(251, 191, 36, 0.14); border: 1px solid #fbbf24; color: #fde68a; font-size: 13px; font-weight: 600; }
-    .btn-toggle.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    tr.wl-row:hover { background: rgba(255, 255, 255, 0.03); }
+    .wl-alert { margin: 6px 0; padding: 10px 12px; border-radius: 8px; background: rgba(251, 191, 36, 0.14); border: 1px solid #fbbf24; color: #fde68a; font-size: 13px; font-weight: 600; cursor: pointer; }
     .rm-x { color: var(--text-muted); cursor: pointer; padding: 0 5px; font-size: 12px; }
+    .rm-x.confirming { color: #fff; background: var(--bear); border-radius: 4px; font-size: 11px; padding: 2px 6px; }
     .spike-inp { width: 56px; text-align: center; }
     .spike-settings { width: 100%; }
-    .spike-settings summary { cursor: pointer; color: var(--text-muted); font-size: 11px; padding: 4px 2px; }
+    .spike-settings summary { cursor: pointer; color: var(--text-muted); font-size: 11.5px; padding: 4px 2px; }
     .spike-settings[open] summary { color: #fff; }
     .spike-settings .scroll-strip { margin-top: 4px; }
     .spike-verdict { width: 100%; font-size: 12px; padding: 6px 8px; background: var(--bg-elevated); border-radius: 5px; line-height: 1.45; }
-    .spike-note { font-size: 10.5px; color: var(--text-muted); padding: 6px 2px 0; line-height: 1.45; }
+    .spike-note { font-size: 11px; color: var(--text-muted); padding: 6px 2px 0; line-height: 1.45; }
 
     .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; }
     .stock-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; min-width: 0; }
@@ -229,18 +229,19 @@
     .stock-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; }
     .stock-sym { font-size: 16px; font-weight: 800; color: #60a5fa; cursor: pointer; }
     .skew-badge { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
-    .skew-call { background: rgba(38, 166, 154, 0.2); color: var(--bull); }
-    .skew-put { background: rgba(239, 83, 80, 0.2); color: var(--bear); }
-    .skew-bal { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+    .skew-call { background: rgba(38, 166, 154, 0.2); color: #2dd4bf; }
+    .skew-put { background: rgba(239, 83, 80, 0.2); color: #f87171; }
+    .skew-bal { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .skew-none { background: var(--bg-elevated); color: var(--text-muted); }
     .split-bar { display: flex; height: 11px; border-radius: 6px; overflow: hidden; background: var(--bg-elevated); }
     .split-bar .c { background: var(--bull); }
     .split-bar .p { background: var(--bear); }
     .split-legend { display: flex; justify-content: space-between; font-size: 11px; margin-top: 4px; color: var(--text-muted); gap: 6px; }
-    .oi-line { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
-    .side-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 6px; }
-    .side-box { background: var(--bg-elevated); border-radius: 5px; padding: 5px 7px; font-size: 11px; line-height: 1.55; min-width: 0; }
-    .stock-card details { margin-top: 7px; }
+    .oi-line { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .card-verdict { font-size: 11.5px; margin-top: 6px; padding: 5px 7px; background: var(--bg-elevated); border-radius: 5px; line-height: 1.4; }
+    .side-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+    .side-box { background: var(--bg-elevated); border-radius: 5px; padding: 5px 7px; font-size: 11px; line-height: 1.5; min-width: 0; }
+    .stock-card details { margin-top: 6px; }
     .stock-card summary { cursor: pointer; color: var(--text-muted); font-size: 11.5px; padding: 4px 0; }
     .mini-title { font-size: 10.5px; font-weight: 700; margin: 6px 0 2px; }
     .mini-table { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: right; }
@@ -251,17 +252,17 @@
 
     /* Mobile-First Viewport Fit (Both Charts Visible Above the Fold) */
     @media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
-      body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
       main { padding: 4px 6px; }
       .toolbar { padding: 5px 6px; gap: 4px; margin-bottom: 5px; }
-      button, input, select { min-height: 32px; padding: 4px 7px; font-size: 12px; }
+      button, input, select { min-height: 36px; padding: 4px 7px; font-size: 12px; }
 
       .dual-chart-grid {
         grid-template-columns: 1fr;
         gap: 5px;
       }
       .chart-box {
-        height: calc((100dvh - 235px) / 2);
+        height: calc((100dvh - 245px) / 2);
         min-height: 155px;
       }
       .panel { padding: 5px; }
@@ -285,7 +286,7 @@
         border: none;
         padding: 6px 4px;
         font-size: 12px;
-        min-height: 36px;
+        min-height: 44px;
         text-align: center;
       }
       .tab-btn.active {
@@ -294,29 +295,29 @@
       }
     }
 
-    /* ---- Mobile accessibility additions ---- */
+    /* Accessibility & Touch Targets */
     button.link-btn {
       background: none; border: none; padding: 0 4px; min-height: 32px;
       color: #60a5fa; font-weight: 700; font-size: 13px; cursor: pointer; text-align: left;
     }
-    button.link-btn.bull { color: var(--bull); }
-    button.link-btn.bear { color: var(--bear); }
+    button.link-btn.bull { color: #2dd4bf; }
+    button.link-btn.bear { color: #f87171; }
     button.stock-sym { font-size: 16px; font-weight: 800; }
-    button.rm-x { background: none; border: none; color: var(--text-muted); min-height: 32px; min-width: 32px; padding: 0 8px; font-size: 14px; }
+    button.rm-x { background: none; border: none; color: var(--text-muted); min-height: 32px; min-width: 32px; padding: 0 6px; font-size: 13px; }
     .wl-row { cursor: pointer; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    :focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
     .scroll-strip { padding-right: 24px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
     @media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
       input, select { font-size: 16px; }              /* stops iOS focus-zoom */
       .tab-btn { min-height: 44px; font-size: 13px; }
-      .th-sort { min-height: 40px; }
-      button.link-btn, button.rm-x { min-height: 44px; }
-      button.rm-x { min-width: 44px; }
-      td { padding-top: 4px; padding-bottom: 4px; }
-      .btn-primary, #spike-scan-btn { min-height: 40px; }
+      .th-sort { min-height: 42px; }
+      button.link-btn, button.rm-x, .scroll-strip button { min-height: 44px; }
+      button.rm-x { min-width: 40px; }
+      td { padding-top: 3px; padding-bottom: 3px; }
+      .btn-primary, #spike-scan-btn { min-height: 44px; }
       .stock-card summary, .spike-settings summary { padding: 12px 4px; font-size: 12.5px; }
       .spike-inp { width: 64px; }
-      .table-wrap { max-height: calc(100dvh - 200px); }
+      .table-wrap { max-height: calc(100dvh - 205px); }
       .pill { font-size: 12px; }
       .badge-bull, .badge-neutral, .skew-badge, .mini-table th, .mini-title, .oi-line { font-size: 11.5px; }
       .spike-note, .split-legend, .side-box { font-size: 12px; }
@@ -330,42 +331,42 @@
 <header>
   <div class="brand">⚡ <span>CytoSwing</span></div>
   <div class="header-right">
-    <span id="auth-status" style="font-size: 11px; color: var(--text-muted);">Keys needed</span>
-    <button onclick="toggleAuthDrawer()">🔑 Keys</button>
+    <span id="auth-status" role="status" aria-live="polite" style="font-size: 11px; color: var(--text-muted);">Keys needed</span>
+    <button id="keys-btn" aria-expanded="false" aria-controls="auth-drawer" onclick="toggleAuthDrawer()">🔑 Keys</button>
   </div>
 </header>
 
-<div id="auth-drawer" class="auth-drawer">
+<div id="auth-drawer" class="auth-drawer" role="region" aria-label="API Credentials">
   <input type="password" id="apca-key" placeholder="APCA-API-KEY-ID" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alpaca API key ID" />
   <input type="password" id="apca-secret" placeholder="APCA-API-SECRET-KEY" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alpaca API secret key" />
   <button class="btn-primary" onclick="saveKeys()">Save & Sync</button>
 </div>
 
-<nav class="tab-bar" role="tablist" aria-label="Sections">
-  <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('watchlist-tab', this)">📋 Watchlist</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('chart-tab', this)">📈 Charts</button>
-  <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('spike-tab', this)">🔥 Spikes</button>
+<nav class="tab-bar" role="tablist" aria-label="Terminal Sections">
+  <button id="tab-btn-watchlist" class="tab-btn active" role="tab" aria-selected="true" aria-controls="watchlist-tab" tabindex="0" onclick="switchTab('watchlist-tab', this)">📋 Watchlist</button>
+  <button id="tab-btn-chart" class="tab-btn" role="tab" aria-selected="false" aria-controls="chart-tab" tabindex="-1" onclick="switchTab('chart-tab', this)">📈 Charts</button>
+  <button id="tab-btn-spike" class="tab-btn" role="tab" aria-selected="false" aria-controls="spike-tab" tabindex="-1" onclick="switchTab('spike-tab', this)">🔥 Spikes</button>
 </nav>
 
 <main>
   <!-- TAB 1: WATCHLIST SCANNER -->
-  <section id="watchlist-tab" class="tab-pane active">
+  <section id="watchlist-tab" class="tab-pane active" role="tabpanel" aria-labelledby="tab-btn-watchlist">
     <div class="toolbar">
       <div class="control-group" style="flex: 1;">
-        <input type="text" id="add-ticker-input" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Add Ticker (e.g. PLTR)" style="width: 130px; text-transform: uppercase;" />
+        <input type="text" id="add-ticker-input" aria-label="Add ticker symbol" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Add Ticker (e.g. PLTR)" style="width: 130px; text-transform: uppercase;" onkeydown="if(event.key==='Enter') addTicker()" />
         <button onclick="addTicker()">+ Add</button>
         <button class="btn-primary" onclick="refreshWatchlist()">↻ Sync</button>
       </div>
       <div class="metrics-group">
         <span class="pill">Tickers: <strong id="wl-count">0</strong></span>
         <span class="pill">Updated: <strong id="wl-sync">—</strong></span>
-        <select id="wl-view" aria-label="Watchlist view" onchange="localStorage.setItem('cytoswing_wl_view', this.value); renderWatchlistRows()">
+        <select id="wl-view" aria-label="Filter watchlist view" onchange="localStorage.setItem('cytoswing_wl_view', this.value); renderWatchlistRows()">
           <option value="all">All</option>
           <option value="conf">✓ Confirmed</option>
           <option value="confbuild">✓ + ◔ Building</option>
-          <option value="fresh">Freshest first</option>
+          <option value="htf">Aligned w/ 1H</option>
         </select>
-        <select id="wl-auto" aria-label="Auto refresh" onchange="setWlAuto()">
+        <select id="wl-auto" aria-label="Watchlist auto-refresh interval" onchange="setWlAuto()">
           <option value="0">Auto off</option>
           <option value="60">Auto 1m</option>
           <option value="120">Auto 2m</option>
@@ -373,21 +374,22 @@
         </select>
       </div>
     </div>
-    <div id="wl-alert" class="wl-alert" style="display:none" onclick="this.style.display='none'"></div>
+    <div id="wl-alert" class="wl-alert" role="alert" aria-live="assertive" style="display:none" onclick="this.style.display='none'"></div>
 
     <div class="panel" style="padding: 6px;">
       <div class="table-wrap">
-        <table>
+        <table aria-label="Watchlist multi-timeframe trend scanner">
           <thead>
             <tr>
               <th data-sort="sym" aria-sort="none"><button class="th-sort" onclick="sortWl('sym')">Symbol<span class="sort-ind"></span></button></th>
               <th data-sort="chg" aria-sort="none"><button class="th-sort" onclick="sortWl('chg')">Day %<span class="sort-ind"></span></button></th>
               <th data-sort="confirm" aria-sort="none"><button class="th-sort" onclick="sortWl('confirm')">5m+15m<span class="sort-ind"></span></button></th>
+              <th data-sort="htf" aria-sort="none"><button class="th-sort" onclick="sortWl('htf')">1H Bias<span class="sort-ind"></span></button></th>
               <th data-sort="cloud" aria-sort="none"><button class="th-sort" onclick="sortWl('cloud')">Cloud (15m)<span class="sort-ind"></span></button></th>
             </tr>
           </thead>
           <tbody id="watchlist-body">
-            <tr><td colspan="4" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
+            <tr><td colspan="5" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
           </tbody>
         </table>
       </div>
@@ -395,39 +397,40 @@
   </section>
 
   <!-- TAB 2: DUAL STOCK & OPTION CHARTS -->
-  <section id="chart-tab" class="tab-pane">
+  <section id="chart-tab" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-chart">
     <div class="toolbar">
       <!-- Primary Ticker & Contract Strip -->
       <div class="scroll-strip">
-        <button onclick="stepWatchlist(-1)" title="Previous Stock" aria-label="Previous stock">◀</button>
-        <input type="text" id="chart-symbol" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Chart symbol" value="SPY" style="width: 64px; text-transform: uppercase; font-weight: 700; text-align: center;" onchange="loadDualCharts()" />
-        <button onclick="stepWatchlist(1)" title="Next Stock" aria-label="Next stock">▶</button>
-        <span id="wl-pos-badge" class="pill">1/10</span>
+        <button onclick="stepWatchlist(-1)" title="Previous Stock (Alt+Left)" aria-label="Previous stock">◀</button>
+        <input type="text" id="chart-symbol" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Chart ticker symbol" value="SPY" style="width: 64px; text-transform: uppercase; font-weight: 700; text-align: center;" onchange="loadDualCharts()" />
+        <button onclick="stepWatchlist(1)" title="Next Stock (Alt+Right)" aria-label="Next stock">▶</button>
+        <span id="wl-pos-badge" class="pill" aria-label="Watchlist position">1/10</span>
         <span id="confirm-pill" class="pill" style="display:none" title="5m + 15m flow basis"></span>
 
-        <select id="chart-tf" onchange="loadDualCharts()">
+        <select id="chart-tf" aria-label="Chart timeframe" onchange="loadDualCharts()">
           <option value="5Min">5m</option>
           <option value="15Min" selected>15m</option>
           <option value="1Hour">1H</option>
           <option value="1Day">1D</option>
         </select>
 
-        <input type="date" id="chart-opt-exp" onchange="loadOptionChainForChart(null, false)" />
-        <select id="chart-opt-contract" onchange="loadSelectedOptionBars()" style="max-width: 195px;">
-          <option value="">Scanning bullish contracts...</option>
+        <input type="date" id="chart-opt-exp" aria-label="Option expiration date" onchange="loadOptionChainForChart(null, false)" />
+        <select id="chart-opt-contract" aria-label="Option contract selector" onchange="loadSelectedOptionBars()" style="max-width: 220px;">
+          <option value="">Scanning liquid contracts...</option>
         </select>
         <button class="btn-primary" onclick="loadDualCharts()" aria-label="Reload charts">↻</button>
       </div>
 
-      <!-- Swipeable Drawing & Zoom Tool Strip -->
-      <div class="scroll-strip">
-        <button class="btn-tool active" data-tool="cursor" onclick="setDrawTool('cursor', this)">✚ Pan</button>
-        <button class="btn-tool" data-tool="hline" onclick="setDrawTool('hline', this)">― H-Line</button>
-        <button class="btn-tool" data-tool="trend" onclick="setDrawTool('trend', this)">╱ Trend</button>
-        <button class="btn-tool" data-tool="fib" onclick="setDrawTool('fib', this)">⫼ Fib</button>
-        <button id="fb-toggle" class="btn-toggle active" aria-pressed="true" onclick="toggleFB(this)">FB</button>
-        <button onclick="undoDrawing()" aria-label="Undo drawing">↩</button>
-        <button onclick="clearDrawings()" aria-label="Clear drawings">🗑</button>
+      <!-- Swipeable Drawing, Overlay & Zoom Tool Strip -->
+      <div class="scroll-strip" role="toolbar" aria-label="Chart drawing and indicator tools">
+        <button class="btn-tool active" data-tool="cursor" aria-pressed="true" onclick="setDrawTool('cursor', this)">✚ Pan</button>
+        <button class="btn-tool" data-tool="hline" aria-pressed="false" onclick="setDrawTool('hline', this)">― H-Line</button>
+        <button class="btn-tool" data-tool="trend" aria-pressed="false" onclick="setDrawTool('trend', this)">╱ Trend</button>
+        <button class="btn-tool" data-tool="fib" aria-pressed="false" onclick="setDrawTool('fib', this)">⫼ Fib</button>
+        <button id="fb-toggle" class="btn-toggle active" aria-pressed="true" onclick="toggleFB(this)" title="Toggle Flow Basis bands and flip signals">FB</button>
+        <button id="atr-toggle" class="btn-toggle active" aria-pressed="true" onclick="toggleATRLevels(this)" title="Toggle 1x ATR Stop & 2x ATR Target from last Flow Basis flip">1:2 ATR</button>
+        <button onclick="undoDrawing()" aria-label="Undo last drawing">↩</button>
+        <button onclick="clearDrawings()" aria-label="Clear all drawings">🗑</button>
         <button onclick="zoomChart(0.75)" aria-label="Zoom in">＋</button>
         <button onclick="zoomChart(1.33)" aria-label="Zoom out">－</button>
         <button onclick="resetChartView()">Reset</button>
@@ -438,46 +441,51 @@
       <!-- Top / Left Section: Underlying Stock Chart -->
       <div class="panel">
         <h4>
-          <span id="stock-chart-title">SPY — Equity</span>
+          <span>
+            <span id="stock-chart-title">SPY — Equity</span>
+            <span id="stock-regime-badge" class="badge-neutral" style="margin-left: 4px;">Loading...</span>
+          </span>
           <span id="stock-ohlc-readout" aria-live="polite" style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">Touch/hover chart</span>
         </h4>
         <div class="chart-box">
-          <canvas id="price-canvas" role="img" aria-label="Underlying stock candlestick chart"></canvas>
+          <canvas id="price-canvas" role="img" aria-label="Underlying stock candlestick chart with EMA cloud and Flow Basis overlay"></canvas>
         </div>
       </div>
 
-      <!-- Bottom / Right Section: Bullish Option Contract Chart -->
+      <!-- Bottom / Right Section: Filtered Option Contract Chart -->
       <div class="panel">
         <h4>
           <span>
             <span id="option-chart-title">Option Signal</span>
-            <span id="option-signal-badge" class="badge-bull" style="margin-left: 4px;">EMA10&gt;20 | Vol&gt;1K</span>
+            <span id="option-signal-badge" class="badge-bull" style="margin-left: 4px;">EMA10&gt;20 | Tight Spread</span>
           </span>
           <span id="option-ohlc-readout" aria-live="polite" style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">Scanning...</span>
         </h4>
         <div class="chart-box">
-          <canvas id="option-canvas" role="img" aria-label="Option contract candlestick chart"></canvas>
+          <canvas id="option-canvas" role="img" aria-label="Option contract candlestick and volume chart"></canvas>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 4: VOLUME / OI SPIKE DETECTOR -->
-  <section id="spike-tab" class="tab-pane">
+  <!-- TAB 3: VOLUME / OI SPIKE DETECTOR -->
+  <section id="spike-tab" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-spike">
     <div class="toolbar">
       <div class="scroll-strip">
-        <select id="spike-scope" onchange="onSpikeScopeChange()" title="What to scan">
+        <select id="spike-scope" aria-label="Spike scan scope" onchange="onSpikeScopeChange()">
           <option value="wl" selected>Whole watchlist</option>
           <option value="one">One ticker</option>
         </select>
-        <input type="text" id="spike-symbol" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Spike symbol" value="SPY" maxlength="6" style="display:none; width: 66px; text-transform: uppercase; font-weight: 700; text-align: center;" />
-        <select id="spike-view" onchange="renderSpikes()" title="Sort stocks">
-          <option value="skew" selected>Sort: most skewed</option>
+        <input type="text" id="spike-symbol" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Single ticker to scan for spikes" value="SPY" maxlength="6" style="display:none; width: 66px; text-transform: uppercase; font-weight: 700; text-align: center;" />
+        <select id="spike-view" aria-label="Sort spike cards" onchange="renderSpikes()">
+          <option value="aligned" selected>Sort: aligned first</option>
+          <option value="skew">Sort: most skewed</option>
           <option value="vol">Sort: most volume</option>
           <option value="sym">Sort: A–Z</option>
         </select>
-        <select id="spike-filter" onchange="renderSpikes()" title="Filter stocks">
+        <select id="spike-filter" aria-label="Filter spike direction" onchange="renderSpikes()">
           <option value="ALL" selected>Call + put heavy</option>
+          <option value="ALIGNED">✓ Aligned setups only</option>
           <option value="CALL">Call-heavy only</option>
           <option value="PUT">Put-heavy only</option>
         </select>
@@ -485,18 +493,19 @@
       </div>
 
       <details class="spike-settings">
-        <summary>⚙ Settings: DTE, thresholds, auto-refresh</summary>
+        <summary>⚙ Settings: DTE, volume, spread &amp; auto-refresh</summary>
         <div class="scroll-strip">
           <span class="pill">DTE
-            <input type="number" id="spike-min-dte" class="spike-inp" inputmode="decimal" value="0" min="0" max="60" title="Min DTE" />
+            <input type="number" id="spike-min-dte" aria-label="Minimum days to expiration" class="spike-inp" inputmode="decimal" value="1" min="0" max="60" />
             –
-            <input type="number" id="spike-max-dte" class="spike-inp" inputmode="decimal" value="14" min="0" max="60" title="Max DTE" />
+            <input type="number" id="spike-max-dte" aria-label="Maximum days to expiration" class="spike-inp" inputmode="decimal" value="14" min="0" max="60" />
           </span>
-          <span class="pill">Spike vol≥ <input type="number" id="spike-min-vol" class="spike-inp" inputmode="decimal" value="500" min="1" step="100" title="Min contract volume today" /></span>
-          <span class="pill">V/OI≥ <input type="number" id="spike-min-ratio" class="spike-inp" inputmode="decimal" value="1.5" min="0" step="0.5" title="Min volume ÷ open interest" /></span>
-          <span class="pill">Skew≥% <input type="number" id="spike-skew" class="spike-inp" inputmode="decimal" value="65" min="51" max="95" title="Call or put share of volume needed to call a stock call-heavy or put-heavy" /></span>
-          <span class="pill">Strikes ±% <input type="number" id="spike-pct" class="spike-inp" inputmode="decimal" value="5" min="1" max="25" title="Strike range around spot" /></span>
-          <select id="spike-auto" title="Auto-refresh">
+          <span class="pill">Spike vol≥ <input type="number" id="spike-min-vol" aria-label="Minimum contract volume" class="spike-inp" inputmode="decimal" value="500" min="1" step="100" /></span>
+          <span class="pill">V/OI≥ <input type="number" id="spike-min-ratio" aria-label="Minimum volume to open interest ratio" class="spike-inp" inputmode="decimal" value="1.5" min="0" step="0.5" /></span>
+          <span class="pill">Max Spread% <input type="number" id="spike-max-spread" aria-label="Maximum bid-ask spread percentage" class="spike-inp" inputmode="decimal" value="8" min="1" max="50" /></span>
+          <span class="pill">Skew≥% <input type="number" id="spike-skew" aria-label="Minimum volume skew percentage" class="spike-inp" inputmode="decimal" value="65" min="51" max="95" /></span>
+          <span class="pill">Strikes ±% <input type="number" id="spike-pct" aria-label="Strike range percentage around spot" class="spike-inp" inputmode="decimal" value="5" min="1" max="25" /></span>
+          <select id="spike-auto" aria-label="Spike scanner auto-refresh interval">
             <option value="0">Manual</option>
             <option value="60">Auto 60s</option>
             <option value="120" selected>Auto 2m</option>
@@ -506,20 +515,23 @@
       </details>
 
       <div class="scroll-strip">
-        <span class="pill">Status: <strong id="spike-status">Idle</strong></span>
-        <input type="checkbox" id="spike-bull-only" style="display:none;" />
+        <span class="pill" role="status" aria-live="polite">Status: <strong id="spike-status">Idle</strong></span>
+        <label class="pill" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+          <input type="checkbox" id="spike-bull-only" onchange="renderSpikes()" style="min-height:auto; margin:0;" />
+          Only 5m+15m bullish contracts
+        </label>
       </div>
     </div>
 
-    <div id="spike-overview" class="spike-verdict" style="display:none; margin-bottom: 8px;"></div>
+    <div id="spike-overview" class="spike-verdict" role="status" aria-live="polite" style="display:none; margin-bottom: 8px;"></div>
 
     <div id="spike-grid" class="stock-grid">
-      <div class="panel muted">Open this tab with your keys saved, or tap "▶ Scan", to see which stocks are skewed to calls or puts.</div>
+      <div class="panel muted">Open this tab with your keys saved, or tap "▶ Scan", to see skewed options flow aligned with contract &amp; stock trends.</div>
     </div>
 
     <div class="spike-note">
-      Only stocks skewed to calls or puts are shown. The green/red bar is today's call vs put <em>volume</em> across the scanned chain (strikes and DTE window in Settings).
-      Call-heavy / put-heavy means that side holds at least the Skew% setting of volume; balanced stocks are hidden. Arrows next to the ticker show the stock's own EMA10 vs EMA20 on 5m and 15m.
+      Only stocks skewed to calls or puts are shown. Contracts with bid-ask spreads wider than Max Spread% are excluded to prevent slippage.
+      <strong>✓ Aligned</strong> setups occur when chain volume skew, the spiking contract's 5m+15m EMA trend, and the underlying stock's 15m trend all agree.
     </div>
   </section>
 </main>
@@ -533,10 +545,11 @@
   let optionBars = [];
   let optionSnapshotsMap = {};
   let optionBarsCache = {};
+  let chartAbortController = null;
 
   const viewState = {
-    'price-canvas': { visibleCount: 80, offset: 0, crosshair: null },
-    'option-canvas': { visibleCount: 80, offset: 0, crosshair: null }
+    'price-canvas': { visibleCount: 80, offset: 0, crosshair: null, syncedTime: null },
+    'option-canvas': { visibleCount: 80, offset: 0, crosshair: null, syncedTime: null }
   };
 
   let drawingsBySym = JSON.parse(localStorage.getItem('cytoswing_drawings_v2') || '{}');
@@ -547,6 +560,12 @@
     const now = new Date();
     const est = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
     return `${est.getFullYear()}-${String(est.getMonth() + 1).padStart(2, '0')}-${String(est.getDate()).padStart(2, '0')}`;
+  }
+
+  function getESTHourFloat() {
+    const now = new Date();
+    const est = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    return est.getHours() + est.getMinutes() / 60;
   }
 
   function getDateStrEST(isoTimestamp) {
@@ -576,7 +595,10 @@
   }
 
   function toggleAuthDrawer() {
-    document.getElementById('auth-drawer').classList.toggle('open');
+    const drawer = document.getElementById('auth-drawer');
+    const isOpen = drawer.classList.toggle('open');
+    document.getElementById('keys-btn').setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) document.getElementById('apca-key').focus();
   }
 
   function initAuth() {
@@ -586,7 +608,10 @@
     document.getElementById('apca-secret').value = s;
     const today = getTodayEST();
     document.getElementById('chart-opt-exp').value = today;
-    if (!k) document.getElementById('auth-drawer').classList.add('open');
+    if (!k) {
+      document.getElementById('auth-drawer').classList.add('open');
+      document.getElementById('keys-btn').setAttribute('aria-expanded', 'true');
+    }
     updateWatchlistBadge();
     updateAuthStatus();
   }
@@ -595,6 +620,7 @@
     localStorage.setItem('APCA_API_KEY_ID', document.getElementById('apca-key').value.trim());
     localStorage.setItem('APCA_API_SECRET_KEY', document.getElementById('apca-secret').value.trim());
     document.getElementById('auth-drawer').classList.remove('open');
+    document.getElementById('keys-btn').setAttribute('aria-expanded', 'false');
     updateAuthStatus();
     refreshWatchlist();
   }
@@ -604,10 +630,10 @@
     const el = document.getElementById('auth-status');
     if (k) {
       el.textContent = `● ${k.slice(0, 4)}••`;
-      el.style.color = 'var(--bull)';
+      el.style.color = '#2dd4bf';
     } else {
       el.textContent = 'Keys needed';
-      el.style.color = 'var(--warn)';
+      el.style.color = '#fbbf24';
     }
   }
 
@@ -618,13 +644,26 @@
     };
   }
 
+  function calcSpreadPct(snap) {
+    const bp = snap?.latestQuote?.bp;
+    const ap = snap?.latestQuote?.ap;
+    if (!bp || !ap || bp <= 0 || ap < bp) return null;
+    const mid = (bp + ap) / 2;
+    return mid > 0 ? ((ap - bp) / mid) * 100 : null;
+  }
+
   /* ================= NEXT AVAILABLE EXPIRATION RESOLVER ================= */
-  async function resolveNextExpiration(symbol, preferredDate) {
+  async function resolveNextExpiration(symbol, preferredDate, signal) {
     const headers = getHeaders();
-    const startDate = preferredDate || getTodayEST();
+    let startDate = preferredDate || getTodayEST();
+    // Avoid auto-selecting 0DTE after 1:00 PM EST when theta decay accelerates sharply
+    if (startDate === getTodayEST() && getESTHourFloat() >= 13.0) {
+      startDate = addDaysStr(startDate, 1);
+    }
+
     const url = `https://paper-api.alpaca.markets/v2/options/contracts?underlying_symbols=${symbol}&expiration_date_gte=${startDate}&limit=50`;
     try {
-      const res = await fetch(url, { headers });
+      const res = await fetch(url, { headers, signal });
       if (res.ok) {
         const data = await res.json();
         const contracts = data.option_contracts || [];
@@ -633,17 +672,21 @@
           if (dates.length > 0) return dates[0];
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (e.name === 'AbortError') throw e;
+    }
 
     let checkDate = new Date(startDate + 'T12:00:00');
     for (let i = 0; i < 10; i++) {
       const dStr = checkDate.toISOString().split('T')[0];
       const snapUrl = `https://data.alpaca.markets/v1beta1/options/snapshots/${symbol}?feed=indicative&expiration_date=${dStr}&limit=5`;
       try {
-        const r = await fetch(snapUrl, { headers });
+        const r = await fetch(snapUrl, { headers, signal });
         const d = await r.json();
         if (d.snapshots && Object.keys(d.snapshots).length > 0) return dStr;
-      } catch (_) {}
+      } catch (e) {
+        if (e.name === 'AbortError') throw e;
+      }
       checkDate.setDate(checkDate.getDate() + 1);
     }
     return startDate;
@@ -652,19 +695,36 @@
   /* ================= NAVIGATION & WATCHLIST STEPPING ================= */
   function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+      b.setAttribute('tabindex', '-1');
+    });
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
     btn.setAttribute('aria-selected', 'true');
+    btn.setAttribute('tabindex', '0');
+
     if (tabId === 'chart-tab') {
       if (stockBars.length === 0) loadDualCharts();
       else renderAllCharts();
     }
-    // Spikes tab scans the whole watchlist the first time it is opened
     if (tabId === 'spike-tab' && !spikeTimer && !spikeBusy && Object.keys(spikeStocks).length === 0 && getHeaders()['APCA-API-KEY-ID']) {
       onSpikeScanClick();
     }
   }
+
+  // Accessible keyboard arrow navigation across tablist
+  document.querySelector('.tab-bar').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx === -1) return;
+    e.preventDefault();
+    const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[nextIdx].focus();
+    switchTab(tabs[nextIdx].getAttribute('aria-controls'), tabs[nextIdx]);
+  });
 
   function updateWatchlistBadge() {
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
@@ -695,7 +755,7 @@
     document.getElementById('chart-symbol').value = sym;
     if (expOverride) document.getElementById('chart-opt-exp').value = expOverride;
     updateWatchlistBadge();
-    switchTab('chart-tab', document.querySelectorAll('.tab-btn')[1]);
+    switchTab('chart-tab', document.getElementById('tab-btn-chart'));
     loadDualCharts(preselectOcc, !expOverride);
   }
 
@@ -712,11 +772,32 @@
     }
   }
 
-  function removeTicker(sym) {
-    watchlist = watchlist.filter(s => s !== sym);
-    localStorage.setItem('cytoswing_watchlist', JSON.stringify(watchlist));
-    updateWatchlistBadge();
-    refreshWatchlist();
+  let pendingRemoveSym = null;
+  let pendingRemoveTimer = null;
+
+  function handleRemoveClick(btn, sym) {
+    if (pendingRemoveSym === sym) {
+      clearTimeout(pendingRemoveTimer);
+      pendingRemoveSym = null;
+      watchlist = watchlist.filter(s => s !== sym);
+      localStorage.setItem('cytoswing_watchlist', JSON.stringify(watchlist));
+      updateWatchlistBadge();
+      refreshWatchlist();
+    } else {
+      document.querySelectorAll('.rm-x.confirming').forEach(el => {
+        el.classList.remove('confirming');
+        el.textContent = '✕';
+      });
+      pendingRemoveSym = sym;
+      btn.classList.add('confirming');
+      btn.textContent = 'Del?';
+      clearTimeout(pendingRemoveTimer);
+      pendingRemoveTimer = setTimeout(() => {
+        pendingRemoveSym = null;
+        btn.classList.remove('confirming');
+        btn.textContent = '✕';
+      }, 3000);
+    }
   }
 
   function calcEMA(values, period) {
@@ -731,7 +812,7 @@
     return out;
   }
 
-  /* ---- Flow Basis (port of the "Flow Basis" Webull script) ---- */
+  /* ---- Flow Basis with Relative Volume Gate ---- */
   const FB = { len: 34, basisSmooth: 3, mfLen: 24, mfSmooth: 5, mfPower: 1.2, atrLen: 14, minMult: 0.9, maxMult: 2.2 };
 
   function smaSeries(values, n) {
@@ -758,13 +839,14 @@
     return out;
   }
 
-  // Full Flow Basis series: basis line, bands, regime per bar, confirmed flips and "early" signals.
   function flowBasisSeries(bars) {
     const n = bars.length;
     if (n < FB.len + FB.mfLen + 10) return null;
     const key = n + ':' + bars[n - 1].c + ':' + bars[n - 1].t;
     if (bars._fb && bars._fb.key === key) return bars._fb;
     const close = bars.map(b => b.c);
+    const vols = bars.map(b => b.v || 0);
+    const volAvg = smaSeries(vols, 20);
     const basis = emaSeries(emaSeries(close, FB.len), FB.basisSmooth);
 
     const rawMF = bars.map(b => (((b.c - b.l) - (b.h - b.c)) / (b.h - b.l + 0.0000001)) * (b.v || 0));
@@ -789,7 +871,6 @@
       lower[i] = basis[i] - atr[i] * mult;
     }
 
-    // Seed the regime at the first bar where the bands exist (price vs basis), then follow band crosses.
     let v = 0;
     while (v < n && (Number.isNaN(upper[v]) || Number.isNaN(lower[v]))) v++;
     if (v >= n) return null;
@@ -799,29 +880,35 @@
     sig[v] = cur;
     let since = 0;
     for (let i = v + 1; i < n; i++) {
-      const longC = close[i] > upper[i] && close[i - 1] <= upper[i - 1];
-      const shortC = close[i] < lower[i] && close[i - 1] >= lower[i - 1];
+      const rvol = volAvg[i] > 0 ? vols[i] / volAvg[i] : 1;
+      const bodyRatio = atr[i] > 0 ? Math.abs(bars[i].c - bars[i].o) / atr[i] : 1;
+      const hasParticipation = rvol >= 0.85 || bodyRatio >= 0.65;
+
+      const rawLong = close[i] > upper[i] && close[i - 1] <= upper[i - 1];
+      const rawShort = close[i] < lower[i] && close[i - 1] >= lower[i - 1];
+      const longC = rawLong && hasParticipation;
+      const shortC = rawShort && hasParticipation;
+
       const next = longC ? 1 : shortC ? -1 : cur;
-      if (next !== cur) flips.push({ i, dir: next });
+      if (next !== cur) flips.push({ i, dir: next, price: close[i], atr: atr[i] });
       since = next === cur ? since + 1 : 0;
       cur = next;
       sig[i] = cur;
-      // EARLY: price reclaims/loses the basis line while money flow agrees, but the regime has not flipped yet
-      const upX = close[i] > basis[i] && close[i - 1] <= basis[i - 1] && mfSm[i] > 0 && cur === -1;
-      const dnX = close[i] < basis[i] && close[i - 1] >= basis[i - 1] && mfSm[i] < 0 && cur === 1;
+
+      // EARLY: basis reclaim with agreeing money flow OR low-volume band poke awaiting confirmation
+      const upX = (close[i] > basis[i] && close[i - 1] <= basis[i - 1] && mfSm[i] > 0 && cur === -1) || (rawLong && !hasParticipation && cur === -1);
+      const dnX = (close[i] < basis[i] && close[i - 1] >= basis[i - 1] && mfSm[i] < 0 && cur === 1) || (rawShort && !hasParticipation && cur === 1);
       if (upX) early.push({ i, dir: 1 });
       else if (dnX) early.push({ i, dir: -1 });
     }
     const L = n - 1;
     const earlyNow = (cur === -1 && close[L] > basis[L] && mfSm[L] > 0) ? 1
                    : (cur === 1 && close[L] < basis[L] && mfSm[L] < 0) ? -1 : 0;
-    const out = { key, basis, upper, lower, sig, mfSm, flips, early, bull: cur === 1, since, earlyNow };
+    const out = { key, basis, upper, lower, sig, mfSm, atr, flips, early, bull: cur === 1, since, earlyNow };
     bars._fb = out;
     return out;
   }
 
-  // Returns { bull, since, early } = current regime (cyan/bull vs pink/bear), bars since it last flipped,
-  // and early = +1/-1 when price has crossed the basis with money flow agreeing before the regime flips.
   function flowBasisState(bars) {
     const r = flowBasisSeries(bars);
     return r ? { bull: r.bull, since: r.since, early: r.earlyNow } : null;
@@ -842,15 +929,15 @@
     return out;
   }
 
-  /* ---- 5m + 15m flow basis confirmation ---- */
-  const WL_CLOSED_ONLY = true;   // evaluate only fully closed 5m/15m bars (set false to include the live bar)
-  let wlRows = [];               // last computed watchlist rows
-  let wlConfirm = {};            // sym -> confirmation state
-  let wlPrevDirs = null;         // sym -> confirmed direction at previous refresh (null until first load)
+  /* ---- 5m + 15m Flow Basis Confirmation + 1H HTF Bias ---- */
+  const WL_CLOSED_ONLY = true;
+  let wlRows = [];
+  let wlConfirm = {};
+  let wlHtf = {};
+  let wlPrevDirs = null;
   let wlBusy = false, wlTimer = null, wlBaseTitle = document.title;
   let wlSort = (() => { try { return JSON.parse(localStorage.getItem('cytoswing_wl_sort')) || { key: null, dir: 1 }; } catch (e) { return { key: null, dir: 1 }; } })();
 
-  // Click cycles: best-first (A→Z for Symbol) → reversed → off
   function sortWl(key) {
     const first = key === 'sym' ? 1 : -1;
     if (wlSort.key !== key) wlSort = { key, dir: first };
@@ -875,7 +962,6 @@
     return (last.t && Date.parse(last.t) + tfMin * 60000 > Date.now()) ? bars.slice(0, -1) : bars;
   }
 
-  // CONFIRMED = 5m and 15m regimes agree. BUILDING = both lean the same way but at least one is only an early signal.
   function confirmState(s5, s15) {
     if (!s5 || !s15) return null;
     if (s5.bull === s15.bull) {
@@ -890,14 +976,17 @@
 
   function ageTxt(m) { return m <= 0 ? 'now' : m < 60 ? m + 'm' : (m / 60).toFixed(1).replace(/\.0$/, '') + 'h'; }
 
-  function confirmCell(c) {
-    if (!c) return '<span class="dim">—</span>';
+  function confirmCell(c, htfDir) {
+    if (!c) return '<span class="dim" aria-label="No signal">—</span>';
     const cls = c.dir > 0 ? 'cf-up' : 'cf-dn', arrow = c.dir > 0 ? '▲' : '▼';
+    const dirWord = c.dir > 0 ? 'Bullish' : 'Bearish';
+    const counterHtf = htfDir && htfDir !== c.dir;
+    const htfWarn = counterHtf ? ' <span class="warn" title="Counter to 1H trend" aria-label="Counter to 1 hour trend">⇄1H</span>' : '';
     if (c.kind === 'CONFIRMED') {
-      const fade = c.fading ? ' <span class="fb-early" title="One timeframe shows an early signal against this direction">⚠</span>' : '';
-      return `<span class="${cls}${c.fresh ? ' cf-new' : ''}">✓ ${arrow}</span> <span class="dim">${ageTxt(c.ageMin)}</span>${fade}`;
+      const fade = c.fading ? ' <span class="fb-early" title="Early signal opposing direction" aria-label="Fading momentum warning">⚠</span>' : '';
+      return `<span class="${cls}${c.fresh ? ' cf-new' : ''}" aria-label="Confirmed ${dirWord}">✓ ${arrow}</span> <span class="dim">${ageTxt(c.ageMin)}</span>${fade}${htfWarn}`;
     }
-    return `<span class="${cls}">◔ ${arrow}</span> <span class="dim">building</span>`;
+    return `<span class="${cls}" aria-label="Building ${dirWord}">◔ ${arrow}</span> <span class="dim">build</span>${htfWarn}`;
   }
 
   function updateConfirmPill() {
@@ -905,10 +994,18 @@
     if (!el) return;
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
     const c = wlConfirm[sym];
-    if (!c) { el.style.display = 'none'; return; }
+    const htf = wlHtf[sym];
+    if (!c && !htf) { el.style.display = 'none'; return; }
     el.style.display = '';
-    el.style.color = c.dir > 0 ? '#00C8FF' : '#FF005D';
-    el.textContent = `5m+15m ${c.kind === 'CONFIRMED' ? '✓' : '◔'} ${c.dir > 0 ? '▲' : '▼'}`;
+    const parts = [];
+    if (c) {
+      el.style.color = c.dir > 0 ? '#00C8FF' : '#FF005D';
+      parts.push(`5m+15m ${c.kind === 'CONFIRMED' ? '✓' : '◔'}${c.dir > 0 ? '▲' : '▼'}`);
+    } else {
+      el.style.color = 'var(--text-muted)';
+    }
+    if (htf) parts.push(`1H ${htf > 0 ? '▲' : '▼'}`);
+    el.textContent = parts.join(' | ');
   }
 
   function renderWatchlistRows() {
@@ -917,12 +1014,14 @@
     let rows = wlRows.slice();
     if (mode === 'conf') rows = rows.filter(r => r.c && r.c.kind === 'CONFIRMED');
     else if (mode === 'confbuild') rows = rows.filter(r => r.c);
+    else if (mode === 'htf') rows = rows.filter(r => r.c && r.htfDir && r.c.dir === r.htfDir);
+
     if (wlSort.key) {
       const k = wlSort.key;
       rows.sort((x, y) => {
         const a = x.vals[k], b = y.vals[k];
         if (a === null && b === null) return x.idx - y.idx;
-        if (a === null) return 1;      // missing data always last
+        if (a === null) return 1;
         if (b === null) return -1;
         const cmp = typeof a === 'string' ? a.localeCompare(b) : a - b;
         return cmp * wlSort.dir || x.idx - y.idx;
@@ -932,7 +1031,7 @@
     }
     updateSortHeaders();
     tbody.innerHTML = rows.map(r => r.html).join('') ||
-      `<tr><td colspan="4" class="muted">${wlRows.length ? 'Nothing matches this view yet.' : 'No data returned. Check API keys.'}</td></tr>`;
+      `<tr><td colspan="5" class="muted">${wlRows.length ? 'Nothing matches this view yet.' : 'No data returned. Check API keys.'}</td></tr>`;
   }
 
   function setWlAuto() {
@@ -951,20 +1050,23 @@
 
     const tbody = document.getElementById('watchlist-body');
     if (!silent || wlRows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" class="muted">Syncing snapshots and 5m/15m flow…</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="muted">Syncing snapshots, 5m/15m flow &amp; 1H trend…</td></tr>';
     }
 
     try {
       const syms = watchlist.join(',');
-      const [snaps, bars5, bars15] = await Promise.all([
+      const [snaps, bars5, bars15, bars1h] = await Promise.all([
         fetchJSON(`https://data.alpaca.markets/v2/stocks/snapshots?symbols=${syms}&feed=iex`),
         fetchBarsMulti(syms, '5Min', 10),
-        fetchBarsMulti(syms, '15Min', 14)
+        fetchBarsMulti(syms, '15Min', 14),
+        fetchBarsMulti(syms, '1Hour', 35)
       ]);
 
       const rows = [];
       const dirs = {};
       wlConfirm = {};
+      wlHtf = {};
+
       watchlist.forEach((sym, idx) => {
         const s = snaps[sym];
         const price = s?.latestTrade?.p;
@@ -972,40 +1074,68 @@
         const chgPct = price ? ((price - prevClose) / prevClose) * 100 : null;
 
         const c15 = closedBars(bars15[sym], 15);
+        const c1h = closedBars(bars1h[sym], 60);
         const st5 = flowBasisState(closedBars(bars5[sym], 5));
         const st15 = flowBasisState(c15);
+        const st1h = flowBasisState(c1h);
+
+        // 1H Higher-Timeframe Bias (Flow Basis regime or EMA20 fallback)
+        let htfDir = null, htfHtml = '<span class="dim" aria-label="1 hour neutral">—</span>';
+        if (st1h) {
+          htfDir = st1h.bull ? 1 : -1;
+        } else if (c1h.length >= 20 && price) {
+          const e20 = calcEMA(c1h.map(b => b.c), 20).pop();
+          htfDir = price >= e20 ? 1 : -1;
+        }
+        if (htfDir !== null) {
+          wlHtf[sym] = htfDir;
+          htfHtml = htfDir > 0
+            ? '<span class="bull" aria-label="1 hour bullish">▲ BULL</span>'
+            : '<span class="bear" aria-label="1 hour bearish">▼ BEAR</span>';
+        }
 
         // 15m EMA 10/20 cloud
-        let cloudHtml = '<span class="dim">—</span>', cloudVal = null;
+        let cloudHtml = '<span class="dim" aria-label="15 minute cloud neutral">—</span>', cloudVal = null;
         if (c15.length >= 20 && price) {
           const closes = c15.map(b => b.c);
           const ema10 = calcEMA(closes, 10).pop();
           const ema20 = calcEMA(closes, 20).pop();
           const bullCloud = ema10 > ema20 && price > ema10;
           cloudVal = bullCloud ? 1 : -1;
-          cloudHtml = bullCloud ? '<span class="bull">BULL</span>' : '<span class="bear">BEAR</span>';
+          cloudHtml = bullCloud
+            ? '<span class="bull" aria-label="15 minute cloud bullish">BULL</span>'
+            : '<span class="bear" aria-label="15 minute cloud bearish">BEAR</span>';
         }
+
         const c = confirmState(st5, st15);
         if (c) wlConfirm[sym] = c;
         if (c && c.kind === 'CONFIRMED') dirs[sym] = c.dir;
-        const rank = c ? (c.kind === 'CONFIRMED' ? c.ageMin : 10000 + idx) : 20000 + idx;
+        const htfBonus = (c && htfDir && c.dir === htfDir) ? -5000 : 0;
+        const rank = (c ? (c.kind === 'CONFIRMED' ? c.ageMin : 10000 + idx) : 20000 + idx) + htfBonus;
 
         const confVal = c ? c.dir * (c.kind === 'CONFIRMED' ? 2000 - Math.min(c.ageMin, 1999) : 500) : null;
-        rows.push({ sym, idx, c, rank, vals: { sym, chg: chgPct, confirm: confVal, cloud: cloudVal }, html: `
+        rows.push({
+          sym, idx, c, htfDir, rank,
+          vals: { sym, chg: chgPct, confirm: confVal, htf: htfDir, cloud: cloudVal },
+          html: `
           <tr class="wl-row${c && c.fresh ? ' wl-new' : ''}" onclick="openInChart('${sym}')">
-            <td><button class="link-btn ticker-link" aria-label="Open ${sym} chart">${sym}</button><button class="rm-x" aria-label="Remove ${sym}" onclick="event.stopPropagation(); if (confirm('Remove ${sym} from watchlist?')) removeTicker('${sym}')">✕</button></td>
+            <td>
+              <button class="link-btn ticker-link" onclick="event.stopPropagation(); openInChart('${sym}')" aria-label="Open ${sym} chart">${sym}</button>
+              <button class="rm-x" aria-label="Remove ${sym} from watchlist" onclick="event.stopPropagation(); handleRemoveClick(this, '${sym}')">✕</button>
+            </td>
             <td class="${chgPct === null ? 'dim' : chgPct >= 0 ? 'bull' : 'bear'}">${chgPct === null ? '—' : (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%'}</td>
-            <td>${confirmCell(c)}</td>
+            <td>${confirmCell(c, htfDir)}</td>
+            <td>${htfHtml}</td>
             <td>${cloudHtml}</td>
-          </tr>` });
+          </tr>`
+        });
       });
 
-      // Alert on symbols that just became confirmed (skipped on the very first load)
       if (wlPrevDirs) {
         const fresh = rows.filter(r => r.c && r.c.kind === 'CONFIRMED' && wlPrevDirs[r.sym] !== r.c.dir);
         if (fresh.length) {
           const box = document.getElementById('wl-alert');
-          box.textContent = '✓ New 5m+15m confirm: ' + fresh.map(r => `${r.sym} ${r.c.dir > 0 ? '▲' : '▼'}`).join(', ');
+          box.textContent = '✓ New 5m+15m confirm: ' + fresh.map(r => `${r.sym} ${r.c.dir > 0 ? '▲' : '▼'}${r.htfDir === r.c.dir ? ' (1H Aligned)' : ''}`).join(', ');
           box.style.display = '';
           if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
           if (document.hidden) document.title = `(${fresh.length}) ${wlBaseTitle}`;
@@ -1018,21 +1148,47 @@
       document.getElementById('wl-sync').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (err) {
       if (silent && wlRows.length) document.getElementById('wl-sync').textContent = '⚠ retry';
-      else tbody.innerHTML = `<tr><td colspan="4" class="bear">Error: ${err.message}</td></tr>`;
+      else tbody.innerHTML = `<tr><td colspan="5" class="bear">Error: ${err.message}</td></tr>`;
     } finally {
       wlBusy = false;
     }
   }
 
-  /* ================= TAB 2: UP-TO-DATE DUAL CHARTS & BULLISH CALL/PUT FILTER ================= */
+  /* ================= TAB 2: DUAL CHARTS & LIQUID DIRECTIONAL OPTION FILTER ================= */
   async function loadDualCharts(preselectOcc = null, autoResolveExp = true) {
+    if (chartAbortController) chartAbortController.abort();
+    chartAbortController = new AbortController();
+    const signal = chartAbortController.signal;
+
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
     updateWatchlistBadge();
-    await loadStockChart(sym);
-    await loadOptionChainForChart(preselectOcc, autoResolveExp);
+    try {
+      await loadStockChart(sym, signal);
+      await loadOptionChainForChart(preselectOcc, autoResolveExp, signal);
+    } catch (e) {
+      if (e.name !== 'AbortError') console.error('Dual chart error:', e);
+    }
   }
 
-  async function loadStockChart(sym) {
+  function updateStockRegimeBadge(bars) {
+    const badge = document.getElementById('stock-regime-badge');
+    if (!badge || !bars || bars.length < 20) return;
+    const fb = flowBasisSeries(bars);
+    const closes = bars.map(b => b.c);
+    const e10 = calcEMA(closes, 10).pop();
+    const e20 = calcEMA(closes, 20).pop();
+    const cloudBull = e10 > e20;
+
+    if (fb) {
+      badge.className = fb.bull ? 'badge-bull' : 'badge-neutral';
+      badge.textContent = `FB ${fb.bull ? 'BULL ▲' : 'BEAR ▼'} | EMA ${cloudBull ? '▲' : '▼'}`;
+    } else {
+      badge.className = cloudBull ? 'badge-bull' : 'badge-neutral';
+      badge.textContent = `EMA10/20 ${cloudBull ? 'BULL ▲' : 'BEAR ▼'}`;
+    }
+  }
+
+  async function loadStockChart(sym, signal) {
     const tf = document.getElementById('chart-tf').value;
     const headers = getHeaders();
     if (!headers['APCA-API-KEY-ID']) return;
@@ -1044,37 +1200,34 @@
     const barsUrl = `https://data.alpaca.markets/v2/stocks/${sym}/bars?timeframe=${tf}&start=${start}&sort=desc&limit=350&feed=iex`;
     const snapUrl = `https://data.alpaca.markets/v2/stocks/${sym}/snapshot?feed=iex`;
 
-    try {
-      const [barRes, snapRes] = await Promise.all([
-        fetch(barsUrl, { headers }),
-        fetch(snapUrl, { headers })
-      ]);
-      const barData = await barRes.json();
-      const snapData = await snapRes.json();
+    const [barRes, snapRes] = await Promise.all([
+      fetch(barsUrl, { headers, signal }),
+      fetch(snapUrl, { headers, signal })
+    ]);
+    const barData = await barRes.json();
+    const snapData = await snapRes.json();
 
-      let bars = (barData.bars || []).slice().reverse();
+    let bars = (barData.bars || []).slice().reverse();
 
-      const liveBar = snapData?.minuteBar;
-      const latestTrade = snapData?.latestTrade;
-      if (bars.length > 0 && liveBar && new Date(liveBar.t) > new Date(bars[bars.length - 1].t)) {
-        bars.push(liveBar);
-      } else if (bars.length > 0 && latestTrade && latestTrade.p) {
-        const last = bars[bars.length - 1];
-        last.c = latestTrade.p;
-        last.h = Math.max(last.h, latestTrade.p);
-        last.l = Math.min(last.l, latestTrade.p);
-      }
-
-      stockBars = bars;
-      viewState['price-canvas'].offset = 0;
-      viewState['price-canvas'].visibleCount = Math.min(80, stockBars.length || 80);
-      drawCandlestickChart('price-canvas', stockBars, true);
-    } catch (e) {
-      console.error('Stock chart fetch error:', e);
+    const liveBar = snapData?.minuteBar;
+    const latestTrade = snapData?.latestTrade;
+    if (bars.length > 0 && liveBar && new Date(liveBar.t) > new Date(bars[bars.length - 1].t)) {
+      bars.push(liveBar);
+    } else if (bars.length > 0 && latestTrade && latestTrade.p) {
+      const last = bars[bars.length - 1];
+      last.c = latestTrade.p;
+      last.h = Math.max(last.h, latestTrade.p);
+      last.l = Math.min(last.l, latestTrade.p);
     }
+
+    stockBars = bars;
+    viewState['price-canvas'].offset = 0;
+    viewState['price-canvas'].visibleCount = Math.min(80, stockBars.length || 80);
+    updateStockRegimeBadge(stockBars);
+    drawCandlestickChart('price-canvas', stockBars, true);
   }
 
-  async function loadOptionChainForChart(preselectOcc = null, autoResolveExp = true) {
+  async function loadOptionChainForChart(preselectOcc = null, autoResolveExp = true, signal = null) {
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
     const expInput = document.getElementById('chart-opt-exp');
     const headers = getHeaders();
@@ -1082,126 +1235,161 @@
     const badge = document.getElementById('option-signal-badge');
     if (!headers['APCA-API-KEY-ID']) return;
 
-    select.innerHTML = '<option value="">Scanning Call vs Put...</option>';
+    select.innerHTML = '<option value="">Filtering liquid Delta 0.35–0.65...</option>';
     optionBarsCache = {};
 
     let expDate = expInput.value || getTodayEST();
     if (autoResolveExp) {
-      expDate = await resolveNextExpiration(sym, getTodayEST());
+      expDate = await resolveNextExpiration(sym, getTodayEST(), signal);
       expInput.value = expDate;
     }
 
     const spot = stockBars.length > 0 ? stockBars[stockBars.length - 1].c : 0;
     const rangeFilter = spot > 0
-      ? `&strike_price_gte=${(spot * 0.96).toFixed(2)}&strike_price_lte=${(spot * 1.04).toFixed(2)}`
+      ? `&strike_price_gte=${(spot * 0.94).toFixed(2)}&strike_price_lte=${(spot * 1.06).toFixed(2)}`
       : '';
 
     const url = `https://data.alpaca.markets/v1beta1/options/snapshots/${sym}?feed=indicative&expiration_date=${expDate}${rangeFilter}&limit=200`;
 
-    try {
-      const res = await fetch(url, { headers });
-      const data = await res.json();
-      optionSnapshotsMap = data.snapshots || {};
+    const res = await fetch(url, { headers, signal });
+    const data = await res.json();
+    optionSnapshotsMap = data.snapshots || {};
 
-      const allParsed = Object.entries(optionSnapshotsMap)
-        .map(([occ, snap]) => ({ occ, snap, parsed: parseOCCSymbol(occ) }))
-        .filter(item => item.parsed !== null);
+    const allParsed = Object.entries(optionSnapshotsMap)
+      .map(([occ, snap]) => {
+        const parsed = parseOCCSymbol(occ);
+        if (!parsed) return null;
+        const spreadPct = calcSpreadPct(snap);
+        const delta = snap?.greeks?.delta ?? null;
+        const absDelta = delta !== null ? Math.abs(delta) : null;
+        return { occ, snap, parsed, spreadPct, delta, absDelta };
+      })
+      .filter(item => item !== null);
 
-      if (allParsed.length === 0) {
-        select.innerHTML = `<option value="">No contracts on ${expDate}</option>`;
-        optionBars = [];
-        badge.className = 'badge-neutral';
-        badge.textContent = 'No Contracts';
-        drawCandlestickChart('option-canvas', [], false, `No contracts found for ${expDate}.`);
-        return;
+    if (allParsed.length === 0) {
+      select.innerHTML = `<option value="">No contracts on ${expDate}</option>`;
+      optionBars = [];
+      badge.className = 'badge-neutral';
+      badge.textContent = 'No Contracts';
+      drawCandlestickChart('option-canvas', [], false, `No contracts found for ${expDate}.`);
+      return;
+    }
+
+    // Prefer tight spreads (<= 10%) and sweet-spot delta (0.30 - 0.70), falling back gracefully to ATM
+    const rankCandidate = (a, b) => {
+      const aGood = (a.spreadPct !== null && a.spreadPct <= 10) && (a.absDelta !== null && a.absDelta >= 0.30 && a.absDelta <= 0.70);
+      const bGood = (b.spreadPct !== null && b.spreadPct <= 10) && (b.absDelta !== null && b.absDelta >= 0.30 && b.absDelta <= 0.70);
+      if (aGood !== bGood) return aGood ? -1 : 1;
+      if (a.absDelta !== null && b.absDelta !== null) {
+        return Math.abs(a.absDelta - 0.50) - Math.abs(b.absDelta - 0.50);
       }
-
-      const sortByAtm = (a, b) => spot > 0
+      return spot > 0
         ? Math.abs(a.parsed.strike - spot) - Math.abs(b.parsed.strike - spot)
         : a.parsed.strike - b.parsed.strike;
+    };
 
-      const topCalls = allParsed.filter(x => x.parsed.type === 'CALL').sort(sortByAtm).slice(0, 6);
-      const topPuts = allParsed.filter(x => x.parsed.type === 'PUT').sort(sortByAtm).slice(0, 6);
-      const candidates = [...topCalls, ...topPuts];
-      if (preselectOcc && !candidates.some(c => c.occ === preselectOcc) && optionSnapshotsMap[preselectOcc]) {
-        candidates.push({ occ: preselectOcc, snap: optionSnapshotsMap[preselectOcc], parsed: parseOCCSymbol(preselectOcc) });
-      }
-
-      const tf = document.getElementById('chart-tf').value;
-      const daysBack = tf === '1Day' ? 30 : 7;
-      const start = new Date(Date.now() - daysBack * 86400000).toISOString();
-      const occList = candidates.map(c => c.occ).join(',');
-
-      const barsUrl = `https://data.alpaca.markets/v1beta1/options/bars?symbols=${occList}&timeframe=${tf}&start=${start}&sort=desc&limit=2000`;
-      const barsRes = await fetch(barsUrl, { headers });
-      const barsJson = await barsRes.json();
-      const rawBarsMap = barsJson.bars || {};
-
-      const evaluated = candidates.map(item => {
-        const bars = (rawBarsMap[item.occ] || []).slice().reverse();
-        if (bars.length > 0 && item.snap?.latestTrade?.p) {
-          const last = bars[bars.length - 1];
-          last.c = item.snap.latestTrade.p;
-          last.h = Math.max(last.h, last.c);
-          last.l = Math.min(last.l, last.c);
-        }
-        optionBarsCache[item.occ] = bars;
-
-        const totalVol = bars.reduce((sum, b) => sum + (b.v || 0), 0);
-        let ema10 = 0, ema20 = 0, isBullish = false;
-        if (bars.length >= 20) {
-          const closes = bars.map(b => b.c);
-          ema10 = calcEMA(closes, 10).pop();
-          ema20 = calcEMA(closes, 20).pop();
-          isBullish = ema10 > ema20;
-        }
-        return { ...item, bars, totalVol, ema10, ema20, isBullish, qualifies: isBullish && totalVol > 1000 };
+    const topCalls = allParsed.filter(x => x.parsed.type === 'CALL').sort(rankCandidate).slice(0, 6);
+    const topPuts = allParsed.filter(x => x.parsed.type === 'PUT').sort(rankCandidate).slice(0, 6);
+    const candidates = [...topCalls, ...topPuts];
+    if (preselectOcc && !candidates.some(c => c.occ === preselectOcc) && optionSnapshotsMap[preselectOcc]) {
+      const snap = optionSnapshotsMap[preselectOcc];
+      candidates.push({
+        occ: preselectOcc, snap, parsed: parseOCCSymbol(preselectOcc),
+        spreadPct: calcSpreadPct(snap), delta: snap?.greeks?.delta ?? null,
+        absDelta: snap?.greeks?.delta !== undefined ? Math.abs(snap.greeks.delta) : null
       });
-
-      const qualifying = evaluated.filter(e => e.qualifies).sort((a, b) => b.totalVol - a.totalVol);
-      let displayList = [];
-
-      if (qualifying.length > 0) {
-        // Show BOTH sides: whichever calls/puts have the bullish chart, highest volume first
-        displayList = qualifying;
-        const nC = qualifying.filter(q => q.parsed.type === 'CALL').length;
-        const nP = qualifying.length - nC;
-        const sideTxt = nC && nP ? 'CALLS + PUTS' : (nC ? 'CALLS' : 'PUTS');
-        badge.className = 'badge-bull';
-        badge.textContent = `${sideTxt} bullish (${nC}C/${nP}P | V>1K)`;
-      } else {
-        displayList = evaluated.filter(e => e.bars.length > 0).sort((a, b) => b.totalVol - a.totalVol);
-        if (displayList.length === 0) displayList = allParsed.map(x => ({ ...x, totalVol: 0 }));
-        badge.className = 'badge-neutral';
-        badge.textContent = `No Cloud+ & V>1K Match`;
-      }
-
-      // A contract opened from the Spikes tab stays selectable even if it doesn't qualify
-      if (preselectOcc && !displayList.some(d => d.occ === preselectOcc)) {
-        const pre = evaluated.find(e => e.occ === preselectOcc);
-        if (pre) displayList = [pre, ...displayList];
-      }
-
-      select.innerHTML = displayList.map(item => {
-        const lastP = item.snap?.latestTrade?.p ? `$${item.snap.latestTrade.p.toFixed(2)}` : '—';
-        const volK = item.totalVol >= 1000 ? `${(item.totalVol / 1000).toFixed(1)}K` : item.totalVol;
-        const mark = item.qualifies ? '▲ ' : '';
-        return `<option value="${item.occ}">${mark}${item.parsed.strike}${item.parsed.type[0]} (${expDate.slice(5)}) ${lastP} | V:${volK}</option>`;
-      }).join('');
-
-      if (preselectOcc && displayList.some(d => d.occ === preselectOcc)) {
-        select.value = preselectOcc;
-      } else if (displayList.length > 0) {
-        select.value = displayList[0].occ;
-      }
-
-      await loadSelectedOptionBars();
-    } catch (e) {
-      console.error('Option chain load error:', e);
     }
+
+    const tf = document.getElementById('chart-tf').value;
+    const daysBack = tf === '1Day' ? 30 : 7;
+    const start = new Date(Date.now() - daysBack * 86400000).toISOString();
+    const occList = candidates.map(c => c.occ).join(',');
+
+    const barsUrl = `https://data.alpaca.markets/v1beta1/options/bars?symbols=${occList}&timeframe=${tf}&start=${start}&sort=desc&limit=2000`;
+    const barsRes = await fetch(barsUrl, { headers, signal });
+    const barsJson = await barsRes.json();
+    const rawBarsMap = barsJson.bars || {};
+
+    // Determine underlying bias to prioritize aligned side
+    const stockFb = flowBasisSeries(stockBars);
+    const preferredSide = wlConfirm[sym]?.dir === 1 || stockFb?.bull === true ? 'CALL'
+      : (wlConfirm[sym]?.dir === -1 || stockFb?.bull === false ? 'PUT' : null);
+
+    const evaluated = candidates.map(item => {
+      const bars = (rawBarsMap[item.occ] || []).slice().reverse();
+      if (bars.length > 0 && item.snap?.latestTrade?.p) {
+        const last = bars[bars.length - 1];
+        last.c = item.snap.latestTrade.p;
+        last.h = Math.max(last.h, last.c);
+        last.l = Math.min(last.l, last.c);
+      }
+      optionBarsCache[item.occ] = bars;
+
+      const totalVol = bars.reduce((sum, b) => sum + (b.v || 0), 0);
+      let ema10 = 0, ema20 = 0, isBullish = false;
+      if (bars.length >= 20) {
+        const closes = bars.map(b => b.c);
+        ema10 = calcEMA(closes, 10).pop();
+        ema20 = calcEMA(closes, 20).pop();
+        isBullish = ema10 > ema20;
+      }
+      const tightSpread = item.spreadPct === null || item.spreadPct <= 8.0;
+      const goodDelta = item.absDelta === null || (item.absDelta >= 0.30 && item.absDelta <= 0.70);
+      const aligned = preferredSide ? item.parsed.type === preferredSide : true;
+
+      return {
+        ...item, bars, totalVol, ema10, ema20, isBullish, tightSpread, goodDelta, aligned,
+        qualifies: isBullish && totalVol > 500 && tightSpread && goodDelta
+      };
+    });
+
+    const sortQualified = (a, b) => {
+      if (a.aligned !== b.aligned) return a.aligned ? -1 : 1;
+      return b.totalVol - a.totalVol;
+    };
+
+    const qualifying = evaluated.filter(e => e.qualifies).sort(sortQualified);
+    let displayList = [];
+
+    if (qualifying.length > 0) {
+      displayList = qualifying;
+      const nC = qualifying.filter(q => q.parsed.type === 'CALL').length;
+      const nP = qualifying.length - nC;
+      const alignTag = preferredSide ? ` | ${preferredSide} Bias` : '';
+      badge.className = 'badge-bull';
+      badge.textContent = `${nC}C/${nP}P Bullish${alignTag}`;
+    } else {
+      displayList = evaluated.filter(e => e.bars.length > 0 && e.tightSpread).sort(sortQualified);
+      if (displayList.length === 0) displayList = evaluated.filter(e => e.bars.length > 0).sort(sortQualified);
+      if (displayList.length === 0) displayList = allParsed.map(x => ({ ...x, totalVol: 0, tightSpread: true }));
+      badge.className = 'badge-neutral';
+      badge.textContent = `Liquid Fallback (No EMA+Spread Match)`;
+    }
+
+    if (preselectOcc && !displayList.some(d => d.occ === preselectOcc)) {
+      const pre = evaluated.find(e => e.occ === preselectOcc);
+      if (pre) displayList = [pre, ...displayList];
+    }
+
+    select.innerHTML = displayList.map(item => {
+      const lastP = item.snap?.latestTrade?.p ? `$${item.snap.latestTrade.p.toFixed(2)}` : '—';
+      const volK = item.totalVol >= 1000 ? `${(item.totalVol / 1000).toFixed(1)}K` : item.totalVol;
+      const spTxt = item.spreadPct !== null ? ` Sp:${item.spreadPct.toFixed(0)}%` : '';
+      const dTxt = item.absDelta !== null ? ` Δ${item.absDelta.toFixed(2)}` : '';
+      const mark = item.qualifies ? (item.aligned ? '★ ' : '▲ ') : '';
+      return `<option value="${item.occ}">${mark}${item.parsed.strike}${item.parsed.type[0]} (${expDate.slice(5)}) ${lastP}${dTxt}${spTxt} | V:${volK}</option>`;
+    }).join('');
+
+    if (preselectOcc && displayList.some(d => d.occ === preselectOcc)) {
+      select.value = preselectOcc;
+    } else if (displayList.length > 0) {
+      select.value = displayList[0].occ;
+    }
+
+    await loadSelectedOptionBars(signal);
   }
 
-  async function loadSelectedOptionBars() {
+  async function loadSelectedOptionBars(signal = null) {
     const occ = document.getElementById('chart-opt-contract').value;
     const tf = document.getElementById('chart-tf').value;
     const headers = getHeaders();
@@ -1212,11 +1400,13 @@
     const greeks = snap.greeks || {};
     const deltaStr = greeks.delta !== undefined ? greeks.delta.toFixed(2) : '—';
     const ivStr = snap.impliedVolatility !== undefined ? `${(snap.impliedVolatility * 100).toFixed(1)}%` : '—';
+    const spreadPct = calcSpreadPct(snap);
+    const spreadStr = spreadPct !== null ? ` | Sprd ${spreadPct.toFixed(1)}%` : '';
 
     document.getElementById('option-chart-title').textContent = parsed
       ? `${parsed.strike}${parsed.type[0]} (${tf})`
       : occ;
-    document.getElementById('option-ohlc-readout').textContent = `Δ ${deltaStr} | IV ${ivStr}`;
+    document.getElementById('option-ohlc-readout').textContent = `Δ ${deltaStr} | IV ${ivStr}${spreadStr}`;
 
     if (optionBarsCache[occ] && optionBarsCache[occ].length > 0) {
       optionBars = optionBarsCache[occ];
@@ -1224,15 +1414,10 @@
       const daysBack = tf === '1Day' ? 30 : 7;
       const start = new Date(Date.now() - daysBack * 86400000).toISOString();
       const url = `https://data.alpaca.markets/v1beta1/options/bars?symbols=${occ}&timeframe=${tf}&start=${start}&sort=desc&limit=300`;
-      try {
-        const res = await fetch(url, { headers });
-        const data = await res.json();
-        optionBars = ((data.bars && data.bars[occ]) ? data.bars[occ] : []).slice().reverse();
-        optionBarsCache[occ] = optionBars;
-      } catch (e) {
-        console.error('Option bars fetch error:', e);
-        optionBars = [];
-      }
+      const res = await fetch(url, { headers, signal });
+      const data = await res.json();
+      optionBars = ((data.bars && data.bars[occ]) ? data.bars[occ] : []).slice().reverse();
+      optionBarsCache[occ] = optionBars;
     }
 
     viewState['option-canvas'].offset = 0;
@@ -1249,8 +1434,12 @@
   function setDrawTool(tool, btn) {
     activeTool = tool;
     pendingAnchor = null;
-    document.querySelectorAll('.btn-tool').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.btn-tool').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     renderAllCharts();
   }
 
@@ -1299,9 +1488,21 @@
     btn.setAttribute('aria-pressed', showFB ? 'true' : 'false');
     renderAllCharts();
   }
-  (function syncFBButton() {
-    const b = document.getElementById('fb-toggle');
-    if (b) { b.classList.toggle('active', showFB); b.setAttribute('aria-pressed', showFB ? 'true' : 'false'); }
+
+  let showATRLevels = localStorage.getItem('cytoswing_show_atr') !== '0';
+  function toggleATRLevels(btn) {
+    showATRLevels = !showATRLevels;
+    localStorage.setItem('cytoswing_show_atr', showATRLevels ? '1' : '0');
+    btn.classList.toggle('active', showATRLevels);
+    btn.setAttribute('aria-pressed', showATRLevels ? 'true' : 'false');
+    renderAllCharts();
+  }
+
+  (function syncOverlayButtons() {
+    const fbBtn = document.getElementById('fb-toggle');
+    if (fbBtn) { fbBtn.classList.toggle('active', showFB); fbBtn.setAttribute('aria-pressed', String(showFB)); }
+    const atrBtn = document.getElementById('atr-toggle');
+    if (atrBtn) { atrBtn.classList.toggle('active', showATRLevels); atrBtn.setAttribute('aria-pressed', String(showATRLevels)); }
   })();
 
   let _renderRaf = 0;
@@ -1322,12 +1523,12 @@
     const bh = Math.round(rect.height * devicePixelRatio);
     const ctx = canvas.getContext('2d');
     if (canvas.width !== bw || canvas.height !== bh) {
-      canvas.width = bw;   // resizing also resets context state
+      canvas.width = bw;
       canvas.height = bh;
     } else if (ctx.reset) {
       ctx.reset();
     } else {
-      canvas.width = bw;   // fallback: older browsers
+      canvas.width = bw;
     }
     ctx.scale(devicePixelRatio, devicePixelRatio);
 
@@ -1337,7 +1538,7 @@
     ctx.fillRect(0, 0, W, H);
 
     if (!allBars || allBars.length < 2) {
-      ctx.fillStyle = '#787b86';
+      ctx.fillStyle = '#9398a6';
       ctx.font = '12px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(emptyMsg, W / 2, H / 2);
@@ -1355,10 +1556,9 @@
     const startIdx = Math.max(0, endIdx - visCount);
     const bars = allBars.slice(startIdx, endIdx);
 
-    const padRight = W < 500 ? 44 : 54;
+    const padRight = W < 500 ? 46 : 56;
     const padBottom = 18;
     const chartH = H - padBottom;
-    // Stock chart uses full chartH (no PVT blue line sub-pane); Option chart keeps volume bars at bottom
     const priceH = isStock ? chartH : chartH * 0.78;
     const subTop = chartH * 0.81;
     const subH = chartH * 0.17;
@@ -1375,7 +1575,7 @@
         dayToggle = !dayToggle;
         lastDay = dayStr;
         if (i > 0 && dayStr) {
-          ctx.fillStyle = '#787b86';
+          ctx.fillStyle = '#9398a6';
           ctx.fillText(dayStr.slice(5), i * stepX + 3, 11);
         }
       }
@@ -1403,11 +1603,11 @@
       const p = minP + (rangeP * i) / gridSteps;
       const y = yOf(p);
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
-      ctx.fillStyle = '#787b86';
+      ctx.fillStyle = '#9398a6';
       ctx.fillText(p.toFixed(2), plotW + 4, y + 3);
     }
 
-    // 3. Shaded EMA 10 / EMA 20 Cloud ONLY
+    // 3. Shaded EMA 10 / EMA 20 Cloud
     const fullCloses = allBars.map(b => b.c);
     const ema10 = calcEMA(fullCloses, 10).slice(startIdx, endIdx);
     const ema20 = calcEMA(fullCloses, 20).slice(startIdx, endIdx);
@@ -1443,61 +1643,86 @@
       ctx.fillRect(x - candleW / 2, top, candleW, Math.max(1.5, bot - top));
     });
 
-    // 4b. Flow Basis overlay: basis line (regime colour), bands, confirmed flips (solid) and early signals (hollow)
-    if (showFB) {
-      const fb = flowBasisSeries(allBars);
-      if (fb) {
-        const BULL = '0, 200, 255', BEAR = '255, 0, 93';
-        ctx.save();
-        ctx.beginPath(); ctx.rect(0, 0, plotW, priceH); ctx.clip();
-        for (let i = 1; i < bars.length; i++) {
-          const g0 = startIdx + i - 1, g1 = startIdx + i;
-          if (Number.isNaN(fb.upper[g0]) || Number.isNaN(fb.upper[g1]) || !fb.sig[g1]) continue;
-          const x0 = (i - 0.5) * stepX, x1 = (i + 0.5) * stepX;
-          const col = fb.sig[g1] === 1 ? BULL : BEAR;
-          ctx.fillStyle = `rgba(${col}, 0.07)`;
-          ctx.beginPath();
-          ctx.moveTo(x0, yOf(fb.upper[g0])); ctx.lineTo(x1, yOf(fb.upper[g1]));
-          ctx.lineTo(x1, yOf(fb.lower[g1])); ctx.lineTo(x0, yOf(fb.lower[g0]));
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = `rgba(${col}, 0.35)`; ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x0, yOf(fb.upper[g0])); ctx.lineTo(x1, yOf(fb.upper[g1]));
-          ctx.moveTo(x0, yOf(fb.lower[g0])); ctx.lineTo(x1, yOf(fb.lower[g1]));
-          ctx.stroke();
-          ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(x0, yOf(fb.basis[g0])); ctx.lineTo(x1, yOf(fb.basis[g1]));
-          ctx.stroke();
+    // 4b. Flow Basis overlay + 1:2 ATR Risk/Reward Projection from Latest Flip
+    const fb = flowBasisSeries(allBars);
+    if (showFB && fb) {
+      const BULL = '0, 200, 255', BEAR = '255, 0, 93';
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, plotW, priceH); ctx.clip();
+      for (let i = 1; i < bars.length; i++) {
+        const g0 = startIdx + i - 1, g1 = startIdx + i;
+        if (Number.isNaN(fb.upper[g0]) || Number.isNaN(fb.upper[g1]) || !fb.sig[g1]) continue;
+        const x0 = (i - 0.5) * stepX, x1 = (i + 0.5) * stepX;
+        const col = fb.sig[g1] === 1 ? BULL : BEAR;
+        ctx.fillStyle = `rgba(${col}, 0.07)`;
+        ctx.beginPath();
+        ctx.moveTo(x0, yOf(fb.upper[g0])); ctx.lineTo(x1, yOf(fb.upper[g1]));
+        ctx.lineTo(x1, yOf(fb.lower[g1])); ctx.lineTo(x0, yOf(fb.lower[g0]));
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = `rgba(${col}, 0.35)`; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x0, yOf(fb.upper[g0])); ctx.lineTo(x1, yOf(fb.upper[g1]));
+        ctx.moveTo(x0, yOf(fb.lower[g0])); ctx.lineTo(x1, yOf(fb.lower[g1]));
+        ctx.stroke();
+        ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x0, yOf(fb.basis[g0])); ctx.lineTo(x1, yOf(fb.basis[g1]));
+        ctx.stroke();
+      }
+      ctx.lineWidth = 1;
+      const sz = Math.min(7, Math.max(3.5, stepX * 0.6));
+      const tri = (x, y, up, size) => {
+        ctx.beginPath();
+        if (up) { ctx.moveTo(x, y); ctx.lineTo(x - size, y + size * 1.6); ctx.lineTo(x + size, y + size * 1.6); }
+        else    { ctx.moveTo(x, y); ctx.lineTo(x - size, y - size * 1.6); ctx.lineTo(x + size, y - size * 1.6); }
+        ctx.closePath();
+      };
+      fb.early.forEach(e => {
+        if (e.i < startIdx || e.i >= endIdx) return;
+        const b = allBars[e.i], x = (e.i - startIdx + 0.5) * stepX;
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+        if (e.dir === 1) tri(x, yOf(b.l) + 3, true, sz * 0.8); else tri(x, yOf(b.h) - 3, false, sz * 0.8);
+        ctx.stroke();
+      });
+      fb.flips.forEach(f => {
+        if (f.i < startIdx || f.i >= endIdx) return;
+        const b = allBars[f.i], x = (f.i - startIdx + 0.5) * stepX;
+        ctx.fillStyle = f.dir === 1 ? '#00C8FF' : '#FF005D';
+        if (f.dir === 1) tri(x, yOf(b.l) + 3, true, sz); else tri(x, yOf(b.h) - 3, false, sz);
+        ctx.fill();
+      });
+      ctx.lineWidth = 1;
+      ctx.restore();
+    }
+
+    // 4c. 1.0x ATR Stop-Loss & 2.0x ATR Take-Profit Levels from Most Recent Confirmed Flip (Stock Chart)
+    if (isStock && showATRLevels && fb && fb.flips.length > 0) {
+      const lastFlip = fb.flips[fb.flips.length - 1];
+      if (lastFlip && lastFlip.atr > 0) {
+        const entryP = lastFlip.price;
+        const stopP = entryP - lastFlip.dir * lastFlip.atr * 1.0;
+        const targetP = entryP + lastFlip.dir * lastFlip.atr * 2.0;
+        const flipX = Math.max(0, (lastFlip.i - startIdx + 0.5) * stepX);
+
+        if (flipX < plotW) {
+          const drawRiskLine = (price, color, label) => {
+            const y = yOf(price);
+            if (y < 6 || y > priceH - 6) return;
+            ctx.strokeStyle = color;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(flipX, y); ctx.lineTo(plotW, y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = color;
+            ctx.font = '9.5px sans-serif';
+            ctx.fillText(`${label} ${price.toFixed(2)}`, Math.min(plotW - 72, flipX + 4), y - 3);
+          };
+          drawRiskLine(targetP, '#2dd4bf', 'TP 2R');
+          drawRiskLine(stopP, '#f87171', 'SL 1R');
         }
-        ctx.lineWidth = 1;
-        const sz = Math.min(7, Math.max(3.5, stepX * 0.6));
-        const tri = (x, y, up, size) => {
-          ctx.beginPath();
-          if (up) { ctx.moveTo(x, y); ctx.lineTo(x - size, y + size * 1.6); ctx.lineTo(x + size, y + size * 1.6); }
-          else    { ctx.moveTo(x, y); ctx.lineTo(x - size, y - size * 1.6); ctx.lineTo(x + size, y - size * 1.6); }
-          ctx.closePath();
-        };
-        fb.early.forEach(e => {
-          if (e.i < startIdx || e.i >= endIdx) return;
-          const b = allBars[e.i], x = (e.i - startIdx + 0.5) * stepX;
-          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
-          if (e.dir === 1) tri(x, yOf(b.l) + 3, true, sz * 0.8); else tri(x, yOf(b.h) - 3, false, sz * 0.8);
-          ctx.stroke();
-        });
-        fb.flips.forEach(f => {
-          if (f.i < startIdx || f.i >= endIdx) return;
-          const b = allBars[f.i], x = (f.i - startIdx + 0.5) * stepX;
-          ctx.fillStyle = f.dir === 1 ? '#00C8FF' : '#FF005D';
-          if (f.dir === 1) tri(x, yOf(b.l) + 3, true, sz); else tri(x, yOf(b.h) - 3, false, sz);
-          ctx.fill();
-        });
-        ctx.lineWidth = 1;
-        ctx.restore();
       }
     }
 
-    // 5. Advanced Drawings (Stock Chart)
+    // 5. User Drawings (Stock Chart) or Volume Sub-Pane (Option Chart)
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
     if (isStock) {
       const drawings = drawingsBySym[sym] || [];
@@ -1543,7 +1768,6 @@
         }
       });
     } else {
-      // Bottom Pane on Option Chart: Contract Volume Bars
       const maxVol = Math.max(...bars.map(b => b.v || 0)) || 1;
       bars.forEach((b, i) => {
         const x = (i + 0.5) * stepX;
@@ -1573,23 +1797,35 @@
     }
     ctx.textAlign = 'left';
 
-    // 7. Interactive Crosshair Overlay + X/Y Axis Pills
+    // 7. Interactive + Synchronized Crosshair Overlay
+    let activeIdx = -1;
+    let cy = null;
     if (st.crosshair && st.crosshair.x <= plotW) {
-      const cx = st.crosshair.x;
-      const cy = st.crosshair.y;
-      const barIdx = Math.min(bars.length - 1, Math.max(0, Math.floor(cx / stepX)));
-      const snapX = (barIdx + 0.5) * stepX;
-      const hoveredBar = bars[barIdx];
+      activeIdx = Math.min(bars.length - 1, Math.max(0, Math.floor(st.crosshair.x / stepX)));
+      cy = st.crosshair.y;
+    } else if (st.syncedTime) {
+      const targetTs = Date.parse(st.syncedTime);
+      let bestDiff = Infinity;
+      bars.forEach((b, idx) => {
+        if (!b.t) return;
+        const diff = Math.abs(Date.parse(b.t) - targetTs);
+        if (diff < bestDiff) { bestDiff = diff; activeIdx = idx; }
+      });
+    }
 
-      ctx.strokeStyle = 'rgba(209, 212, 220, 0.45)';
+    if (activeIdx >= 0 && activeIdx < bars.length) {
+      const snapX = (activeIdx + 0.5) * stepX;
+      const hoveredBar = bars[activeIdx];
+
+      ctx.strokeStyle = st.crosshair ? 'rgba(209, 212, 220, 0.5)' : 'rgba(96, 165, 250, 0.45)';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(snapX, 0); ctx.lineTo(snapX, chartH);
-      if (cy <= priceH) { ctx.moveTo(0, cy); ctx.lineTo(plotW, cy); }
+      if (cy !== null && cy <= priceH) { ctx.moveTo(0, cy); ctx.lineTo(plotW, cy); }
       ctx.stroke();
       ctx.setLineDash([]);
 
-      if (cy <= priceH) {
+      if (cy !== null && cy <= priceH) {
         const hoverPrice = priceOfY(cy);
         ctx.fillStyle = '#2962ff';
         ctx.fillRect(plotW, cy - 8, padRight, 16);
@@ -1602,7 +1838,7 @@
         const timePill = formatFullTimeEST(hoveredBar.t);
         const pillW = 74;
         const pillX = Math.max(0, Math.min(plotW - pillW, snapX - pillW / 2));
-        ctx.fillStyle = '#2962ff';
+        ctx.fillStyle = st.crosshair ? '#2962ff' : '#1e3a8a';
         ctx.fillRect(pillX, chartH + 1, pillW, 16);
         ctx.fillStyle = '#fff';
         ctx.font = '9.5px sans-serif';
@@ -1617,17 +1853,28 @@
       }
     }
 
-    canvas._meta = { startIdx, stepX, priceH, plotW, priceOfY, sym, isStock };
+    canvas._meta = { bars, startIdx, stepX, priceH, plotW, priceOfY, sym, isStock };
   }
 
   /* ================= MOUSE & TOUCH GESTURE HANDLERS ================= */
   function attachCanvasInteractions(canvasId) {
     const canvas = document.getElementById(canvasId);
+    const otherId = canvasId === 'price-canvas' ? 'option-canvas' : 'price-canvas';
     let isDragging = false;
     let dragStartX = 0;
     let dragStartOffset = 0;
     let movedDuringClick = false;
     let lastPinchDist = null;
+
+    function syncOtherCrosshair(localX) {
+      const meta = canvas._meta;
+      if (!meta || !meta.bars || localX > meta.plotW) {
+        viewState[otherId].syncedTime = null;
+        return;
+      }
+      const idx = Math.min(meta.bars.length - 1, Math.max(0, Math.floor(localX / meta.stepX)));
+      viewState[otherId].syncedTime = meta.bars[idx]?.t || null;
+    }
 
     function handlePointAction(clientX, clientY) {
       const meta = canvas._meta;
@@ -1667,7 +1914,10 @@
 
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
-      viewState[canvasId].crosshair = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      const lx = e.clientX - rect.left;
+      viewState[canvasId].crosshair = { x: lx, y: e.clientY - rect.top };
+      viewState[canvasId].syncedTime = null;
+      syncOtherCrosshair(lx);
 
       if (isDragging && activeTool === 'cursor' && canvas._meta) {
         const dx = e.clientX - dragStartX;
@@ -1686,6 +1936,7 @@
     canvas.addEventListener('mouseleave', () => {
       isDragging = false;
       viewState[canvasId].crosshair = null;
+      viewState[otherId].syncedTime = null;
       scheduleRender();
     });
 
@@ -1698,7 +1949,10 @@
       if (e.touches.length === 1) {
         const t = e.touches[0];
         const rect = canvas.getBoundingClientRect();
-        viewState[canvasId].crosshair = { x: t.clientX - rect.left, y: t.clientY - rect.top };
+        const lx = t.clientX - rect.left;
+        viewState[canvasId].crosshair = { x: lx, y: t.clientY - rect.top };
+        viewState[canvasId].syncedTime = null;
+        syncOtherCrosshair(lx);
         isDragging = true;
         movedDuringClick = false;
         dragStartX = t.clientX;
@@ -1717,7 +1971,9 @@
       if (e.touches.length === 1) {
         const t = e.touches[0];
         const rect = canvas.getBoundingClientRect();
-        viewState[canvasId].crosshair = { x: t.clientX - rect.left, y: t.clientY - rect.top };
+        const lx = t.clientX - rect.left;
+        viewState[canvasId].crosshair = { x: lx, y: t.clientY - rect.top };
+        syncOtherCrosshair(lx);
         if (isDragging && activeTool === 'cursor' && canvas._meta) {
           const dx = t.clientX - dragStartX;
           if (Math.abs(dx) > 6) movedDuringClick = true;
@@ -1744,7 +2000,6 @@
       }
       isDragging = false;
       lastPinchDist = null;
-      // Stop the browser from replaying this tap as mousedown/mouseup (would place anchors twice)
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
   }
@@ -1765,14 +2020,14 @@
     };
   }
 
-  /* ================= TAB 4: VOLUME / OI SPIKE DETECTOR ================= */
-  const SPIKE_CHART_PER_SIDE = 3;   // top spiking contracts per side (by V/OI) that get EMA10/20 checks
-  const SPIKE_LIST_LIMIT = 8;       // contracts shown per side inside a card
-  let spikeStocks = {};             // sym -> { sym, chain, rows, spot, oiOk, und5, und15 }
+  /* ================= TAB 3: VOLUME / OI SPIKE DETECTOR ================= */
+  const SPIKE_CHART_PER_SIDE = 3;
+  const SPIKE_LIST_LIMIT = 8;
+  let spikeStocks = {};
   let spikeTimer = null;
   let spikeBusy = false;
-  const spikeOpen = new Set();      // symbols whose contract list is expanded (survives auto-refresh)
-  const spikePrevVol = new Map();   // occ -> last seen daily volume (for ΔVol)
+  const spikeOpen = new Set();
+  const spikePrevVol = new Map();
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1805,12 +2060,13 @@
       const v = parseFloat(document.getElementById(id).value);
       return Number.isFinite(v) ? v : def;
     };
-    const minDte = Math.max(0, Math.floor(num('spike-min-dte', 0)));
+    const minDte = Math.max(0, Math.floor(num('spike-min-dte', 1)));
     const maxDte = Math.max(minDte, Math.floor(num('spike-max-dte', 14)));
     return {
       minDte, maxDte,
       minVol: Math.max(1, num('spike-min-vol', 500)),
       minRatio: Math.max(0, num('spike-min-ratio', 1.5)),
+      maxSpread: Math.min(50, Math.max(1, num('spike-max-spread', 8))),
       pct: Math.min(25, Math.max(1, num('spike-pct', 5))),
       skew: Math.min(95, Math.max(51, num('spike-skew', 65))) / 100
     };
@@ -1845,7 +2101,6 @@
     btn.className = 'btn-primary';
   }
 
-  // One underlying: chain snapshots (volume) + contracts (open interest). Returns spikes plus chain-wide call/put totals.
   async function scanSpikesFor(sym, gte, lte, cfg) {
     const chain = { callVol: 0, putVol: 0, callOI: 0, putOI: 0 };
     const tr = await fetchJSON(`https://data.alpaca.markets/v2/stocks/${sym}/trades/latest?feed=iex`);
@@ -1855,7 +2110,6 @@
     const lo = (spot * (1 - cfg.pct / 100)).toFixed(2);
     const hi = (spot * (1 + cfg.pct / 100)).toFixed(2);
 
-    // Open interest (only the contracts endpoint has it)
     const oiMap = {};
     let oiOk = true;
     try {
@@ -1879,7 +2133,6 @@
       if (p.type === 'CALL') chain.callOI += oi; else chain.putOI += oi;
     });
 
-    // Volume + greeks
     const snaps = {};
     let token = null;
     for (let p = 0; p < 6; p++) {
@@ -1905,6 +2158,9 @@
       const dVol = prev === undefined ? null : vol - prev;
       if (vol < cfg.minVol) continue;
 
+      const spreadPct = calcSpreadPct(snap);
+      if (spreadPct !== null && spreadPct > cfg.maxSpread) continue;
+
       const oi = oiMap[occ] ?? 0;
       const ratio = oiOk ? vol / Math.max(oi, 1) : null;
       if (oiOk && ratio < cfg.minRatio) continue;
@@ -1913,7 +2169,7 @@
       rows.push({
         sym, occ, type: p.type, strike: p.strike, expDate,
         dte: dteBetween(today, expDate),
-        vol, oi, ratio, dVol,
+        vol, oi, ratio, dVol, spreadPct,
         last: snap.latestTrade?.p ?? null,
         delta: snap.greeks?.delta ?? null,
         score: ratio !== null ? ratio : vol,
@@ -1925,7 +2181,7 @@
   }
 
   function trendOf(bars) {
-    if (!bars || bars.length < 10) return null;
+    if (!bars || bars.length < 15) return null;
     const closes = bars.map(b => b.c);
     const e10 = calcEMA(closes, 10).pop();
     const e20 = calcEMA(closes, 20).pop();
@@ -2011,9 +2267,15 @@
         }
       }
 
-      // EMA checks: top N spiking calls and top N spiking puts per stock
-      const toCheck = [];  // contract-level chart checks are no longer shown on the cards; only the stock's own 5m/15m trend is fetched
-      setSpikeStatus('Checking stock 5m/15m trend…');
+      // Check 5m & 15m EMA10/20 on top spiking Calls and Puts per stock
+      const toCheck = [];
+      Object.values(stocks).forEach(st => {
+        const calls = st.rows.filter(r => r.type === 'CALL').slice(0, SPIKE_CHART_PER_SIDE);
+        const puts = st.rows.filter(r => r.type === 'PUT').slice(0, SPIKE_CHART_PER_SIDE);
+        toCheck.push(...calls, ...puts);
+      });
+
+      setSpikeStatus(`Checking 5m/15m charts on ${toCheck.length} top contracts…`);
       const und = await attachTrends(toCheck, Object.keys(stocks));
       Object.values(stocks).forEach(st => {
         st.und5 = und[st.sym]?.t5 || null;
@@ -2024,7 +2286,7 @@
       renderSpikes();
       const nSpikes = Object.values(stocks).reduce((s, st) => s + st.rows.length, 0);
       const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      setSpikeStatus(`${Object.keys(stocks).length} stocks · ${nSpikes} spikes @ ${t}${oiWarn ? ' (OI unavailable for some)' : ''}`);
+      setSpikeStatus(`${Object.keys(stocks).length} stocks · ${nSpikes} liquid spikes @ ${t}${oiWarn ? ' (OI partial)' : ''}`);
     } catch (e) {
       setSpikeStatus(`Error: ${e.message}`);
     } finally {
@@ -2036,9 +2298,11 @@
     if (isOpen) spikeOpen.add(sym); else spikeOpen.delete(sym);
   }
 
-  function trendGlyph(t) {
-    if (!t) return '<span class="dim">—</span>';
-    return t.bull ? '<span class="bull">▲</span>' : '<span class="bear">▼</span>';
+  function trendGlyph(t, label = '') {
+    if (!t) return '<span class="dim" aria-label="No trend data">—</span>';
+    return t.bull
+      ? `<span class="bull" aria-label="${label} bullish">▲</span>`
+      : `<span class="bear" aria-label="${label} bearish">▼</span>`;
   }
 
   function fmtK(v) {
@@ -2057,7 +2321,6 @@
     };
   }
 
-  // Per-stock verdict: where is volume skewed, and which side has the bullish chart?
   function summarizeStock(st, skewHi) {
     const cv = st.chain.callVol, pv = st.chain.putVol, tot = cv + pv;
     const callShare = tot > 0 ? cv / tot : null;
@@ -2070,11 +2333,15 @@
     if (cs.bothVol > ps.bothVol) chartSide = 'CALL';
     else if (ps.bothVol > cs.bothVol) chartSide = 'PUT';
 
-    const aligned = (skew === 'CALL' || skew === 'PUT') && skew === chartSide;
+    const stockBull = st.und15?.bull === true;
+    const stockBear = st.und15?.bull === false;
+    const stockMatches = (skew === 'CALL' && stockBull) || (skew === 'PUT' && stockBear);
+
+    const aligned = (skew === 'CALL' || skew === 'PUT') && skew === chartSide && stockMatches;
     const oiTot = st.chain.callOI + st.chain.putOI;
     const oiShare = st.oiOk && oiTot > 0 ? st.chain.callOI / oiTot : null;
     const strength = callShare === null ? 0 : Math.abs(callShare - 0.5) * Math.log10(tot + 10);
-    return { st, tot, callShare, oiShare, skew, cs, ps, chartSide, aligned, strength };
+    return { st, tot, callShare, oiShare, skew, cs, ps, chartSide, stockMatches, aligned, strength };
   }
 
   function verdictText(s) {
@@ -2083,38 +2350,41 @@
     const skTxt = sk === 'CALL' ? 'Volume is skewed to calls'
       : sk === 'PUT' ? 'Volume is skewed to puts'
       : 'Volume is balanced between calls and puts';
-    if (s.st.rows.length === 0) return `${skTxt}. No contract is spiking vs open interest.`;
-    if (ch === 'NONE') return `${skTxt}. No spiking call or put has a bullish 5m + 15m chart.`;
+    if (s.st.rows.length === 0) return `${skTxt}. No tight-spread contract is spiking vs open interest.`;
+    if (ch === 'NONE') return `${skTxt}. No spiking contract has a bullish 5m + 15m chart yet.`;
     const chTxt = ch === 'CALL' ? 'calls' : 'puts';
     if (s.aligned) {
-      return `<strong class="${ch === 'CALL' ? 'bull' : 'bear'}">✓ Aligned:</strong> ${skTxt.toLowerCase()} and ${chTxt} have the bullish chart${ch === 'PUT' ? ' (bearish for the stock)' : ''}.`;
+      return `<strong class="${ch === 'CALL' ? 'bull' : 'bear'}">✓ Triple-Aligned:</strong> ${skTxt.toLowerCase()}, ${chTxt} have a bullish 5m+15m chart, and the stock's 15m trend confirms.`;
     }
-    if (sk === 'BAL') return `${skTxt}; the bullish chart is on ${chTxt}.`;
-    return `<strong class="warn">⚠ Mixed:</strong> ${skTxt.toLowerCase()}, but the bullish chart is on ${chTxt}.`;
+    if (sk === ch && !s.stockMatches) {
+      return `<strong class="warn">⚠ Counter-Stock:</strong> ${skTxt.toLowerCase()} and ${chTxt} chart is bullish, but the stock's 15m trend disagrees.`;
+    }
+    if (sk === 'BAL') return `${skTxt}; the bullish contract chart is on ${chTxt}.`;
+    return `<strong class="warn">⚠ Mixed:</strong> ${skTxt.toLowerCase()}, but the bullish contract chart is on ${chTxt}.`;
   }
 
   function contractTable(rows, bullOnly) {
     let r = rows;
     if (bullOnly) r = r.filter(x => x.t5?.bull && x.t15?.bull);
-    if (r.length === 0) return '<div class="dim" style="padding:3px 0; font-size:11px;">None</div>';
+    if (r.length === 0) return '<div class="dim" style="padding:3px 0; font-size:11px;">None matching filter</div>';
     const shown = r.slice(0, SPIKE_LIST_LIMIT);
     const body = shown.map(x => {
       const cls = x.type === 'CALL' ? 'bull' : 'bear';
       const ratioTxt = x.ratio === null ? '—' : (x.oi === 0 ? 'new' : x.ratio.toFixed(1) + 'x');
-      const dTxt = x.dVol === null ? '—' : (x.dVol > 0 ? '+' + fmtK(x.dVol) : '0');
+      const spTxt = x.spreadPct !== null ? x.spreadPct.toFixed(0) + '%' : '—';
       return `<tr>
         <td><button class="link-btn ticker-link ${cls}" onclick="openInChart('${x.sym}', '${x.occ}', '${x.expDate}')">${x.strike}${x.type[0]} <span class="dim">${x.expDate.slice(5)}</span></button></td>
         <td>${x.dte}d</td>
         <td><strong>${fmtK(x.vol)}</strong></td>
         <td>${ratioTxt}</td>
-        <td class="${x.dVol > 0 ? 'bull' : 'dim'}">${dTxt}</td>
-        <td>${trendGlyph(x.t5)}</td>
-        <td>${trendGlyph(x.t15)}</td>
+        <td>${spTxt}</td>
+        <td>${trendGlyph(x.t5, '5 minute')}</td>
+        <td>${trendGlyph(x.t15, '15 minute')}</td>
       </tr>`;
     }).join('');
     const more = r.length > shown.length ? `<div class="dim" style="font-size:10.5px; padding-top:2px;">+${r.length - shown.length} more</div>` : '';
     return `<div style="overflow-x:auto;"><table class="mini-table">
-      <thead><tr><th>Contract</th><th>DTE</th><th>Vol</th><th>V/OI</th><th>Δ</th><th>5m</th><th>15m</th></tr></thead>
+      <thead><tr><th>Contract</th><th>DTE</th><th>Vol</th><th>V/OI</th><th>Sprd</th><th>5m</th><th>15m</th></tr></thead>
       <tbody>${body}</tbody></table></div>${more}`;
   }
 
@@ -2122,7 +2392,6 @@
     const st = s.st;
     const cShare = s.callShare === null ? 0 : Math.round(s.callShare * 100);
     const pShare = s.callShare === null ? 0 : 100 - cShare;
-    const pc = st.chain.callVol > 0 ? (st.chain.putVol / st.chain.callVol).toFixed(2) : '—';
 
     let badgeCls = 'skew-none', badgeTxt = 'NO VOLUME';
     if (s.skew === 'CALL') { badgeCls = 'skew-call'; badgeTxt = `CALL-HEAVY ${cShare}%`; }
@@ -2133,7 +2402,7 @@
     if (s.oiShare !== null && s.callShare !== null) {
       const oiPct = Math.round(s.oiShare * 100);
       const diff = cShare - oiPct;
-      oiLine = `<div class="oi-line">Calls are ${cShare}% of today's volume vs ${oiPct}% of open interest (${diff >= 0 ? '+' : ''}${diff} pts)</div>`;
+      oiLine = `<div class="oi-line">Calls: ${cShare}% of today's volume vs ${oiPct}% of OI (${diff >= 0 ? '+' : ''}${diff} pts)</div>`;
     }
 
     const callRows = st.rows.filter(r => r.type === 'CALL');
@@ -2144,12 +2413,12 @@
       <div class="side-box">
         <b class="${cls}">${label} spikes</b><br>
         ${ss.n} · vol ${fmtK(ss.vol)}<br>
-        ${ss.checked ? `bullish chart <strong class="${ss.both ? cls : 'dim'}">${ss.both}/${ss.checked}</strong>` : '<span class="dim">no chart check</span>'}
+        ${ss.checked ? `5m+15m bull <strong class="${ss.both ? cls : 'dim'}">${ss.both}/${ss.checked}</strong>` : '<span class="dim">no chart check</span>'}
       </div>`;
 
     const details = st.rows.length === 0 ? '' : `
       <details ${spikeOpen.has(st.sym) ? 'open' : ''} ontoggle="spikeToggle('${st.sym}', this.open)">
-        <summary>Show spiking contracts (${st.rows.length})</summary>
+        <summary>Spiking liquid contracts (${st.rows.length})</summary>
         <div class="mini-title bull">CALLS</div>${contractTable(callRows, bullOnly)}
         <div class="mini-title bear">PUTS</div>${contractTable(putRows, bullOnly)}
       </details>`;
@@ -2157,15 +2426,28 @@
     return `
       <div class="stock-card ${cardCls}">
         <div class="stock-head">
-          <span><button class="link-btn stock-sym" onclick="openInChart('${st.sym}')" aria-label="Open ${st.sym} chart">${st.sym}</button>
-            <span class="dim" style="font-size:10.5px; margin-left:4px;">stock 5m/15m</span> ${trendGlyph(st.und5)} ${trendGlyph(st.und15)}</span>
+          <span>
+            <button class="link-btn stock-sym" onclick="openInChart('${st.sym}')" aria-label="Open ${st.sym} chart">${st.sym}</button>
+            <span class="dim" style="font-size:10.5px; margin-left:4px;">stock 5m/15m</span>
+            ${trendGlyph(st.und5, 'Stock 5 minute')} ${trendGlyph(st.und15, 'Stock 15 minute')}
+          </span>
           <span class="skew-badge ${badgeCls}">${badgeTxt}</span>
         </div>
-        <div class="split-bar"><span class="c" style="width:${cShare}%"></span><span class="p" style="width:${pShare}%"></span></div>
+        <div class="split-bar" role="img" aria-label="Call volume ${cShare} percent, Put volume ${pShare} percent">
+          <span class="c" style="width:${cShare}%"></span>
+          <span class="p" style="width:${pShare}%"></span>
+        </div>
         <div class="split-legend">
           <span class="bull">Calls ${fmtK(st.chain.callVol)}</span>
           <span class="bear">Puts ${fmtK(st.chain.putVol)}</span>
         </div>
+        ${oiLine}
+        <div class="card-verdict">${verdictText(s)}</div>
+        <div class="side-grid">
+          ${sideBox('Call', 'bull', s.cs)}
+          ${sideBox('Put', 'bear', s.ps)}
+        </div>
+        ${details}
       </div>`;
   }
 
@@ -2186,27 +2468,29 @@
 
     const nCall = list.filter(s => s.skew === 'CALL').length;
     const nPut = list.filter(s => s.skew === 'PUT').length;
+    const nAligned = list.filter(s => s.aligned).length;
     overview.innerHTML = `<strong>${list.length} scanned:</strong>
       <span class="bull">${nCall} call-heavy</span> ·
       <span class="bear">${nPut} put-heavy</span> ·
+      <strong>${nAligned} ✓ aligned</strong> ·
       <span class="dim">${list.length - nCall - nPut} balanced (hidden)</span>`;
     overview.style.display = 'block';
 
-    // Only skewed stocks are shown; balanced ones are hidden
     list = list.filter(s => s.skew === 'CALL' || s.skew === 'PUT');
-    if (filter === 'CALL') list = list.filter(s => s.skew === 'CALL');
+    if (filter === 'ALIGNED') list = list.filter(s => s.aligned);
+    else if (filter === 'CALL') list = list.filter(s => s.skew === 'CALL');
     else if (filter === 'PUT') list = list.filter(s => s.skew === 'PUT');
 
     if (view === 'sym') list.sort((a, b) => a.st.sym.localeCompare(b.st.sym));
     else if (view === 'vol') list.sort((a, b) => b.tot - a.tot);
-    else list.sort((a, b) => b.strength - a.strength);
+    else if (view === 'skew') list.sort((a, b) => b.strength - a.strength);
+    else list.sort((a, b) => (b.aligned - a.aligned) || (b.strength - a.strength));
 
     grid.innerHTML = list.length
       ? list.map(s => stockCardHTML(s, bullOnly)).join('')
-      : '<div class="panel muted">No stock is skewed to calls or puts right now. Lower the Skew% setting to see more.</div>';
+      : '<div class="panel muted">No skewed setups match your current filter. Adjust Filter or Skew% in Settings.</div>';
   }
 
-  // Refresh once when the tab comes back to the foreground (interval skips scans while hidden)
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       document.title = wlBaseTitle;
@@ -2221,7 +2505,7 @@
   attachCanvasInteractions('option-canvas');
   (function initWatchlistControls() {
     const v = localStorage.getItem('cytoswing_wl_view');
-    if (v) document.getElementById('wl-view').value = v;
+    if (v && document.querySelector(`#wl-view option[value="${v}"]`)) document.getElementById('wl-view').value = v;
     updateSortHeaders();
     const a = localStorage.getItem('cytoswing_wl_auto');
     document.getElementById('wl-auto').value = a === null ? '120' : a;
