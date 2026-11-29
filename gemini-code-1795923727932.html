@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CytoSwing — Mobile & Desktop Options Terminal</title>
+  <style>
+    :root {
+      --bg-main: #0b0e14;
+      --bg-panel: #131722;
+      --bg-elevated: #1e222d;
+      --border: #2a2e39;
+      --text-main: #d1d4dc;
+      --text-muted: #787b86;
+      --accent: #2962ff;
+      --bull: #26a69a;
+      --bear: #ef5350;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 13px;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Compact Top Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-weight: 700; font-size: 15px; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .brand span { color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+
+    .auth-drawer {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+    .auth-drawer.open { display: flex; }
+    .auth-drawer input { flex: 1 1 140px; }
+
+    input, select, button {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid #363a45;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      min-height: 38px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button { cursor: pointer; font-weight: 600; transition: background 0.15s; white-space: nowrap; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-danger { background: var(--bear); border-color: var(--bear); color: #fff; }
+    .btn-tool.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Desktop Tab Bar */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      padding: 6px 12px 0;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      color: var(--text-muted);
+      padding: 9px 14px;
+      border-radius: 6px 6px 0 0;
+      font-size: 13px;
+      min-height: 40px;
+    }
+    .tab-btn.active { background: var(--bg-main); color: #fff; border-color: var(--border); }
+
+    main { padding: 10px 12px; max-width: 1600px; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Toolbars */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .control-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .scroll-strip {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      width: 100%;
+      padding-bottom: 2px;
+    }
+    .scroll-strip::-webkit-scrollbar { display: none; }
+
+    .metrics-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      background: var(--bg-elevated);
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .pill strong { color: #fff; margin-left: 3px; }
+    .badge-bull { background: rgba(38, 166, 154, 0.18); color: var(--bull); padding: 3px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+    .badge-neutral { background: rgba(245, 158, 11, 0.18); color: var(--warn); padding: 3px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .panel h4 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Tables */
+    .table-wrap { max-height: 62vh; overflow: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: right; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+      white-space: nowrap;
+    }
+    td { padding: 8px 6px; border-bottom: 1px solid var(--bg-elevated); white-space: nowrap; }
+    th:first-child, td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--bg-panel);
+      z-index: 1;
+    }
+    th:first-child { background: var(--bg-elevated); z-index: 3; }
+    .bull { color: var(--bull) !important; font-weight: 600; }
+    .bear { color: var(--bear) !important; font-weight: 600; }
+    .muted { text-align: center !important; color: var(--text-muted) !important; padding: 20px !important; }
+    .ticker-link { color: #60a5fa; font-weight: 700; cursor: pointer; font-size: 13px; }
+
+    /* Dual Side-by-Side Chart Grid */
+    .dual-chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 480px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+    /* 0DTE Grid */
+    .flow-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+    .spot-row { background: rgba(41, 98, 255, 0.16) !important; }
+
+    /* Mobile-First Responsive Overrides */
+    @media (max-width: 860px) {
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+      .dual-chart-grid, .flow-grid { grid-template-columns: 1fr; }
+      .chart-box { height: 340px; }
+      main { padding: 8px; }
+      .toolbar { padding: 8px; gap: 6px; }
+      button, input, select { min-height: 40px; font-size: 13px; }
+
+      /* Dock Navigation Bar to Bottom for Thumb Access */
+      .tab-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+        background: var(--bg-panel);
+        border-top: 1px solid var(--border);
+        border-bottom: none;
+        justify-content: space-around;
+      }
+      .tab-btn {
+        flex: 1;
+        border-radius: 6px;
+        border: none;
+        padding: 8px 4px;
+        font-size: 12px;
+        text-align: center;
+      }
+      .tab-btn.active {
+        background: var(--bg-elevated);
+        color: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚡ <span>CytoSwing</span></div>
+  <div class="header-right">
+    <span id="auth-status" style="font-size: 11px; color: var(--text-muted);">Keys not set</span>
+    <button onclick="toggleAuthDrawer()">🔑 Keys</button>
+  </div>
+</header>
+
+<div id="auth-drawer" class="auth-drawer">
+  <input type="password" id="apca-key" placeholder="APCA-API-KEY-ID" />
+  <input type="password" id="apca-secret" placeholder="APCA-API-SECRET-KEY" />
+  <button class="btn-primary" onclick="saveKeys()">Save & Sync</button>
+</div>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('watchlist-tab', this)">📋 Watchlist</button>
+  <button class="tab-btn" onclick="switchTab('chart-tab', this)">📈 Charts</button>
+  <button class="tab-btn" onclick="switchTab('flow-tab', this)">⚡ Flow & GEX</button>
+</nav>
+
+<main>
+  <!-- TAB 1: WATCHLIST SCANNER -->
+  <section id="watchlist-tab" class="tab-pane active">
+    <div class="toolbar">
+      <div class="control-group" style="flex: 1;">
+        <input type="text" id="add-ticker-input" placeholder="Add Ticker (e.g. PLTR)" style="width: 135px; text-transform: uppercase;" />
+        <button onclick="addTicker()">+ Add</button>
+        <button class="btn-primary" onclick="refreshWatchlist()">↻ Sync</button>
+      </div>
+      <div class="metrics-group">
+        <span class="pill">Tickers: <strong id="wl-count">0</strong></span>
+        <span class="pill">Updated: <strong id="wl-sync">—</strong></span>
+      </div>
+    </div>
+
+    <div class="panel" style="padding: 6px;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Price</th>
+              <th>Day %</th>
+              <th>Cloud</th>
+              <th>ATR Ext</th>
+              <th>Vol</th>
+              <th>Open</th>
+            </tr>
+          </thead>
+          <tbody id="watchlist-body">
+            <tr><td colspan="7" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DUAL SIDE-BY-SIDE STOCK & OPTION CHARTS -->
+  <section id="chart-tab" class="tab-pane">
+    <div class="toolbar">
+      <!-- Primary Ticker & Contract Strip -->
+      <div class="scroll-strip">
+        <button onclick="stepWatchlist(-1)" title="Previous Stock">◀</button>
+        <input type="text" id="chart-symbol" value="SPY" style="width: 72px; text-transform: uppercase; font-weight: 700; text-align: center;" onchange="loadDualCharts()" />
+        <button onclick="stepWatchlist(1)" title="Next Stock">▶</button>
+        <span id="wl-pos-badge" class="pill">1/10</span>
+
+        <select id="chart-tf" onchange="loadDualCharts()">
+          <option value="5Min">5m</option>
+          <option value="15Min" selected>15m</option>
+          <option value="1Hour">1H</option>
+          <option value="1Day">1D</option>
+        </select>
+
+        <input type="date" id="chart-opt-exp" onchange="loadOptionChainForChart(null, false)" />
+        <select id="chart-opt-contract" onchange="loadSelectedOptionBars()" style="max-width: 210px;">
+          <option value="">Scanning bullish contracts...</option>
+        </select>
+        <button class="btn-primary" onclick="loadDualCharts()">↻ Live</button>
+      </div>
+
+      <!-- Swipeable Drawing & Zoom Tool Strip -->
+      <div class="scroll-strip">
+        <button class="btn-tool active" data-tool="cursor" onclick="setDrawTool('cursor', this)">✚ Pan</button>
+        <button class="btn-tool" data-tool="hline" onclick="setDrawTool('hline', this)">― H-Line</button>
+        <button class="btn-tool" data-tool="trend" onclick="setDrawTool('trend', this)">╱ Trend</button>
+        <button class="btn-tool" data-tool="fib" onclick="setDrawTool('fib', this)">⫼ Fib</button>
+        <button onclick="undoDrawing()">↩ Undo</button>
+        <button onclick="clearDrawings()">🗑 Clear</button>
+        <button onclick="zoomChart(0.75)">＋ Zoom</button>
+        <button onclick="zoomChart(1.33)">－ Zoom</button>
+        <button onclick="resetChartView()">Reset</button>
+      </div>
+    </div>
+
+    <div class="dual-chart-grid">
+      <!-- Left Section: Underlying Stock Chart -->
+      <div class="panel" style="padding: 8px;">
+        <h4>
+          <span id="stock-chart-title">SPY — Equity (10/20 Cloud)</span>
+          <span id="stock-ohlc-readout" style="font-size: 11px; color: var(--text-muted); font-weight: 400;">Touch or hover chart</span>
+        </h4>
+        <div class="chart-box">
+          <canvas id="price-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Right Section: Bullish Option Contract Chart -->
+      <div class="panel" style="padding: 8px;">
+        <h4>
+          <span>
+            <span id="option-chart-title">Bullish Option Signal</span>
+            <span id="option-signal-badge" class="badge-bull" style="margin-left: 4px;">EMA10 &gt; EMA20 | Vol &gt; 1K</span>
+          </span>
+          <span id="option-ohlc-readout" style="font-size: 11px; color: var(--text-muted); font-weight: 400;">Scanning...</span>
+        </h4>
+        <div class="chart-box">
+          <canvas id="option-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: OPTIONS FLOW & GEX -->
+  <section id="flow-tab" class="tab-pane">
+    <div class="toolbar">
+      <div class="scroll-strip">
+        <button onclick="stepFlowWatchlist(-1)">◀</button>
+        <input type="text" id="flow-symbol" value="SPY" maxlength="6" style="width: 72px; text-transform: uppercase; font-weight: 700; text-align: center;" />
+        <button onclick="stepFlowWatchlist(1)">▶</button>
+        <input type="date" id="flow-exp-date" />
+        <input type="number" id="flow-min-size" value="25" min="1" step="10" style="width: 68px;" title="Min Size" />
+        <select id="flow-poll-interval">
+          <option value="15000">15s</option>
+          <option value="30000" selected>30s</option>
+          <option value="60000">60s</option>
+        </select>
+        <button id="flow-toggle-btn" class="btn-primary" onclick="toggle0DTEFlow()">▶ Scan</button>
+      </div>
+      <div class="metrics-group">
+        <span class="pill">Spot: <strong id="flow-spot">$0.00</strong></span>
+        <span class="pill">Calls: <strong id="flow-call-vol" class="bull">0</strong></span>
+        <span class="pill">Puts: <strong id="flow-put-vol" class="bear">0</strong></span>
+        <span class="pill">P/C: <strong id="flow-pc-ratio">0.00</strong></span>
+        <span class="pill">GEX: <strong id="flow-net-gex">$0.00M</strong></span>
+      </div>
+    </div>
+
+    <div class="flow-grid">
+      <div class="panel" style="padding: 8px;">
+        <h4>Aggressive Prints <span style="color: var(--text-muted); font-weight: 400;">(Tap strike to chart)</span></h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Strike</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>Price</th>
+                <th>Bid/Ask</th>
+                <th>Side</th>
+                <th>Delta</th>
+              </tr>
+            </thead>
+            <tbody id="flow-tape-body">
+              <tr><td colspan="8" class="muted">Tap "▶ Scan" to poll nearest expiration contracts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" style="padding: 8px;">
+        <h4>Strike Gamma & Volume Walls <span style="color: var(--text-muted); font-weight: 400;">(±5% Spot)</span></h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Strike</th>
+                <th>Call Vol</th>
+                <th>Put Vol</th>
+                <th>Net GEX</th>
+                <th>IV</th>
+              </tr>
+            </thead>
+            <tbody id="flow-walls-body">
+              <tr><td colspan="5" class="muted">Awaiting scan data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  /* ================= CORE STATE & AUTH ================= */
+  const DEFAULT_WATCHLIST = ['SPY', 'QQQ', 'NVDA', 'TSLA', 'AAPL', 'AMD', 'META', 'MSFT', 'AMZN', 'PLTR'];
+  let watchlist = JSON.parse(localStorage.getItem('cytoswing_watchlist') || 'null') || DEFAULT_WATCHLIST;
+  let flowTimer = null;
+  const seenTrades = new Map();
+
+  let stockBars = [];
+  let optionBars = [];
+  let optionSnapshotsMap = {};
+  let optionBarsCache = {};
+
+  const viewState = {
+    'price-canvas': { visibleCount: 80, offset: 0, crosshair: null },
+    'option-canvas': { visibleCount: 80, offset: 0, crosshair: null }
+  };
+
+  let drawingsBySym = JSON.parse(localStorage.getItem('cytoswing_drawings_v2') || '{}');
+  let activeTool = 'cursor';
+  let pendingAnchor = null;
+
+  function getTodayEST() {
+    const now = new Date();
+    const est = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    return `${est.getFullYear()}-${String(est.getMonth() + 1).padStart(2, '0')}-${String(est.getDate()).padStart(2, '0')}`;
+  }
+
+  function getDateStrEST(isoTimestamp) {
+    const d = new Date(isoTimestamp);
+    const est = new Date(d.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    return `${est.getFullYear()}-${String(est.getMonth() + 1).padStart(2, '0')}-${String(est.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatAxisTimeEST(isoTimestamp, tf) {
+    const d = new Date(isoTimestamp);
+    if (tf === '1Day') {
+      return d.toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+    }
+    return d.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
+  function formatFullTimeEST(isoTimestamp) {
+    const d = new Date(isoTimestamp);
+    return d.toLocaleString('en-US', {
+      timeZone: 'America/New_York',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+  }
+
+  function toggleAuthDrawer() {
+    document.getElementById('auth-drawer').classList.toggle('open');
+  }
+
+  function initAuth() {
+    const k = localStorage.getItem('APCA_API_KEY_ID') || '';
+    const s = localStorage.getItem('APCA_API_SECRET_KEY') || '';
+    document.getElementById('apca-key').value = k;
+    document.getElementById('apca-secret').value = s;
+    const today = getTodayEST();
+    document.getElementById('flow-exp-date').value = today;
+    document.getElementById('chart-opt-exp').value = today;
+    if (!k) document.getElementById('auth-drawer').classList.add('open');
+    updateWatchlistBadge();
+    updateAuthStatus();
+  }
+
+  function saveKeys() {
+    localStorage.setItem('APCA_API_KEY_ID', document.getElementById('apca-key').value.trim());
+    localStorage.setItem('APCA_API_SECRET_KEY', document.getElementById('apca-secret').value.trim());
+    document.getElementById('auth-drawer').classList.remove('open');
+    updateAuthStatus();
+    refreshWatchlist();
+  }
+
+  function updateAuthStatus() {
+    const k = localStorage.getItem('APCA_API_KEY_ID');
+    const el = document.getElementById('auth-status');
+    if (k) {
+      el.textContent = `● ${k.slice(0, 4)}••`;
+      el.style.color = 'var(--bull)';
+    } else {
+      el.textContent = 'Keys needed';
+      el.style.color = 'var(--warn)';
+    }
+  }
+
+  function getHeaders() {
+    return {
+      'APCA-API-KEY-ID': localStorage.getItem('APCA_API_KEY_ID') || '',
+      'APCA-API-SECRET-KEY': localStorage.getItem('APCA_API_SECRET_KEY') || ''
+    };
+  }
+
+  /* ================= NEXT AVAILABLE EXPIRATION RESOLVER ================= */
+  async function resolveNextExpiration(symbol, preferredDate) {
+    const headers = getHeaders();
+    const startDate = preferredDate || getTodayEST();
+    const url = `https://paper-api.alpaca.markets/v2/options/contracts?underlying_symbols=${symbol}&expiration_date_gte=${startDate}&limit=50`;
+    try {
+      const res = await fetch(url, { headers });
+      if (res.ok) {
+        const data = await res.json();
+        const contracts = data.option_contracts || [];
+        if (contracts.length > 0) {
+          const dates = contracts.map(c => c.expiration_date).filter(Boolean).sort();
+          if (dates.length > 0) return dates[0];
+        }
+      }
+    } catch (_) {}
+
+    let checkDate = new Date(startDate + 'T12:00:00');
+    for (let i = 0; i < 10; i++) {
+      const dStr = checkDate.toISOString().split('T')[0];
+      const snapUrl = `https://data.alpaca.markets/v1beta1/options/snapshots/${symbol}?feed=indicative&expiration_date=${dStr}&limit=5`;
+      try {
+        const r = await fetch(snapUrl, { headers });
+        const d = await r.json();
+        if (d.snapshots && Object.keys(d.snapshots).length > 0) return dStr;
+      } catch (_) {}
+      checkDate.setDate(checkDate.getDate() + 1);
+    }
+    return startDate;
+  }
+
+  /* ================= NAVIGATION & WATCHLIST STEPPING ================= */
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'chart-tab') {
+      if (stockBars.length === 0) loadDualCharts();
+      else renderAllCharts();
+    }
+  }
+
+  function updateWatchlistBadge() {
+    const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
+    const idx = watchlist.indexOf(sym);
+    document.getElementById('wl-pos-badge').textContent = idx >= 0 ? `${idx + 1}/${watchlist.length}` : `Custom`;
+  }
+
+  function stepWatchlist(delta) {
+    if (watchlist.length === 0) return;
+    const current = document.getElementById('chart-symbol').value.trim().toUpperCase();
+    let idx = watchlist.indexOf(current);
+    idx = idx === -1 ? (delta > 0 ? 0 : watchlist.length - 1) : (idx + delta + watchlist.length) % watchlist.length;
+    document.getElementById('chart-symbol').value = watchlist[idx];
+    pendingAnchor = null;
+    updateWatchlistBadge();
+    loadDualCharts();
+  }
+
+  function stepFlowWatchlist(delta) {
+    if (watchlist.length === 0) return;
+    const current = document.getElementById('flow-symbol').value.trim().toUpperCase();
+    let idx = watchlist.indexOf(current);
+    idx = idx === -1 ? (delta > 0 ? 0 : watchlist.length - 1) : (idx + delta + watchlist.length) % watchlist.length;
+    document.getElementById('flow-symbol').value = watchlist[idx];
+    seenTrades.clear();
+    document.getElementById('flow-tape-body').innerHTML = '';
+    poll0DTEFlow(true);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && document.getElementById('chart-tab').classList.contains('active')) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepWatchlist(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepWatchlist(1); }
+    }
+  });
+
+  function openInChart(sym, preselectOcc = null, expOverride = null) {
+    document.getElementById('chart-symbol').value = sym;
+    if (expOverride) document.getElementById('chart-opt-exp').value = expOverride;
+    updateWatchlistBadge();
+    switchTab('chart-tab', document.querySelectorAll('.tab-btn')[1]);
+    loadDualCharts(preselectOcc, !expOverride);
+  }
+
+  function openInFlow(sym) {
+    document.getElementById('flow-symbol').value = sym;
+    switchTab('flow-tab', document.querySelectorAll('.tab-btn')[2]);
+    if (!flowTimer) toggle0DTEFlow();
+    else { seenTrades.clear(); poll0DTEFlow(true); }
+  }
+
+  /* ================= TAB 1: WATCHLIST SCANNER ================= */
+  function addTicker() {
+    const inp = document.getElementById('add-ticker-input');
+    const sym = inp.value.trim().toUpperCase();
+    if (sym && !watchlist.includes(sym)) {
+      watchlist.push(sym);
+      localStorage.setItem('cytoswing_watchlist', JSON.stringify(watchlist));
+      inp.value = '';
+      updateWatchlistBadge();
+      refreshWatchlist();
+    }
+  }
+
+  function removeTicker(sym) {
+    watchlist = watchlist.filter(s => s !== sym);
+    localStorage.setItem('cytoswing_watchlist', JSON.stringify(watchlist));
+    updateWatchlistBadge();
+    refreshWatchlist();
+  }
+
+  function calcEMA(values, period) {
+    if (!values || values.length === 0) return [];
+    const k = 2 / (period + 1);
+    let ema = values[0];
+    const out = [ema];
+    for (let i = 1; i < values.length; i++) {
+      ema = values[i] * k + ema * (1 - k);
+      out.push(ema);
+    }
+    return out;
+  }
+
+  async function refreshWatchlist() {
+    const headers = getHeaders();
+    document.getElementById('wl-count').textContent = watchlist.length;
+    if (!headers['APCA-API-KEY-ID'] || watchlist.length === 0) return;
+
+    const tbody = document.getElementById('watchlist-body');
+    tbody.innerHTML = '<tr><td colspan="7" class="muted">Syncing snapshots & daily bars...</td></tr>';
+
+    try {
+      const syms = watchlist.join(',');
+      const snapRes = await fetch(`https://data.alpaca.markets/v2/stocks/snapshots?symbols=${syms}&feed=iex`, { headers });
+      const snaps = await snapRes.json();
+
+      const start = new Date(Date.now() - 45 * 86400000).toISOString().split('T')[0];
+      const barRes = await fetch(`https://data.alpaca.markets/v2/stocks/bars?symbols=${syms}&timeframe=1Day&start=${start}&limit=1000&feed=iex`, { headers });
+      const barData = await barRes.json();
+      const barsBySym = barData.bars || {};
+
+      let html = '';
+      for (const sym of watchlist) {
+        const s = snaps[sym];
+        if (!s || !s.latestTrade) continue;
+        const price = s.latestTrade.p;
+        const prevClose = s.prevDailyBar?.c || price;
+        const chgPct = ((price - prevClose) / prevClose) * 100;
+        const vol = s.dailyBar?.v || 0;
+
+        const bars = barsBySym[sym] || [];
+        let trendHtml = '<span class="muted">—</span>';
+        let atrExtHtml = '—';
+
+        if (bars.length >= 20) {
+          const closes = bars.map(b => b.c);
+          const ema10 = calcEMA(closes, 10).pop();
+          const ema20 = calcEMA(closes, 20).pop();
+          const isBull = ema10 > ema20 && price > ema10;
+          trendHtml = isBull
+            ? `<span class="bull">BULL</span>`
+            : `<span class="bear">BEAR</span>`;
+
+          let trSum = 0;
+          for (let i = bars.length - 14; i < bars.length; i++) {
+            const tr = Math.max(bars[i].h - bars[i].l, Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c));
+            trSum += tr;
+          }
+          const atr = trSum / 14;
+          const ext = atr > 0 ? (price - ema20) / atr : 0;
+          atrExtHtml = `${ext >= 0 ? '+' : ''}${ext.toFixed(2)}x`;
+        }
+
+        html += `
+          <tr>
+            <td><span class="ticker-link" onclick="openInChart('${sym}')">${sym}</span></td>
+            <td><strong>$${price.toFixed(2)}</strong></td>
+            <td class="${chgPct >= 0 ? 'bull' : 'bear'}">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</td>
+            <td>${trendHtml}</td>
+            <td>${atrExtHtml}</td>
+            <td>${(vol / 1e6).toFixed(2)}M</td>
+            <td>
+              <button onclick="openInChart('${sym}')">Charts</button>
+              <button onclick="openInFlow('${sym}')">⚡</button>
+              <button onclick="removeTicker('${sym}')" style="color: var(--bear);">✕</button>
+            </td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html || '<tr><td colspan="7" class="muted">No data returned. Check API keys.</td></tr>';
+      document.getElementById('wl-sync').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" class="bear">Error: ${err.message}</td></tr>`;
+    }
+  }
+
+  /* ================= TAB 2: UP-TO-DATE DUAL CHARTS & BULLISH CALL/PUT FILTER ================= */
+  async function loadDualCharts(preselectOcc = null, autoResolveExp = true) {
+    const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
+    updateWatchlistBadge();
+    await loadStockChart(sym);
+    await loadOptionChainForChart(preselectOcc, autoResolveExp);
+  }
+
+  async function loadStockChart(sym) {
+    const tf = document.getElementById('chart-tf').value;
+    const headers = getHeaders();
+    if (!headers['APCA-API-KEY-ID']) return;
+
+    document.getElementById('stock-chart-title').textContent = `${sym} — Equity (${tf})`;
+    const daysBack = tf === '1Day' ? 240 : 12;
+    const start = new Date(Date.now() - daysBack * 86400000).toISOString();
+
+    const barsUrl = `https://data.alpaca.markets/v2/stocks/${sym}/bars?timeframe=${tf}&start=${start}&sort=desc&limit=350&feed=iex`;
+    const snapUrl = `https://data.alpaca.markets/v2/stocks/${sym}/snapshot?feed=iex`;
+
+    try {
+      const [barRes, snapRes] = await Promise.all([
+        fetch(barsUrl, { headers }),
+        fetch(snapUrl, { headers })
+      ]);
+      const barData = await barRes.json();
+      const snapData = await snapRes.json();
+
+      let bars = (barData.bars || []).slice().reverse();
+
+      const liveBar = snapData?.minuteBar;
+      const latestTrade = snapData?.latestTrade;
+      if (bars.length > 0 && liveBar && new Date(liveBar.t) > new Date(bars[bars.length - 1].t)) {
+        bars.push(liveBar);
+      } else if (bars.length > 0 && latestTrade && latestTrade.p) {
+        const last = bars[bars.length - 1];
+        last.c = latestTrade.p;
+        last.h = Math.max(last.h, latestTrade.p);
+        last.l = Math.min(last.l, latestTrade.p);
+      }
+
+      stockBars = bars;
+      viewState['price-canvas'].offset = 0;
+      viewState['price-canvas'].visibleCount = Math.min(80, stockBars.length || 80);
+      drawCandlestickChart('price-canvas', stockBars, true);
+    } catch (e) {
+      console.error('Stock chart fetch error:', e);
+    }
+  }
+
+  async function loadOptionChainForChart(preselectOcc = null, autoResolveExp = true) {
+    const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
+    const expInput = document.getElementById('chart-opt-exp');
+    const headers = getHeaders();
+    const select = document.getElementById('chart-opt-contract');
+    const badge = document.getElementById('option-signal-badge');
+    if (!headers['APCA-API-KEY-ID']) return;
+
+    select.innerHTML = '<option value="">Scanning Call vs Put...</option>';
+    optionBarsCache = {};
+
+    let expDate = expInput.value || getTodayEST();
+    if (autoResolveExp) {
+      expDate = await resolveNextExpiration(sym, getTodayEST());
+      expInput.value = expDate;
+    }
+
+    const spot = stockBars.length > 0 ? stockBars[stockBars.length - 1].c : 0;
+    const rangeFilter = spot > 0
+      ? `&strike_price_gte=${(spot * 0.96).toFixed(2)}&strike_price_lte=${(spot * 1.04).toFixed(2)}`
+      : '';
+
+    const url = `https://data.alpaca.markets/v1beta1/options/snapshots/${sym}?feed=indicative&expiration_date=${expDate}${rangeFilter}&limit=200`;
+
+    try {
+      const res = await fetch(url, { headers });
+      const data = await res.json();
+      optionSnapshotsMap = data.snapshots || {};
+
+      const allParsed = Object.entries(optionSnapshotsMap)
+        .map(([occ, snap]) => ({ occ, snap, parsed: parseOCCSymbol(occ) }))
+        .filter(item => item.parsed !== null);
+
+      if (allParsed.length === 0) {
+        select.innerHTML = `<option value="">No contracts on ${expDate}</option>`;
+        optionBars = [];
+        badge.className = 'badge-neutral';
+        badge.textContent = 'No Contracts';
+        drawCandlestickChart('option-canvas', [], false, `No contracts found for ${expDate}.`);
+        return;
+      }
+
+      const sortByAtm = (a, b) => spot > 0
+        ? Math.abs(a.parsed.strike - spot) - Math.abs(b.parsed.strike - spot)
+        : a.parsed.strike - b.parsed.strike;
+
+      const topCalls = allParsed.filter(x => x.parsed.type === 'CALL').sort(sortByAtm).slice(0, 6);
+      const topPuts = allParsed.filter(x => x.parsed.type === 'PUT').sort(sortByAtm).slice(0, 6);
+      const candidates = [...topCalls, ...topPuts];
+      if (preselectOcc && !candidates.some(c => c.occ === preselectOcc) && optionSnapshotsMap[preselectOcc]) {
+        candidates.push({ occ: preselectOcc, snap: optionSnapshotsMap[preselectOcc], parsed: parseOCCSymbol(preselectOcc) });
+      }
+
+      const tf = document.getElementById('chart-tf').value;
+      const daysBack = tf === '1Day' ? 30 : 7;
+      const start = new Date(Date.now() - daysBack * 86400000).toISOString();
+      const occList = candidates.map(c => c.occ).join(',');
+
+      const barsUrl = `https://data.alpaca.markets/v1beta1/options/bars?symbols=${occList}&timeframe=${tf}&start=${start}&sort=desc&limit=2000`;
+      const barsRes = await fetch(barsUrl, { headers });
+      const barsJson = await barsRes.json();
+      const rawBarsMap = barsJson.bars || {};
+
+      const evaluated = candidates.map(item => {
+        const bars = (rawBarsMap[item.occ] || []).slice().reverse();
+        if (bars.length > 0 && item.snap?.latestTrade?.p) {
+          const last = bars[bars.length - 1];
+          last.c = item.snap.latestTrade.p;
+          last.h = Math.max(last.h, last.c);
+          last.l = Math.min(last.l, last.c);
+        }
+        optionBarsCache[item.occ] = bars;
+
+        const totalVol = bars.reduce((sum, b) => sum + (b.v || 0), 0);
+        let ema10 = 0, ema20 = 0, isBullish = false;
+        if (bars.length >= 20) {
+          const closes = bars.map(b => b.c);
+          ema10 = calcEMA(closes, 10).pop();
+          ema20 = calcEMA(closes, 20).pop();
+          isBullish = ema10 > ema20;
+        }
+        return { ...item, bars, totalVol, ema10, ema20, isBullish, qualifies: isBullish && totalVol > 1000 };
+      });
+
+      const qualifying = evaluated.filter(e => e.qualifies);
+      let displayList = [];
+      let chosenSide = null;
+
+      if (qualifying.length > 0) {
+        const bullCalls = qualifying.filter(q => q.parsed.type === 'CALL').sort(sortByAtm);
+        const bullPuts = qualifying.filter(q => q.parsed.type === 'PUT').sort(sortByAtm);
+
+        if (preselectOcc && qualifying.some(q => q.occ === preselectOcc)) {
+          chosenSide = parseOCCSymbol(preselectOcc).type;
+        } else if (bullCalls.length > 0 && bullPuts.length === 0) {
+          chosenSide = 'CALL';
+        } else if (bullPuts.length > 0 && bullCalls.length === 0) {
+          chosenSide = 'PUT';
+        } else {
+          chosenSide = (bullCalls[0].totalVol >= bullPuts[0].totalVol) ? 'CALL' : 'PUT';
+        }
+
+        displayList = (chosenSide === 'CALL' ? bullCalls : bullPuts);
+        badge.className = 'badge-bull';
+        badge.textContent = `BULLISH ${chosenSide} ONLY (Cloud+ | Vol > 1K)`;
+      } else {
+        const fallbackSorted = evaluated.filter(e => e.bars.length > 0).sort((a, b) => b.totalVol - a.totalVol);
+        if (fallbackSorted.length > 0) {
+          chosenSide = fallbackSorted[0].parsed.type;
+          displayList = fallbackSorted.filter(e => e.parsed.type === chosenSide);
+        } else {
+          displayList = allParsed;
+        }
+        badge.className = 'badge-neutral';
+        badge.textContent = `No Cloud+ & Vol>1K Match`;
+      }
+
+      select.innerHTML = displayList.map(item => {
+        const lastP = item.snap?.latestTrade?.p ? `$${item.snap.latestTrade.p.toFixed(2)}` : '—';
+        const volK = item.totalVol >= 1000 ? `${(item.totalVol / 1000).toFixed(1)}K` : item.totalVol;
+        return `<option value="${item.occ}">${item.parsed.strike} ${item.parsed.type} (${expDate.slice(5)}) ${lastP} | V:${volK}</option>`;
+      }).join('');
+
+      if (preselectOcc && displayList.some(d => d.occ === preselectOcc)) {
+        select.value = preselectOcc;
+      } else if (displayList.length > 0) {
+        select.value = displayList[0].occ;
+      }
+
+      await loadSelectedOptionBars();
+    } catch (e) {
+      console.error('Option chain load error:', e);
+    }
+  }
+
+  async function loadSelectedOptionBars() {
+    const occ = document.getElementById('chart-opt-contract').value;
+    const tf = document.getElementById('chart-tf').value;
+    const headers = getHeaders();
+    if (!occ || !headers['APCA-API-KEY-ID']) return;
+
+    const parsed = parseOCCSymbol(occ);
+    const snap = optionSnapshotsMap[occ] || {};
+    const greeks = snap.greeks || {};
+    const deltaStr = greeks.delta !== undefined ? greeks.delta.toFixed(2) : '—';
+    const ivStr = snap.impliedVolatility !== undefined ? `${(snap.impliedVolatility * 100).toFixed(1)}%` : '—';
+
+    document.getElementById('option-chart-title').textContent = parsed
+      ? `${parsed.root} ${parsed.strike} ${parsed.type} (${tf})`
+      : occ;
+    document.getElementById('option-ohlc-readout').textContent = `Δ ${deltaStr} | IV ${ivStr}`;
+
+    if (optionBarsCache[occ] && optionBarsCache[occ].length > 0) {
+      optionBars = optionBarsCache[occ];
+    } else {
+      const daysBack = tf === '1Day' ? 30 : 7;
+      const start = new Date(Date.now() - daysBack * 86400000).toISOString();
+      const url = `https://data.alpaca.markets/v1beta1/options/bars?symbols=${occ}&timeframe=${tf}&start=${start}&sort=desc&limit=300`;
+      try {
+        const res = await fetch(url, { headers });
+        const data = await res.json();
+        optionBars = ((data.bars && data.bars[occ]) ? data.bars[occ] : []).slice().reverse();
+        optionBarsCache[occ] = optionBars;
+      } catch (e) {
+        console.error('Option bars fetch error:', e);
+        optionBars = [];
+      }
+    }
+
+    viewState['option-canvas'].offset = 0;
+    viewState['option-canvas'].visibleCount = Math.min(80, optionBars.length || 80);
+
+    if (optionBars.length > 0) {
+      drawCandlestickChart('option-canvas', optionBars, false);
+    } else {
+      drawCandlestickChart('option-canvas', [], false, 'No historical option bars yet for this contract.');
+    }
+  }
+
+  /* ================= DRAWING TOOLS & ZOOM CONTROLS ================= */
+  function setDrawTool(tool, btn) {
+    activeTool = tool;
+    pendingAnchor = null;
+    document.querySelectorAll('.btn-tool').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAllCharts();
+  }
+
+  function undoDrawing() {
+    const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
+    if (drawingsBySym[sym] && drawingsBySym[sym].length > 0) {
+      drawingsBySym[sym].pop();
+      localStorage.setItem('cytoswing_drawings_v2', JSON.stringify(drawingsBySym));
+      renderAllCharts();
+    }
+  }
+
+  function clearDrawings() {
+    const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
+    drawingsBySym[sym] = [];
+    pendingAnchor = null;
+    localStorage.setItem('cytoswing_drawings_v2', JSON.stringify(drawingsBySym));
+    renderAllCharts();
+  }
+
+  function zoomChart(factor) {
+    ['price-canvas', 'option-canvas'].forEach(id => {
+      const bars = id === 'price-canvas' ? stockBars : optionBars;
+      if (!bars.length) return;
+      const st = viewState[id];
+      st.visibleCount = Math.max(15, Math.min(bars.length, Math.round(st.visibleCount * factor)));
+      st.offset = Math.min(st.offset, Math.max(0, bars.length - st.visibleCount));
+    });
+    renderAllCharts();
+  }
+
+  function resetChartView() {
+    ['price-canvas', 'option-canvas'].forEach(id => {
+      const bars = id === 'price-canvas' ? stockBars : optionBars;
+      viewState[id].offset = 0;
+      viewState[id].visibleCount = Math.min(80, bars.length || 80);
+    });
+    renderAllCharts();
+  }
+
+  function renderAllCharts() {
+    drawCandlestickChart('price-canvas', stockBars, true);
+    drawCandlestickChart('option-canvas', optionBars, false);
+  }
+
+  function drawCandlestickChart(canvasId, allBars, isStock, emptyMsg = 'No bar data available') {
+    const canvas = document.getElementById(canvasId);
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * devicePixelRatio;
+    canvas.height = rect.height * devicePixelRatio;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+
+    const W = rect.width;
+    const H = rect.height;
+    ctx.fillStyle = '#131722';
+    ctx.fillRect(0, 0, W, H);
+
+    if (!allBars || allBars.length < 2) {
+      ctx.fillStyle = '#787b86';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(emptyMsg, W / 2, H / 2);
+      ctx.textAlign = 'left';
+      return;
+    }
+
+    const st = viewState[canvasId];
+    const tf = document.getElementById('chart-tf').value;
+    const visCount = Math.min(st.visibleCount, allBars.length);
+    const maxOffset = Math.max(0, allBars.length - visCount);
+    st.offset = Math.max(0, Math.min(st.offset, maxOffset));
+
+    const endIdx = allBars.length - st.offset;
+    const startIdx = Math.max(0, endIdx - visCount);
+    const bars = allBars.slice(startIdx, endIdx);
+
+    const padRight = 54;
+    const padBottom = 22;
+    const chartH = H - padBottom;
+    const priceH = chartH * 0.74;
+    const subTop = chartH * 0.78;
+    const subH = chartH * 0.19;
+    const plotW = W - padRight;
+    const stepX = plotW / bars.length;
+
+    // 1. Alternating Day Background Shading
+    let dayToggle = false;
+    let lastDay = null;
+    ctx.font = '10px sans-serif';
+    bars.forEach((b, i) => {
+      const dayStr = b.t ? getDateStrEST(b.t) : '';
+      if (dayStr !== lastDay) {
+        dayToggle = !dayToggle;
+        lastDay = dayStr;
+        if (i > 0 && dayStr) {
+          ctx.fillStyle = '#787b86';
+          ctx.fillText(dayStr.slice(5), i * stepX + 3, 12);
+        }
+      }
+      if (dayToggle) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.fillRect(i * stepX, 0, stepX + 0.5, chartH);
+      }
+    });
+
+    const highs = bars.map(b => b.h);
+    const lows = bars.map(b => b.l);
+    const maxP = Math.max(...highs);
+    const minP = Math.min(...lows);
+    const rangeP = maxP - minP || 0.01;
+
+    const yOf = p => 18 + ((maxP - p) / rangeP) * (priceH - 30);
+    const priceOfY = y => maxP - ((y - 18) / (priceH - 30)) * rangeP;
+
+    // 2. Price Grid Lines
+    ctx.strokeStyle = '#1e222d';
+    ctx.lineWidth = 1;
+    ctx.font = '11px sans-serif';
+    for (let i = 0; i <= 4; i++) {
+      const p = minP + (rangeP * i) / 4;
+      const y = yOf(p);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+      ctx.fillStyle = '#787b86';
+      ctx.fillText(p.toFixed(2), plotW + 5, y + 4);
+    }
+
+    // 3. Shaded EMA 10 / EMA 20 Cloud ONLY (No EMA lines)
+    const fullCloses = allBars.map(b => b.c);
+    const ema10 = calcEMA(fullCloses, 10).slice(startIdx, endIdx);
+    const ema20 = calcEMA(fullCloses, 20).slice(startIdx, endIdx);
+
+    for (let i = 1; i < bars.length; i++) {
+      const x0 = (i - 0.5) * stepX;
+      const x1 = (i + 0.5) * stepX;
+      ctx.fillStyle = ema10[i] >= ema20[i] ? 'rgba(38, 166, 154, 0.24)' : 'rgba(239, 83, 80, 0.24)';
+      ctx.beginPath();
+      ctx.moveTo(x0, yOf(ema10[i - 1]));
+      ctx.lineTo(x1, yOf(ema10[i]));
+      ctx.lineTo(x1, yOf(ema20[i]));
+      ctx.lineTo(x0, yOf(ema20[i - 1]));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 4. Candlesticks
+    const candleW = Math.max(2, stepX * 0.64);
+    bars.forEach((b, i) => {
+      const x = (i + 0.5) * stepX;
+      const isUp = b.c >= b.o;
+      ctx.strokeStyle = isUp ? '#26a69a' : '#ef5350';
+      ctx.fillStyle = isUp ? '#26a69a' : '#ef5350';
+
+      ctx.beginPath();
+      ctx.moveTo(x, yOf(b.h));
+      ctx.lineTo(x, yOf(b.l));
+      ctx.stroke();
+
+      const top = yOf(Math.max(b.o, b.c));
+      const bot = yOf(Math.min(b.o, b.c));
+      ctx.fillRect(x - candleW / 2, top, candleW, Math.max(1.5, bot - top));
+    });
+
+    // 5. Advanced Drawings (Stock Chart)
+    const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
+    if (isStock) {
+      const drawings = drawingsBySym[sym] || [];
+      drawings.forEach(d => {
+        if (d.type === 'hline') {
+          const y = yOf(d.p1.price);
+          if (y >= 0 && y <= priceH) {
+            ctx.strokeStyle = '#f59e0b';
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillText(d.p1.price.toFixed(2), plotW + 5, y + 4);
+          }
+        } else if (d.type === 'trend' && d.p2) {
+          const x1 = (d.p1.idx - startIdx + 0.5) * stepX;
+          const y1 = yOf(d.p1.price);
+          const x2 = (d.p2.idx - startIdx + 0.5) * stepX;
+          const y2 = yOf(d.p2.price);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.lineWidth = 1;
+        } else if (d.type === 'fib' && d.p2) {
+          const x1 = Math.max(0, (Math.min(d.p1.idx, d.p2.idx) - startIdx) * stepX);
+          const x2 = Math.min(plotW, (Math.max(d.p1.idx, d.p2.idx) - startIdx + 1) * stepX);
+          const diff = d.p2.price - d.p1.price;
+          const levels = [0, 0.382, 0.5, 0.618, 1];
+          const colors = ['#94a3b8', '#26a69a', '#f59e0b', '#60a5fa', '#94a3b8'];
+          levels.forEach((lvl, idx) => {
+            const pLvl = d.p2.price - diff * lvl;
+            const y = yOf(pLvl);
+            if (y >= 0 && y <= priceH) {
+              ctx.strokeStyle = colors[idx];
+              ctx.setLineDash([3, 3]);
+              ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.fillStyle = colors[idx];
+              ctx.font = '10px sans-serif';
+              ctx.fillText(`${(lvl * 100).toFixed(1)}% (${pLvl.toFixed(2)})`, x1 + 4, y - 2);
+            }
+          });
+        }
+      });
+
+      if (pendingAnchor) {
+        const ax = (pendingAnchor.idx - startIdx + 0.5) * stepX;
+        const ay = yOf(pendingAnchor.price);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Bottom Pane: PVT
+      let pvt = [0];
+      for (let i = 1; i < allBars.length; i++) {
+        const delta = ((allBars[i].c - allBars[i - 1].c) / allBars[i - 1].c) * allBars[i].v;
+        pvt.push(pvt[i - 1] + delta);
+      }
+      const visPvt = pvt.slice(startIdx, endIdx);
+      const maxPvt = Math.max(...visPvt);
+      const minPvt = Math.min(...visPvt);
+      const rangePvt = maxPvt - minPvt || 1;
+      ctx.strokeStyle = '#60a5fa';
+      ctx.beginPath();
+      visPvt.forEach((v, i) => {
+        const x = (i + 0.5) * stepX;
+        const y = subTop + ((maxPvt - v) / rangePvt) * subH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    } else {
+      // Bottom Pane: Option Volume Bars
+      const maxVol = Math.max(...bars.map(b => b.v || 0)) || 1;
+      bars.forEach((b, i) => {
+        const x = (i + 0.5) * stepX;
+        const barH = ((b.v || 0) / maxVol) * subH;
+        ctx.fillStyle = b.c >= b.o ? 'rgba(38, 166, 154, 0.55)' : 'rgba(239, 83, 80, 0.55)';
+        ctx.fillRect(x - candleW / 2, subTop + subH - barH, candleW, barH);
+      });
+    }
+
+    // 6. X-Axis Time Scale Bar
+    ctx.fillStyle = '#0f131c';
+    ctx.fillRect(0, chartH, W, padBottom);
+    ctx.strokeStyle = '#2a2e39';
+    ctx.beginPath(); ctx.moveTo(0, chartH); ctx.lineTo(W, chartH); ctx.stroke();
+
+    const targetLabels = W < 420 ? 4 : 6;
+    const labelStep = Math.max(1, Math.floor(bars.length / targetLabels));
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < bars.length; i += labelStep) {
+      if (!bars[i].t) continue;
+      const x = (i + 0.5) * stepX;
+      if (x > 24 && x < plotW - 24) {
+        ctx.fillText(formatAxisTimeEST(bars[i].t, tf), x, chartH + 14);
+      }
+    }
+    ctx.textAlign = 'left';
+
+    // 7. Interactive Crosshair Overlay + X/Y Axis Pills
+    if (st.crosshair && st.crosshair.x <= plotW) {
+      const cx = st.crosshair.x;
+      const cy = st.crosshair.y;
+      const barIdx = Math.min(bars.length - 1, Math.max(0, Math.floor(cx / stepX)));
+      const snapX = (barIdx + 0.5) * stepX;
+      const hoveredBar = bars[barIdx];
+
+      ctx.strokeStyle = 'rgba(209, 212, 220, 0.45)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(snapX, 0); ctx.lineTo(snapX, chartH);
+      if (cy <= priceH) { ctx.moveTo(0, cy); ctx.lineTo(plotW, cy); }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (cy <= priceH) {
+        const hoverPrice = priceOfY(cy);
+        ctx.fillStyle = '#2962ff';
+        ctx.fillRect(plotW, cy - 9, padRight, 18);
+        ctx.fillStyle = '#fff';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(hoverPrice.toFixed(2), plotW + 4, cy + 4);
+      }
+
+      if (hoveredBar && hoveredBar.t) {
+        const timePill = formatFullTimeEST(hoveredBar.t);
+        const pillW = 78;
+        const pillX = Math.max(0, Math.min(plotW - pillW, snapX - pillW / 2));
+        ctx.fillStyle = '#2962ff';
+        ctx.fillRect(pillX, chartH + 2, pillW, 18);
+        ctx.fillStyle = '#fff';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(timePill, pillX + pillW / 2, chartH + 14);
+        ctx.textAlign = 'left';
+
+        const volStr = hoveredBar.v ? ` V:${hoveredBar.v.toLocaleString()}` : '';
+        const readoutText = `${timePill} | O:${hoveredBar.o.toFixed(2)} H:${hoveredBar.h.toFixed(2)} L:${hoveredBar.l.toFixed(2)} C:${hoveredBar.c.toFixed(2)}${volStr}`;
+        if (isStock) document.getElementById('stock-ohlc-readout').textContent = readoutText;
+        else document.getElementById('option-ohlc-readout').textContent = readoutText;
+      }
+    }
+
+    canvas._meta = { startIdx, stepX, priceH, plotW, priceOfY, sym, isStock };
+  }
+
+  /* ================= MOUSE & TOUCH GESTURE HANDLERS ================= */
+  function attachCanvasInteractions(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartOffset = 0;
+    let movedDuringClick = false;
+    let lastPinchDist = null;
+
+    function handlePointAction(clientX, clientY) {
+      const meta = canvas._meta;
+      if (!meta || !meta.isStock) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (x > meta.plotW || y > meta.priceH) return;
+
+      const globalIdx = meta.startIdx + Math.floor(x / meta.stepX);
+      const price = Number(meta.priceOfY(y).toFixed(2));
+      const sym = meta.sym;
+      if (!drawingsBySym[sym]) drawingsBySym[sym] = [];
+
+      if (activeTool === 'hline') {
+        drawingsBySym[sym].push({ type: 'hline', p1: { idx: globalIdx, price } });
+        localStorage.setItem('cytoswing_drawings_v2', JSON.stringify(drawingsBySym));
+        renderAllCharts();
+      } else if (activeTool === 'trend' || activeTool === 'fib') {
+        if (!pendingAnchor) {
+          pendingAnchor = { idx: globalIdx, price };
+        } else {
+          drawingsBySym[sym].push({ type: activeTool, p1: pendingAnchor, p2: { idx: globalIdx, price } });
+          pendingAnchor = null;
+          localStorage.setItem('cytoswing_drawings_v2', JSON.stringify(drawingsBySym));
+        }
+        renderAllCharts();
+      }
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      movedDuringClick = false;
+      dragStartX = e.clientX;
+      dragStartOffset = viewState[canvasId].offset;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      viewState[canvasId].crosshair = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
+      if (isDragging && activeTool === 'cursor' && canvas._meta) {
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 4) movedDuringClick = true;
+        const barShift = Math.round(dx / canvas._meta.stepX);
+        viewState[canvasId].offset = Math.max(0, dragStartOffset + barShift);
+      }
+      renderAllCharts();
+    });
+
+    canvas.addEventListener('mouseup', (e) => {
+      if (!movedDuringClick) handlePointAction(e.clientX, e.clientY);
+      isDragging = false;
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      isDragging = false;
+      viewState[canvasId].crosshair = null;
+      renderAllCharts();
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomChart(e.deltaY > 0 ? 1.15 : 0.85);
+    }, { passive: false });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        viewState[canvasId].crosshair = { x: t.clientX - rect.left, y: t.clientY - rect.top };
+        isDragging = true;
+        movedDuringClick = false;
+        dragStartX = t.clientX;
+        dragStartOffset = viewState[canvasId].offset;
+        renderAllCharts();
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        lastPinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        viewState[canvasId].crosshair = { x: t.clientX - rect.left, y: t.clientY - rect.top };
+        if (isDragging && activeTool === 'cursor' && canvas._meta) {
+          const dx = t.clientX - dragStartX;
+          if (Math.abs(dx) > 6) movedDuringClick = true;
+          const barShift = Math.round(dx / canvas._meta.stepX);
+          viewState[canvasId].offset = Math.max(0, dragStartOffset + barShift);
+        }
+        renderAllCharts();
+      } else if (e.touches.length === 2 && lastPinchDist) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (Math.abs(dist - lastPinchDist) > 12) {
+          zoomChart(dist > lastPinchDist ? 0.88 : 1.14);
+          lastPinchDist = dist;
+        }
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 1 && !movedDuringClick && lastPinchDist === null) {
+        const t = e.changedTouches[0];
+        handlePointAction(t.clientX, t.clientY);
+      }
+      isDragging = false;
+      lastPinchDist = null;
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    if (document.getElementById('chart-tab').classList.contains('active')) renderAllCharts();
+  });
+
+  /* ================= TAB 3: OPTIONS FLOW & GEX MONITOR ================= */
+  function parseOCCSymbol(occ) {
+    const match = occ.match(/^([A-Z]+)(\d{6})([CP])(\d{8})$/);
+    if (!match) return null;
+    return {
+      root: match[1],
+      exp: match[2],
+      type: match[3] === 'C' ? 'CALL' : 'PUT',
+      strike: parseInt(match[4], 10) / 1000
+    };
+  }
+
+  function toggle0DTEFlow() {
+    const btn = document.getElementById('flow-toggle-btn');
+    if (flowTimer) {
+      clearInterval(flowTimer);
+      flowTimer = null;
+      btn.textContent = '▶ Scan';
+      btn.className = 'btn-primary';
+      return;
+    }
+    seenTrades.clear();
+    document.getElementById('flow-tape-body').innerHTML = '';
+    btn.textContent = '⏹ Stop';
+    btn.className = 'btn-danger';
+    poll0DTEFlow(true);
+    const interval = parseInt(document.getElementById('flow-poll-interval').value, 10);
+    flowTimer = setInterval(() => poll0DTEFlow(false), interval);
+  }
+
+  async function poll0DTEFlow(autoResolveExp = false) {
+    const symbol = document.getElementById('flow-symbol').value.trim().toUpperCase();
+    const expInput = document.getElementById('flow-exp-date');
+    const minSize = parseInt(document.getElementById('flow-min-size').value, 10) || 1;
+    const headers = getHeaders();
+
+    if (!headers['APCA-API-KEY-ID']) {
+      document.getElementById('auth-drawer').classList.add('open');
+      if (flowTimer) toggle0DTEFlow();
+      return;
+    }
+
+    let expDate = expInput.value || getTodayEST();
+    if (autoResolveExp) {
+      expDate = await resolveNextExpiration(symbol, getTodayEST());
+      expInput.value = expDate;
+    }
+
+    try {
+      const stockRes = await fetch(`https://data.alpaca.markets/v2/stocks/${symbol}/trades/latest?feed=iex`, { headers });
+      const stockData = await stockRes.json();
+      const spot = stockData?.trade?.p || 0;
+      document.getElementById('flow-spot').textContent = `$${spot.toFixed(2)}`;
+      if (!spot) return;
+
+      const minStrike = (spot * 0.95).toFixed(2);
+      const maxStrike = (spot * 1.05).toFixed(2);
+      const url = `https://data.alpaca.markets/v1beta1/options/snapshots/${symbol}?feed=indicative&expiration_date=${expDate}&strike_price_gte=${minStrike}&strike_price_lte=${maxStrike}&limit=250`;
+
+      const optRes = await fetch(url, { headers });
+      const optData = await optRes.json();
+      const snapshots = optData.snapshots || {};
+
+      let totalCallVol = 0;
+      let totalPutVol = 0;
+      let totalNetGex = 0;
+      const strikeMap = new Map();
+      const newPrints = [];
+
+      for (const [occ, snap] of Object.entries(snapshots)) {
+        const parsed = parseOCCSymbol(occ);
+        if (!parsed) continue;
+
+        const trade = snap.latestTrade;
+        const quote = snap.latestQuote;
+        const greeks = snap.greeks || {};
+        const tradeSize = trade?.s || 0;
+        const gamma = greeks.gamma || 0;
+
+        const gexVal = gamma * tradeSize * 100 * (spot * spot) * 0.01 * (parsed.type === 'CALL' ? 1 : -1);
+        totalNetGex += gexVal;
+
+        if (parsed.type === 'CALL') totalCallVol += tradeSize;
+        else totalPutVol += tradeSize;
+
+        if (!strikeMap.has(parsed.strike)) {
+          strikeMap.set(parsed.strike, { strike: parsed.strike, callVol: 0, putVol: 0, gex: 0, iv: snap.impliedVolatility || 0 });
+        }
+        const row = strikeMap.get(parsed.strike);
+        if (parsed.type === 'CALL') row.callVol += tradeSize;
+        else row.putVol += tradeSize;
+        row.gex += gexVal;
+        if (snap.impliedVolatility) row.iv = snap.impliedVolatility;
+
+        if (trade && trade.t && seenTrades.get(occ) !== trade.t) {
+          seenTrades.set(occ, trade.t);
+          if (trade.s >= minSize) {
+            const ask = quote?.ap || 0;
+            const bid = quote?.bp || 0;
+            let side = 'MID';
+            let isBullish = null;
+
+            if (ask > 0 && trade.p >= ask) {
+              side = 'ASK+';
+              isBullish = parsed.type === 'CALL';
+            } else if (bid > 0 && trade.p <= bid) {
+              side = 'BID-';
+              isBullish = parsed.type === 'PUT';
+            }
+
+            newPrints.push({
+              occ,
+              time: new Date(trade.t).toLocaleTimeString('en-US', { hour12: false }),
+              strike: parsed.strike,
+              type: parsed.type,
+              size: trade.s,
+              price: trade.p.toFixed(2),
+              bidAsk: `${bid.toFixed(2)}/${ask.toFixed(2)}`,
+              side,
+              isBullish,
+              delta: greeks.delta ? greeks.delta.toFixed(2) : '—'
+            });
+          }
+        }
+      }
+
+      document.getElementById('flow-call-vol').textContent = totalCallVol.toLocaleString();
+      document.getElementById('flow-put-vol').textContent = totalPutVol.toLocaleString();
+      document.getElementById('flow-pc-ratio').textContent = totalCallVol > 0 ? (totalPutVol / totalCallVol).toFixed(2) : '0.00';
+      const gexEl = document.getElementById('flow-net-gex');
+      gexEl.textContent = `$${(totalNetGex / 1e6).toFixed(2)}M`;
+      gexEl.className = totalNetGex >= 0 ? 'bull' : 'bear';
+
+      const tapeBody = document.getElementById('flow-tape-body');
+      newPrints.forEach(p => {
+        const tr = document.createElement('tr');
+        const sideCls = p.isBullish === true ? 'bull' : p.isBullish === false ? 'bear' : '';
+        tr.innerHTML = `
+          <td>${p.time}</td>
+          <td><span class="ticker-link" onclick="openInChart('${symbol}', '${p.occ}', '${expDate}')">${p.strike}</span></td>
+          <td class="${p.type === 'CALL' ? 'bull' : 'bear'}">${p.type[0]}</td>
+          <td><strong>${p.size}</strong></td>
+          <td>$${p.price}</td>
+          <td>${p.bidAsk}</td>
+          <td class="${sideCls}">${p.side}</td>
+          <td>${p.delta}</td>
+        `;
+        tapeBody.prepend(tr);
+      });
+
+      while (tapeBody.children.length > 100) tapeBody.removeChild(tapeBody.lastChild);
+
+      const wallsBody = document.getElementById('flow-walls-body');
+      const sortedStrikes = Array.from(strikeMap.values()).sort((a, b) => b.strike - a.strike);
+      wallsBody.innerHTML = sortedStrikes.length
+        ? sortedStrikes.map(s => `
+            <tr class="${Math.abs(s.strike - spot) < (spot * 0.003) ? 'spot-row' : ''}">
+              <td><strong>${s.strike}</strong></td>
+              <td class="bull">${s.callVol.toLocaleString()}</td>
+              <td class="bear">${s.putVol.toLocaleString()}</td>
+              <td class="${s.gex >= 0 ? 'bull' : 'bear'}">$${(s.gex / 1e3).toFixed(1)}K</td>
+              <td>${(s.iv * 100).toFixed(1)}%</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="5" class="muted">No contracts found for ${symbol} on ${expDate}.</td></tr>`;
+
+    } catch (err) {
+      console.error('Flow Poll Error:', err);
+    }
+  }
+
+  // Boot
+  initAuth();
+  attachCanvasInteractions('price-canvas');
+  attachCanvasInteractions('option-canvas');
+  if (localStorage.getItem('APCA_API_KEY_ID')) refreshWatchlist();
+</script>
+</body>
+</html>
