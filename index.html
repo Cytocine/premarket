@@ -384,12 +384,10 @@
               <th data-sort="chg" aria-sort="none"><button class="th-sort" onclick="sortWl('chg')">Day %<span class="sort-ind"></span></button></th>
               <th data-sort="confirm" aria-sort="none"><button class="th-sort" onclick="sortWl('confirm')">5m+15m<span class="sort-ind"></span></button></th>
               <th data-sort="cloud" aria-sort="none"><button class="th-sort" onclick="sortWl('cloud')">Cloud (15m)<span class="sort-ind"></span></button></th>
-              <th data-sort="f5" aria-sort="none"><button class="th-sort" onclick="sortWl('f5')">Flow 5m<span class="sort-ind"></span></button></th>
-              <th data-sort="f15" aria-sort="none"><button class="th-sort" onclick="sortWl('f15')">Flow 15m<span class="sort-ind"></span></button></th>
             </tr>
           </thead>
           <tbody id="watchlist-body">
-            <tr><td colspan="6" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
+            <tr><td colspan="4" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
           </tbody>
         </table>
       </div>
@@ -829,12 +827,6 @@
     return r ? { bull: r.bull, since: r.since, early: r.earlyNow } : null;
   }
 
-  function fbCell(st) {
-    if (!st) return '<span class="dim">—</span>';
-    const early = st.early ? ` <span class="fb-early" title="Price crossed the basis with money flow agreeing; regime not flipped yet">⚡${st.early > 0 ? '▲' : '▼'}</span>` : '';
-    return `<span class="${st.bull ? 'fb-bull' : 'fb-bear'}">${st.bull ? '▲ BULL' : '▼ BEAR'}</span> <span class="dim">${st.since}b</span>${early}`;
-  }
-
   async function fetchBarsMulti(syms, tf, daysBack) {
     const start = new Date(Date.now() - daysBack * 86400000).toISOString();
     const out = {};
@@ -940,7 +932,7 @@
     }
     updateSortHeaders();
     tbody.innerHTML = rows.map(r => r.html).join('') ||
-      `<tr><td colspan="6" class="muted">${wlRows.length ? 'Nothing matches this view yet.' : 'No data returned. Check API keys.'}</td></tr>`;
+      `<tr><td colspan="4" class="muted">${wlRows.length ? 'Nothing matches this view yet.' : 'No data returned. Check API keys.'}</td></tr>`;
   }
 
   function setWlAuto() {
@@ -959,7 +951,7 @@
 
     const tbody = document.getElementById('watchlist-body');
     if (!silent || wlRows.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="muted">Syncing snapshots, daily bars and 5m/15m flow…</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="muted">Syncing snapshots and 5m/15m flow…</td></tr>';
     }
 
     try {
@@ -998,16 +990,13 @@
         if (c && c.kind === 'CONFIRMED') dirs[sym] = c.dir;
         const rank = c ? (c.kind === 'CONFIRMED' ? c.ageMin : 10000 + idx) : 20000 + idx;
 
-        const flowVal = st => st ? (st.bull ? 1 : -1) * (1000 - Math.min(st.since, 999)) : null;   // bull+fresh highest
         const confVal = c ? c.dir * (c.kind === 'CONFIRMED' ? 2000 - Math.min(c.ageMin, 1999) : 500) : null;
-        rows.push({ sym, idx, c, rank, vals: { sym, chg: chgPct, confirm: confVal, cloud: cloudVal, f5: flowVal(st5), f15: flowVal(st15) }, html: `
+        rows.push({ sym, idx, c, rank, vals: { sym, chg: chgPct, confirm: confVal, cloud: cloudVal }, html: `
           <tr class="wl-row${c && c.fresh ? ' wl-new' : ''}" onclick="openInChart('${sym}')">
             <td><button class="link-btn ticker-link" aria-label="Open ${sym} chart">${sym}</button><button class="rm-x" aria-label="Remove ${sym}" onclick="event.stopPropagation(); if (confirm('Remove ${sym} from watchlist?')) removeTicker('${sym}')">✕</button></td>
             <td class="${chgPct === null ? 'dim' : chgPct >= 0 ? 'bull' : 'bear'}">${chgPct === null ? '—' : (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%'}</td>
             <td>${confirmCell(c)}</td>
             <td>${cloudHtml}</td>
-            <td>${fbCell(st5)}</td>
-            <td>${fbCell(st15)}</td>
           </tr>` });
       });
 
@@ -1029,7 +1018,7 @@
       document.getElementById('wl-sync').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (err) {
       if (silent && wlRows.length) document.getElementById('wl-sync').textContent = '⚠ retry';
-      else tbody.innerHTML = `<tr><td colspan="6" class="bear">Error: ${err.message}</td></tr>`;
+      else tbody.innerHTML = `<tr><td colspan="4" class="bear">Error: ${err.message}</td></tr>`;
     } finally {
       wlBusy = false;
     }
