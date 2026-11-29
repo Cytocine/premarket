@@ -180,7 +180,7 @@
     .muted { text-align: center !important; color: var(--text-muted) !important; padding: 20px !important; }
     .ticker-link { color: #60a5fa; font-weight: 700; cursor: pointer; font-size: 13px; }
 
-    /* Dual Side-by-Side Chart Grid (Fits Viewport Without Vertical Scrolling) */
+    /* Dual Side-by-Side Chart Grid */
     .dual-chart-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -210,7 +210,6 @@
       .toolbar { padding: 5px 6px; gap: 4px; margin-bottom: 5px; }
       button, input, select { min-height: 32px; padding: 4px 7px; font-size: 12px; }
 
-      /* Keep both charts visible simultaneously without scrolling down */
       .dual-chart-grid {
         grid-template-columns: 1fr;
         gap: 5px;
@@ -222,7 +221,6 @@
       .panel { padding: 5px; }
       .panel h4 { font-size: 10.5px; margin-bottom: 3px; }
 
-      /* Compact Bottom Tab Bar */
       .tab-bar {
         position: fixed;
         bottom: 0;
@@ -1058,9 +1056,10 @@
     const padRight = W < 500 ? 44 : 54;
     const padBottom = 18;
     const chartH = H - padBottom;
-    const priceH = chartH * 0.76;
-    const subTop = chartH * 0.80;
-    const subH = chartH * 0.18;
+    // Stock chart uses full chartH (no PVT blue line sub-pane); Option chart keeps volume bars at bottom
+    const priceH = isStock ? chartH : chartH * 0.78;
+    const subTop = chartH * 0.81;
+    const subH = chartH * 0.17;
     const plotW = W - padRight;
     const stepX = plotW / bars.length;
 
@@ -1106,7 +1105,7 @@
       ctx.fillText(p.toFixed(2), plotW + 4, y + 3);
     }
 
-    // 3. Shaded EMA 10 / EMA 20 Cloud ONLY (No EMA lines)
+    // 3. Shaded EMA 10 / EMA 20 Cloud ONLY
     const fullCloses = allBars.map(b => b.c);
     const ema10 = calcEMA(fullCloses, 10).slice(startIdx, endIdx);
     const ema20 = calcEMA(fullCloses, 20).slice(startIdx, endIdx);
@@ -1142,7 +1141,7 @@
       ctx.fillRect(x - candleW / 2, top, candleW, Math.max(1.5, bot - top));
     });
 
-    // 5. Advanced Drawings (Stock Chart — No circled anchor dot)
+    // 5. Advanced Drawings (Stock Chart)
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
     if (isStock) {
       const drawings = drawingsBySym[sym] || [];
@@ -1187,27 +1186,8 @@
           });
         }
       });
-
-      // Bottom Pane: PVT
-      let pvt = [0];
-      for (let i = 1; i < allBars.length; i++) {
-        const delta = ((allBars[i].c - allBars[i - 1].c) / allBars[i - 1].c) * allBars[i].v;
-        pvt.push(pvt[i - 1] + delta);
-      }
-      const visPvt = pvt.slice(startIdx, endIdx);
-      const maxPvt = Math.max(...visPvt);
-      const minPvt = Math.min(...visPvt);
-      const rangePvt = maxPvt - minPvt || 1;
-      ctx.strokeStyle = '#60a5fa';
-      ctx.beginPath();
-      visPvt.forEach((v, i) => {
-        const x = (i + 0.5) * stepX;
-        const y = subTop + ((maxPvt - v) / rangePvt) * subH;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
     } else {
-      // Bottom Pane: Option Volume Bars
+      // Bottom Pane on Option Chart: Contract Volume Bars
       const maxVol = Math.max(...bars.map(b => b.v || 0)) || 1;
       bars.forEach((b, i) => {
         const x = (i + 0.5) * stepX;
