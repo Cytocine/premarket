@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>CytoSwing — Mobile & Desktop Options Terminal</title>
   <style>
     :root {
@@ -198,14 +198,51 @@
     }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 
-    /* 0DTE Grid */
-    .flow-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
-    .spot-row { background: rgba(41, 98, 255, 0.16) !important; }
+
+    /* Spike detector */
+    .dim { color: var(--text-muted); }
+    .warn { color: var(--warn); }
+    .fb-bull { color: #00C8FF; font-weight: 700; }
+    .fb-bear { color: #FF005D; font-weight: 700; }
+    .rm-x { color: var(--text-muted); cursor: pointer; padding: 0 5px; font-size: 12px; }
+    .spike-inp { width: 56px; text-align: center; }
+    .spike-settings { width: 100%; }
+    .spike-settings summary { cursor: pointer; color: var(--text-muted); font-size: 11px; padding: 4px 2px; }
+    .spike-settings[open] summary { color: #fff; }
+    .spike-settings .scroll-strip { margin-top: 4px; }
+    .spike-verdict { width: 100%; font-size: 12px; padding: 6px 8px; background: var(--bg-elevated); border-radius: 5px; line-height: 1.45; }
+    .spike-note { font-size: 10.5px; color: var(--text-muted); padding: 6px 2px 0; line-height: 1.45; }
+
+    .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; }
+    .stock-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; min-width: 0; }
+    .stock-card.call-heavy { border-left: 3px solid var(--bull); }
+    .stock-card.put-heavy { border-left: 3px solid var(--bear); }
+    .stock-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .stock-sym { font-size: 16px; font-weight: 800; color: #60a5fa; cursor: pointer; }
+    .skew-badge { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+    .skew-call { background: rgba(38, 166, 154, 0.2); color: var(--bull); }
+    .skew-put { background: rgba(239, 83, 80, 0.2); color: var(--bear); }
+    .skew-bal { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+    .skew-none { background: var(--bg-elevated); color: var(--text-muted); }
+    .split-bar { display: flex; height: 11px; border-radius: 6px; overflow: hidden; background: var(--bg-elevated); }
+    .split-bar .c { background: var(--bull); }
+    .split-bar .p { background: var(--bear); }
+    .split-legend { display: flex; justify-content: space-between; font-size: 11px; margin-top: 4px; color: var(--text-muted); gap: 6px; }
+    .oi-line { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
+    .side-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 6px; }
+    .side-box { background: var(--bg-elevated); border-radius: 5px; padding: 5px 7px; font-size: 11px; line-height: 1.55; min-width: 0; }
+    .stock-card details { margin-top: 7px; }
+    .stock-card summary { cursor: pointer; color: var(--text-muted); font-size: 11.5px; padding: 4px 0; }
+    .mini-title { font-size: 10.5px; font-weight: 700; margin: 6px 0 2px; }
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: right; }
+    .mini-table th { position: static; background: transparent; font-size: 10px; padding: 3px 4px; }
+    .mini-table td { padding: 5px 4px; border-bottom: 1px solid var(--bg-elevated); }
+    .mini-table th:first-child, .mini-table td:first-child { position: static; background: transparent; text-align: left; }
+    @media (max-width: 860px) { .stock-grid { grid-template-columns: 1fr; } }
 
     /* Mobile-First Viewport Fit (Both Charts Visible Above the Fold) */
-    @media (max-width: 860px) {
-      body { padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
-      .flow-grid { grid-template-columns: 1fr; }
+    @media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
+      body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
       main { padding: 4px 6px; }
       .toolbar { padding: 5px 6px; gap: 4px; margin-bottom: 5px; }
       button, input, select { min-height: 32px; padding: 4px 7px; font-size: 12px; }
@@ -215,7 +252,7 @@
         gap: 5px;
       }
       .chart-box {
-        height: calc((100dvh - 225px) / 2);
+        height: calc((100dvh - 235px) / 2);
         min-height: 155px;
       }
       .panel { padding: 5px; }
@@ -247,6 +284,35 @@
         color: #fff;
       }
     }
+
+    /* ---- Mobile accessibility additions ---- */
+    button.link-btn {
+      background: none; border: none; padding: 0 4px; min-height: 32px;
+      color: #60a5fa; font-weight: 700; font-size: 13px; cursor: pointer; text-align: left;
+    }
+    button.link-btn.bull { color: var(--bull); }
+    button.link-btn.bear { color: var(--bear); }
+    button.stock-sym { font-size: 16px; font-weight: 800; }
+    button.rm-x { background: none; border: none; color: var(--text-muted); min-height: 32px; min-width: 32px; padding: 0 8px; font-size: 14px; }
+    .wl-row { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .scroll-strip { padding-right: 24px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+    @media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
+      input, select { font-size: 16px; }              /* stops iOS focus-zoom */
+      .tab-btn { min-height: 44px; font-size: 13px; }
+      button.link-btn, button.rm-x { min-height: 44px; }
+      button.rm-x { min-width: 44px; }
+      td { padding-top: 4px; padding-bottom: 4px; }
+      .btn-primary, #spike-scan-btn { min-height: 40px; }
+      .stock-card summary, .spike-settings summary { padding: 12px 4px; font-size: 12.5px; }
+      .spike-inp { width: 64px; }
+      .table-wrap { max-height: calc(100dvh - 200px); }
+      .pill { font-size: 12px; }
+      .badge-bull, .badge-neutral, .skew-badge, .mini-table th, .mini-title, .oi-line { font-size: 11.5px; }
+      .spike-note, .split-legend, .side-box { font-size: 12px; }
+      #stock-ohlc-readout, #option-ohlc-readout { font-size: 11.5px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
@@ -260,15 +326,15 @@
 </header>
 
 <div id="auth-drawer" class="auth-drawer">
-  <input type="password" id="apca-key" placeholder="APCA-API-KEY-ID" />
-  <input type="password" id="apca-secret" placeholder="APCA-API-SECRET-KEY" />
+  <input type="password" id="apca-key" placeholder="APCA-API-KEY-ID" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alpaca API key ID" />
+  <input type="password" id="apca-secret" placeholder="APCA-API-SECRET-KEY" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alpaca API secret key" />
   <button class="btn-primary" onclick="saveKeys()">Save & Sync</button>
 </div>
 
-<nav class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('watchlist-tab', this)">📋 Watchlist</button>
-  <button class="tab-btn" onclick="switchTab('chart-tab', this)">📈 Charts</button>
-  <button class="tab-btn" onclick="switchTab('flow-tab', this)">⚡ Flow & GEX</button>
+<nav class="tab-bar" role="tablist" aria-label="Sections">
+  <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('watchlist-tab', this)">📋 Watchlist</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('chart-tab', this)">📈 Charts</button>
+  <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('spike-tab', this)">🔥 Spikes</button>
 </nav>
 
 <main>
@@ -276,7 +342,7 @@
   <section id="watchlist-tab" class="tab-pane active">
     <div class="toolbar">
       <div class="control-group" style="flex: 1;">
-        <input type="text" id="add-ticker-input" placeholder="Add Ticker (e.g. PLTR)" style="width: 130px; text-transform: uppercase;" />
+        <input type="text" id="add-ticker-input" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Add Ticker (e.g. PLTR)" style="width: 130px; text-transform: uppercase;" />
         <button onclick="addTicker()">+ Add</button>
         <button class="btn-primary" onclick="refreshWatchlist()">↻ Sync</button>
       </div>
@@ -292,16 +358,14 @@
           <thead>
             <tr>
               <th>Symbol</th>
-              <th>Price</th>
               <th>Day %</th>
-              <th>Cloud</th>
-              <th>ATR Ext</th>
-              <th>Vol</th>
-              <th>Open</th>
+              <th>Cloud (1D)</th>
+              <th>Flow 5m</th>
+              <th>Flow 15m</th>
             </tr>
           </thead>
           <tbody id="watchlist-body">
-            <tr><td colspan="7" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
+            <tr><td colspan="5" class="muted">Tap "🔑 Keys" above to enter your Alpaca API keys.</td></tr>
           </tbody>
         </table>
       </div>
@@ -313,9 +377,9 @@
     <div class="toolbar">
       <!-- Primary Ticker & Contract Strip -->
       <div class="scroll-strip">
-        <button onclick="stepWatchlist(-1)" title="Previous Stock">◀</button>
-        <input type="text" id="chart-symbol" value="SPY" style="width: 64px; text-transform: uppercase; font-weight: 700; text-align: center;" onchange="loadDualCharts()" />
-        <button onclick="stepWatchlist(1)" title="Next Stock">▶</button>
+        <button onclick="stepWatchlist(-1)" title="Previous Stock" aria-label="Previous stock">◀</button>
+        <input type="text" id="chart-symbol" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Chart symbol" value="SPY" style="width: 64px; text-transform: uppercase; font-weight: 700; text-align: center;" onchange="loadDualCharts()" />
+        <button onclick="stepWatchlist(1)" title="Next Stock" aria-label="Next stock">▶</button>
         <span id="wl-pos-badge" class="pill">1/10</span>
 
         <select id="chart-tf" onchange="loadDualCharts()">
@@ -329,7 +393,7 @@
         <select id="chart-opt-contract" onchange="loadSelectedOptionBars()" style="max-width: 195px;">
           <option value="">Scanning bullish contracts...</option>
         </select>
-        <button class="btn-primary" onclick="loadDualCharts()">↻</button>
+        <button class="btn-primary" onclick="loadDualCharts()" aria-label="Reload charts">↻</button>
       </div>
 
       <!-- Swipeable Drawing & Zoom Tool Strip -->
@@ -338,10 +402,10 @@
         <button class="btn-tool" data-tool="hline" onclick="setDrawTool('hline', this)">― H-Line</button>
         <button class="btn-tool" data-tool="trend" onclick="setDrawTool('trend', this)">╱ Trend</button>
         <button class="btn-tool" data-tool="fib" onclick="setDrawTool('fib', this)">⫼ Fib</button>
-        <button onclick="undoDrawing()">↩</button>
-        <button onclick="clearDrawings()">🗑</button>
-        <button onclick="zoomChart(0.75)">＋</button>
-        <button onclick="zoomChart(1.33)">－</button>
+        <button onclick="undoDrawing()" aria-label="Undo drawing">↩</button>
+        <button onclick="clearDrawings()" aria-label="Clear drawings">🗑</button>
+        <button onclick="zoomChart(0.75)" aria-label="Zoom in">＋</button>
+        <button onclick="zoomChart(1.33)" aria-label="Zoom out">－</button>
         <button onclick="resetChartView()">Reset</button>
       </div>
     </div>
@@ -351,10 +415,10 @@
       <div class="panel">
         <h4>
           <span id="stock-chart-title">SPY — Equity</span>
-          <span id="stock-ohlc-readout" style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">Touch/hover chart</span>
+          <span id="stock-ohlc-readout" aria-live="polite" style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">Touch/hover chart</span>
         </h4>
         <div class="chart-box">
-          <canvas id="price-canvas"></canvas>
+          <canvas id="price-canvas" role="img" aria-label="Underlying stock candlestick chart"></canvas>
         </div>
       </div>
 
@@ -365,83 +429,73 @@
             <span id="option-chart-title">Option Signal</span>
             <span id="option-signal-badge" class="badge-bull" style="margin-left: 4px;">EMA10&gt;20 | Vol&gt;1K</span>
           </span>
-          <span id="option-ohlc-readout" style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">Scanning...</span>
+          <span id="option-ohlc-readout" aria-live="polite" style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">Scanning...</span>
         </h4>
         <div class="chart-box">
-          <canvas id="option-canvas"></canvas>
+          <canvas id="option-canvas" role="img" aria-label="Option contract candlestick chart"></canvas>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 3: OPTIONS FLOW & GEX -->
-  <section id="flow-tab" class="tab-pane">
+  <!-- TAB 4: VOLUME / OI SPIKE DETECTOR -->
+  <section id="spike-tab" class="tab-pane">
     <div class="toolbar">
       <div class="scroll-strip">
-        <button onclick="stepFlowWatchlist(-1)">◀</button>
-        <input type="text" id="flow-symbol" value="SPY" maxlength="6" style="width: 66px; text-transform: uppercase; font-weight: 700; text-align: center;" />
-        <button onclick="stepFlowWatchlist(1)">▶</button>
-        <input type="date" id="flow-exp-date" />
-        <input type="number" id="flow-min-size" value="25" min="1" step="10" style="width: 64px;" title="Min Size" />
-        <select id="flow-poll-interval">
-          <option value="15000">15s</option>
-          <option value="30000" selected>30s</option>
-          <option value="60000">60s</option>
+        <select id="spike-scope" onchange="onSpikeScopeChange()" title="What to scan">
+          <option value="wl" selected>Whole watchlist</option>
+          <option value="one">One ticker</option>
         </select>
-        <button id="flow-toggle-btn" class="btn-primary" onclick="toggle0DTEFlow()">▶ Scan</button>
+        <input type="text" id="spike-symbol" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Spike symbol" value="SPY" maxlength="6" style="display:none; width: 66px; text-transform: uppercase; font-weight: 700; text-align: center;" />
+        <select id="spike-view" onchange="renderSpikes()" title="Sort stocks">
+          <option value="skew" selected>Sort: most skewed</option>
+          <option value="vol">Sort: most volume</option>
+          <option value="sym">Sort: A–Z</option>
+        </select>
+        <select id="spike-filter" onchange="renderSpikes()" title="Filter stocks">
+          <option value="ALL" selected>Call + put heavy</option>
+          <option value="CALL">Call-heavy only</option>
+          <option value="PUT">Put-heavy only</option>
+        </select>
+        <button id="spike-scan-btn" class="btn-primary" onclick="onSpikeScanClick()">▶ Scan</button>
       </div>
-      <div class="metrics-group">
-        <span class="pill">Spot: <strong id="flow-spot">$0.00</strong></span>
-        <span class="pill">Calls: <strong id="flow-call-vol" class="bull">0</strong></span>
-        <span class="pill">Puts: <strong id="flow-put-vol" class="bear">0</strong></span>
-        <span class="pill">P/C: <strong id="flow-pc-ratio">0.00</strong></span>
-        <span class="pill">GEX: <strong id="flow-net-gex">$0.00M</strong></span>
+
+      <details class="spike-settings">
+        <summary>⚙ Settings: DTE, thresholds, auto-refresh</summary>
+        <div class="scroll-strip">
+          <span class="pill">DTE
+            <input type="number" id="spike-min-dte" class="spike-inp" inputmode="decimal" value="0" min="0" max="60" title="Min DTE" />
+            –
+            <input type="number" id="spike-max-dte" class="spike-inp" inputmode="decimal" value="14" min="0" max="60" title="Max DTE" />
+          </span>
+          <span class="pill">Spike vol≥ <input type="number" id="spike-min-vol" class="spike-inp" inputmode="decimal" value="500" min="1" step="100" title="Min contract volume today" /></span>
+          <span class="pill">V/OI≥ <input type="number" id="spike-min-ratio" class="spike-inp" inputmode="decimal" value="1.5" min="0" step="0.5" title="Min volume ÷ open interest" /></span>
+          <span class="pill">Skew≥% <input type="number" id="spike-skew" class="spike-inp" inputmode="decimal" value="65" min="51" max="95" title="Call or put share of volume needed to call a stock call-heavy or put-heavy" /></span>
+          <span class="pill">Strikes ±% <input type="number" id="spike-pct" class="spike-inp" inputmode="decimal" value="5" min="1" max="25" title="Strike range around spot" /></span>
+          <select id="spike-auto" title="Auto-refresh">
+            <option value="0">Manual</option>
+            <option value="60">Auto 60s</option>
+            <option value="120" selected>Auto 2m</option>
+            <option value="300">Auto 5m</option>
+          </select>
+        </div>
+      </details>
+
+      <div class="scroll-strip">
+        <span class="pill">Status: <strong id="spike-status">Idle</strong></span>
+        <input type="checkbox" id="spike-bull-only" style="display:none;" />
       </div>
     </div>
 
-    <div class="flow-grid">
-      <div class="panel" style="padding: 8px;">
-        <h4>Aggressive Prints <span style="color: var(--text-muted); font-weight: 400;">(Tap strike to chart)</span></h4>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Strike</th>
-                <th>Type</th>
-                <th>Size</th>
-                <th>Price</th>
-                <th>Bid/Ask</th>
-                <th>Side</th>
-                <th>Delta</th>
-              </tr>
-            </thead>
-            <tbody id="flow-tape-body">
-              <tr><td colspan="8" class="muted">Tap "▶ Scan" to poll nearest expiration contracts...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div id="spike-overview" class="spike-verdict" style="display:none; margin-bottom: 8px;"></div>
 
-      <div class="panel" style="padding: 8px;">
-        <h4>Strike Gamma & Volume Walls <span style="color: var(--text-muted); font-weight: 400;">(±5% Spot)</span></h4>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Strike</th>
-                <th>Call Vol</th>
-                <th>Put Vol</th>
-                <th>Net GEX</th>
-                <th>IV</th>
-              </tr>
-            </thead>
-            <tbody id="flow-walls-body">
-              <tr><td colspan="5" class="muted">Awaiting scan data...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div id="spike-grid" class="stock-grid">
+      <div class="panel muted">Open this tab with your keys saved, or tap "▶ Scan", to see which stocks are skewed to calls or puts.</div>
+    </div>
+
+    <div class="spike-note">
+      Only stocks skewed to calls or puts are shown. The green/red bar is today's call vs put <em>volume</em> across the scanned chain (strikes and DTE window in Settings).
+      Call-heavy / put-heavy means that side holds at least the Skew% setting of volume; balanced stocks are hidden. Arrows next to the ticker show the stock's own EMA10 vs EMA20 on 5m and 15m.
     </div>
   </section>
 </main>
@@ -450,8 +504,6 @@
   /* ================= CORE STATE & AUTH ================= */
   const DEFAULT_WATCHLIST = ['SPY', 'QQQ', 'NVDA', 'TSLA', 'AAPL', 'AMD', 'META', 'MSFT', 'AMZN', 'PLTR'];
   let watchlist = JSON.parse(localStorage.getItem('cytoswing_watchlist') || 'null') || DEFAULT_WATCHLIST;
-  let flowTimer = null;
-  const seenTrades = new Map();
 
   let stockBars = [];
   let optionBars = [];
@@ -509,7 +561,6 @@
     document.getElementById('apca-key').value = k;
     document.getElementById('apca-secret').value = s;
     const today = getTodayEST();
-    document.getElementById('flow-exp-date').value = today;
     document.getElementById('chart-opt-exp').value = today;
     if (!k) document.getElementById('auth-drawer').classList.add('open');
     updateWatchlistBadge();
@@ -577,12 +628,17 @@
   /* ================= NAVIGATION & WATCHLIST STEPPING ================= */
   function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
     if (tabId === 'chart-tab') {
       if (stockBars.length === 0) loadDualCharts();
       else renderAllCharts();
+    }
+    // Spikes tab scans the whole watchlist the first time it is opened
+    if (tabId === 'spike-tab' && !spikeTimer && !spikeBusy && Object.keys(spikeStocks).length === 0 && getHeaders()['APCA-API-KEY-ID']) {
+      onSpikeScanClick();
     }
   }
 
@@ -603,17 +659,6 @@
     loadDualCharts();
   }
 
-  function stepFlowWatchlist(delta) {
-    if (watchlist.length === 0) return;
-    const current = document.getElementById('flow-symbol').value.trim().toUpperCase();
-    let idx = watchlist.indexOf(current);
-    idx = idx === -1 ? (delta > 0 ? 0 : watchlist.length - 1) : (idx + delta + watchlist.length) % watchlist.length;
-    document.getElementById('flow-symbol').value = watchlist[idx];
-    seenTrades.clear();
-    document.getElementById('flow-tape-body').innerHTML = '';
-    poll0DTEFlow(true);
-  }
-
   window.addEventListener('keydown', (e) => {
     if (e.altKey && document.getElementById('chart-tab').classList.contains('active')) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepWatchlist(-1); }
@@ -627,13 +672,6 @@
     updateWatchlistBadge();
     switchTab('chart-tab', document.querySelectorAll('.tab-btn')[1]);
     loadDualCharts(preselectOcc, !expOverride);
-  }
-
-  function openInFlow(sym) {
-    document.getElementById('flow-symbol').value = sym;
-    switchTab('flow-tab', document.querySelectorAll('.tab-btn')[2]);
-    if (!flowTimer) toggle0DTEFlow();
-    else { seenTrades.clear(); poll0DTEFlow(true); }
   }
 
   /* ================= TAB 1: WATCHLIST SCANNER ================= */
@@ -668,76 +706,146 @@
     return out;
   }
 
+  /* ---- Flow Basis (port of the "Flow Basis" Webull script) ---- */
+  const FB = { len: 34, basisSmooth: 3, mfLen: 24, mfSmooth: 5, mfPower: 1.2, atrLen: 14, minMult: 0.9, maxMult: 2.2 };
+
+  function smaSeries(values, n) {
+    const out = new Array(values.length).fill(NaN);
+    let sum = 0;
+    for (let i = 0; i < values.length; i++) {
+      sum += values[i];
+      if (i >= n) sum -= values[i - n];
+      if (i >= n - 1) out[i] = sum / n;
+    }
+    return out;
+  }
+
+  function emaSeries(values, n) {
+    const k = 2 / (n + 1);
+    const out = new Array(values.length).fill(NaN);
+    let prev = NaN;
+    for (let i = 0; i < values.length; i++) {
+      const v = values[i];
+      if (Number.isNaN(v)) continue;
+      prev = Number.isNaN(prev) ? v : v * k + prev * (1 - k);
+      out[i] = prev;
+    }
+    return out;
+  }
+
+  // Returns { bull, since } = current regime (cyan/bull vs pink/bear) and bars since it last flipped.
+  function flowBasisState(bars) {
+    const n = bars.length;
+    if (n < FB.len + FB.mfLen + 10) return null;
+    const close = bars.map(b => b.c);
+    const bMain = emaSeries(emaSeries(close, FB.len), FB.basisSmooth);
+
+    const rawMF = bars.map(b => (((b.c - b.l) - (b.h - b.c)) / (b.h - b.l + 0.0000001)) * (b.v || 0));
+    const absMF = rawMF.map(Math.abs);
+    const mfNum = smaSeries(rawMF, FB.mfLen);
+    const mfDen = smaSeries(absMF, FB.mfLen);
+    const mfSm = emaSeries(mfNum.map((v, i) => v / (mfDen[i] + 0.000000001)), FB.mfSmooth);
+
+    const tr = bars.map((b, i) => {
+      const pc = i === 0 ? b.c : bars[i - 1].c;
+      return Math.max(b.h - b.l, Math.abs(b.h - pc), Math.abs(b.l - pc));
+    });
+    const atr = emaSeries(tr, FB.atrLen * 2 - 1);
+
+    const upper = new Array(n), lower = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = Math.abs(mfSm[i]);
+      const strRaw = a * (1 + (FB.mfPower - 1) * (a - 1));
+      const strength = Math.min(1, Math.max(0, strRaw));
+      const mult = FB.minMult + (FB.maxMult - FB.minMult) * strength;
+      upper[i] = bMain[i] + atr[i] * mult;
+      lower[i] = bMain[i] - atr[i] * mult;
+    }
+
+    // Seed the regime at the first bar where the bands exist (price vs basis), then follow band crosses.
+    let v = 0;
+    while (v < n && (Number.isNaN(upper[v]) || Number.isNaN(lower[v]))) v++;
+    if (v >= n) return null;
+    let sig = close[v] >= bMain[v] ? 1 : -1;
+    let since = 0;
+    for (let i = v + 1; i < n; i++) {
+      const longC = close[i] > upper[i] && close[i - 1] <= upper[i - 1];
+      const shortC = close[i] < lower[i] && close[i - 1] >= lower[i - 1];
+      const next = longC ? 1 : shortC ? -1 : sig;
+      since = next === sig ? since + 1 : 0;
+      sig = next;
+    }
+    return { bull: sig === 1, since };
+  }
+
+  function fbCell(st) {
+    if (!st) return '<span class="dim">—</span>';
+    return `<span class="${st.bull ? 'fb-bull' : 'fb-bear'}">${st.bull ? '▲ BULL' : '▼ BEAR'}</span> <span class="dim">${st.since}b</span>`;
+  }
+
+  async function fetchBarsMulti(syms, tf, daysBack) {
+    const start = new Date(Date.now() - daysBack * 86400000).toISOString();
+    const out = {};
+    let token = null;
+    for (let p = 0; p < 5; p++) {
+      const url = `https://data.alpaca.markets/v2/stocks/bars?symbols=${syms}&timeframe=${tf}&start=${start}&limit=10000&feed=iex` +
+        (token ? `&page_token=${token}` : '');
+      const d = await fetchJSON(url);
+      Object.entries(d.bars || {}).forEach(([k, v]) => { out[k] = (out[k] || []).concat(v); });
+      token = d.next_page_token;
+      if (!token) break;
+    }
+    return out;
+  }
+
   async function refreshWatchlist() {
     const headers = getHeaders();
     document.getElementById('wl-count').textContent = watchlist.length;
     if (!headers['APCA-API-KEY-ID'] || watchlist.length === 0) return;
 
     const tbody = document.getElementById('watchlist-body');
-    tbody.innerHTML = '<tr><td colspan="7" class="muted">Syncing snapshots & daily bars...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="muted">Syncing snapshots, daily bars and 5m/15m flow…</td></tr>';
 
     try {
       const syms = watchlist.join(',');
-      const snapRes = await fetch(`https://data.alpaca.markets/v2/stocks/snapshots?symbols=${syms}&feed=iex`, { headers });
-      const snaps = await snapRes.json();
-
-      const start = new Date(Date.now() - 45 * 86400000).toISOString().split('T')[0];
-      const barRes = await fetch(`https://data.alpaca.markets/v2/stocks/bars?symbols=${syms}&timeframe=1Day&start=${start}&limit=1000&feed=iex`, { headers });
-      const barData = await barRes.json();
-      const barsBySym = barData.bars || {};
+      const dailyStart = new Date(Date.now() - 45 * 86400000).toISOString().split('T')[0];
+      const [snaps, dailyRes, bars5, bars15] = await Promise.all([
+        fetchJSON(`https://data.alpaca.markets/v2/stocks/snapshots?symbols=${syms}&feed=iex`),
+        fetchJSON(`https://data.alpaca.markets/v2/stocks/bars?symbols=${syms}&timeframe=1Day&start=${dailyStart}&limit=1000&feed=iex`),
+        fetchBarsMulti(syms, '5Min', 10),
+        fetchBarsMulti(syms, '15Min', 14)
+      ]);
+      const dailyBars = dailyRes.bars || {};
 
       let html = '';
       for (const sym of watchlist) {
         const s = snaps[sym];
-        if (!s || !s.latestTrade) continue;
-        const price = s.latestTrade.p;
-        const prevClose = s.prevDailyBar?.c || price;
-        const chgPct = ((price - prevClose) / prevClose) * 100;
-        const vol = s.dailyBar?.v || 0;
+        const price = s?.latestTrade?.p;
+        const prevClose = s?.prevDailyBar?.c || price;
+        const chgPct = price ? ((price - prevClose) / prevClose) * 100 : null;
 
-        const bars = barsBySym[sym] || [];
-        let trendHtml = '<span class="muted">—</span>';
-        let atrExtHtml = '—';
-
-        if (bars.length >= 20) {
-          const closes = bars.map(b => b.c);
+        let cloudHtml = '<span class="dim">—</span>';
+        const d = dailyBars[sym] || [];
+        if (d.length >= 20 && price) {
+          const closes = d.map(b => b.c);
           const ema10 = calcEMA(closes, 10).pop();
           const ema20 = calcEMA(closes, 20).pop();
-          const isBull = ema10 > ema20 && price > ema10;
-          trendHtml = isBull
-            ? `<span class="bull">BULL</span>`
-            : `<span class="bear">BEAR</span>`;
-
-          let trSum = 0;
-          for (let i = bars.length - 14; i < bars.length; i++) {
-            const tr = Math.max(bars[i].h - bars[i].l, Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c));
-            trSum += tr;
-          }
-          const atr = trSum / 14;
-          const ext = atr > 0 ? (price - ema20) / atr : 0;
-          atrExtHtml = `${ext >= 0 ? '+' : ''}${ext.toFixed(2)}x`;
+          cloudHtml = (ema10 > ema20 && price > ema10) ? '<span class="bull">BULL</span>' : '<span class="bear">BEAR</span>';
         }
 
         html += `
-          <tr>
-            <td><span class="ticker-link" onclick="openInChart('${sym}')">${sym}</span></td>
-            <td><strong>$${price.toFixed(2)}</strong></td>
-            <td class="${chgPct >= 0 ? 'bull' : 'bear'}">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</td>
-            <td>${trendHtml}</td>
-            <td>${atrExtHtml}</td>
-            <td>${(vol / 1e6).toFixed(2)}M</td>
-            <td>
-              <button onclick="openInChart('${sym}')">Charts</button>
-              <button onclick="openInFlow('${sym}')">⚡</button>
-              <button onclick="removeTicker('${sym}')" style="color: var(--bear);">✕</button>
-            </td>
-          </tr>
-        `;
+          <tr class="wl-row" onclick="openInChart('${sym}')">
+            <td><button class="link-btn ticker-link" aria-label="Open ${sym} chart">${sym}</button><button class="rm-x" aria-label="Remove ${sym}" onclick="event.stopPropagation(); if (confirm('Remove ${sym} from watchlist?')) removeTicker('${sym}')">✕</button></td>
+            <td class="${chgPct === null ? 'dim' : chgPct >= 0 ? 'bull' : 'bear'}">${chgPct === null ? '—' : (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%'}</td>
+            <td>${cloudHtml}</td>
+            <td>${fbCell(flowBasisState(bars5[sym] || []))}</td>
+            <td>${fbCell(flowBasisState(bars15[sym] || []))}</td>
+          </tr>`;
       }
-      tbody.innerHTML = html || '<tr><td colspan="7" class="muted">No data returned. Check API keys.</td></tr>';
+      tbody.innerHTML = html || '<tr><td colspan="5" class="muted">No data returned. Check API keys.</td></tr>';
       document.getElementById('wl-sync').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="7" class="bear">Error: ${err.message}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="bear">Error: ${err.message}</td></tr>`;
     }
   }
 
@@ -875,43 +983,35 @@
         return { ...item, bars, totalVol, ema10, ema20, isBullish, qualifies: isBullish && totalVol > 1000 };
       });
 
-      const qualifying = evaluated.filter(e => e.qualifies);
+      const qualifying = evaluated.filter(e => e.qualifies).sort((a, b) => b.totalVol - a.totalVol);
       let displayList = [];
-      let chosenSide = null;
 
       if (qualifying.length > 0) {
-        const bullCalls = qualifying.filter(q => q.parsed.type === 'CALL').sort(sortByAtm);
-        const bullPuts = qualifying.filter(q => q.parsed.type === 'PUT').sort(sortByAtm);
-
-        if (preselectOcc && qualifying.some(q => q.occ === preselectOcc)) {
-          chosenSide = parseOCCSymbol(preselectOcc).type;
-        } else if (bullCalls.length > 0 && bullPuts.length === 0) {
-          chosenSide = 'CALL';
-        } else if (bullPuts.length > 0 && bullCalls.length === 0) {
-          chosenSide = 'PUT';
-        } else {
-          chosenSide = (bullCalls[0].totalVol >= bullPuts[0].totalVol) ? 'CALL' : 'PUT';
-        }
-
-        displayList = (chosenSide === 'CALL' ? bullCalls : bullPuts);
+        // Show BOTH sides: whichever calls/puts have the bullish chart, highest volume first
+        displayList = qualifying;
+        const nC = qualifying.filter(q => q.parsed.type === 'CALL').length;
+        const nP = qualifying.length - nC;
+        const sideTxt = nC && nP ? 'CALLS + PUTS' : (nC ? 'CALLS' : 'PUTS');
         badge.className = 'badge-bull';
-        badge.textContent = `${chosenSide} ONLY (Cloud+ | V>1K)`;
+        badge.textContent = `${sideTxt} bullish (${nC}C/${nP}P | V>1K)`;
       } else {
-        const fallbackSorted = evaluated.filter(e => e.bars.length > 0).sort((a, b) => b.totalVol - a.totalVol);
-        if (fallbackSorted.length > 0) {
-          chosenSide = fallbackSorted[0].parsed.type;
-          displayList = fallbackSorted.filter(e => e.parsed.type === chosenSide);
-        } else {
-          displayList = allParsed;
-        }
+        displayList = evaluated.filter(e => e.bars.length > 0).sort((a, b) => b.totalVol - a.totalVol);
+        if (displayList.length === 0) displayList = allParsed.map(x => ({ ...x, totalVol: 0 }));
         badge.className = 'badge-neutral';
         badge.textContent = `No Cloud+ & V>1K Match`;
+      }
+
+      // A contract opened from the Spikes tab stays selectable even if it doesn't qualify
+      if (preselectOcc && !displayList.some(d => d.occ === preselectOcc)) {
+        const pre = evaluated.find(e => e.occ === preselectOcc);
+        if (pre) displayList = [pre, ...displayList];
       }
 
       select.innerHTML = displayList.map(item => {
         const lastP = item.snap?.latestTrade?.p ? `$${item.snap.latestTrade.p.toFixed(2)}` : '—';
         const volK = item.totalVol >= 1000 ? `${(item.totalVol / 1000).toFixed(1)}K` : item.totalVol;
-        return `<option value="${item.occ}">${item.parsed.strike}${item.parsed.type[0]} (${expDate.slice(5)}) ${lastP} | V:${volK}</option>`;
+        const mark = item.qualifies ? '▲ ' : '';
+        return `<option value="${item.occ}">${mark}${item.parsed.strike}${item.parsed.type[0]} (${expDate.slice(5)}) ${lastP} | V:${volK}</option>`;
       }).join('');
 
       if (preselectOcc && displayList.some(d => d.occ === preselectOcc)) {
@@ -1016,6 +1116,12 @@
     renderAllCharts();
   }
 
+  let _renderRaf = 0;
+  function scheduleRender() {
+    if (_renderRaf) return;
+    _renderRaf = requestAnimationFrame(() => { _renderRaf = 0; renderAllCharts(); });
+  }
+
   function renderAllCharts() {
     drawCandlestickChart('price-canvas', stockBars, true);
     drawCandlestickChart('option-canvas', optionBars, false);
@@ -1024,9 +1130,17 @@
   function drawCandlestickChart(canvasId, allBars, isStock, emptyMsg = 'No bar data available') {
     const canvas = document.getElementById(canvasId);
     const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = rect.width * devicePixelRatio;
-    canvas.height = rect.height * devicePixelRatio;
+    const bw = Math.round(rect.width * devicePixelRatio);
+    const bh = Math.round(rect.height * devicePixelRatio);
     const ctx = canvas.getContext('2d');
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;   // resizing also resets context state
+      canvas.height = bh;
+    } else if (ctx.reset) {
+      ctx.reset();
+    } else {
+      canvas.width = bw;   // fallback: older browsers
+    }
     ctx.scale(devicePixelRatio, devicePixelRatio);
 
     const W = rect.width;
@@ -1319,7 +1433,7 @@
         const barShift = Math.round(dx / canvas._meta.stepX);
         viewState[canvasId].offset = Math.max(0, dragStartOffset + barShift);
       }
-      renderAllCharts();
+      scheduleRender();
     });
 
     canvas.addEventListener('mouseup', (e) => {
@@ -1330,7 +1444,7 @@
     canvas.addEventListener('mouseleave', () => {
       isDragging = false;
       viewState[canvasId].crosshair = null;
-      renderAllCharts();
+      scheduleRender();
     });
 
     canvas.addEventListener('wheel', (e) => {
@@ -1347,7 +1461,7 @@
         movedDuringClick = false;
         dragStartX = t.clientX;
         dragStartOffset = viewState[canvasId].offset;
-        renderAllCharts();
+        scheduleRender();
       } else if (e.touches.length === 2) {
         isDragging = false;
         lastPinchDist = Math.hypot(
@@ -1368,7 +1482,7 @@
           const barShift = Math.round(dx / canvas._meta.stepX);
           viewState[canvasId].offset = Math.max(0, dragStartOffset + barShift);
         }
-        renderAllCharts();
+        scheduleRender();
       } else if (e.touches.length === 2 && lastPinchDist) {
         const dist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -1388,14 +1502,16 @@
       }
       isDragging = false;
       lastPinchDist = null;
-    });
+      // Stop the browser from replaying this tap as mousedown/mouseup (would place anchors twice)
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
   }
 
   window.addEventListener('resize', () => {
     if (document.getElementById('chart-tab').classList.contains('active')) renderAllCharts();
   });
 
-  /* ================= TAB 3: OPTIONS FLOW & GEX MONITOR ================= */
+  /* ================= OPTION SYMBOL PARSER ================= */
   function parseOCCSymbol(occ) {
     const match = occ.match(/^([A-Z]+)(\d{6})([CP])(\d{8})$/);
     if (!match) return null;
@@ -1407,164 +1523,451 @@
     };
   }
 
-  function toggle0DTEFlow() {
-    const btn = document.getElementById('flow-toggle-btn');
-    if (flowTimer) {
-      clearInterval(flowTimer);
-      flowTimer = null;
-      btn.textContent = '▶ Scan';
-      btn.className = 'btn-primary';
-      return;
+  /* ================= TAB 4: VOLUME / OI SPIKE DETECTOR ================= */
+  const SPIKE_CHART_PER_SIDE = 3;   // top spiking contracts per side (by V/OI) that get EMA10/20 checks
+  const SPIKE_LIST_LIMIT = 8;       // contracts shown per side inside a card
+  let spikeStocks = {};             // sym -> { sym, chain, rows, spot, oiOk, und5, und15 }
+  let spikeTimer = null;
+  let spikeBusy = false;
+  const spikeOpen = new Set();      // symbols whose contract list is expanded (survives auto-refresh)
+  const spikePrevVol = new Map();   // occ -> last seen daily volume (for ΔVol)
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function fetchJSON(url, retries = 2) {
+    const res = await fetch(url, { headers: getHeaders() });
+    if (res.status === 429 && retries > 0) {
+      await sleep(1500);
+      return fetchJSON(url, retries - 1);
     }
-    seenTrades.clear();
-    document.getElementById('flow-tape-body').innerHTML = '';
-    btn.textContent = '⏹ Stop';
-    btn.className = 'btn-danger';
-    poll0DTEFlow(true);
-    const interval = parseInt(document.getElementById('flow-poll-interval').value, 10);
-    flowTimer = setInterval(() => poll0DTEFlow(false), interval);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
   }
 
-  async function poll0DTEFlow(autoResolveExp = false) {
-    const symbol = document.getElementById('flow-symbol').value.trim().toUpperCase();
-    const expInput = document.getElementById('flow-exp-date');
-    const minSize = parseInt(document.getElementById('flow-min-size').value, 10) || 1;
-    const headers = getHeaders();
+  function addDaysStr(dateStr, n) {
+    const d = new Date(dateStr + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().split('T')[0];
+  }
 
-    if (!headers['APCA-API-KEY-ID']) {
+  function dteBetween(fromStr, toStr) {
+    return Math.round((new Date(toStr + 'T12:00:00Z') - new Date(fromStr + 'T12:00:00Z')) / 86400000);
+  }
+
+  function setSpikeStatus(msg) {
+    document.getElementById('spike-status').textContent = msg;
+  }
+
+  function readSpikeCfg() {
+    const num = (id, def) => {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) ? v : def;
+    };
+    const minDte = Math.max(0, Math.floor(num('spike-min-dte', 0)));
+    const maxDte = Math.max(minDte, Math.floor(num('spike-max-dte', 14)));
+    return {
+      minDte, maxDte,
+      minVol: Math.max(1, num('spike-min-vol', 500)),
+      minRatio: Math.max(0, num('spike-min-ratio', 1.5)),
+      pct: Math.min(25, Math.max(1, num('spike-pct', 5))),
+      skew: Math.min(95, Math.max(51, num('spike-skew', 65))) / 100
+    };
+  }
+
+  function onSpikeScopeChange() {
+    const one = document.getElementById('spike-scope').value === 'one';
+    document.getElementById('spike-symbol').style.display = one ? '' : 'none';
+  }
+
+  function onSpikeScanClick() {
+    if (spikeTimer) { stopSpikeAuto(); return; }
+    if (!getHeaders()['APCA-API-KEY-ID']) {
       document.getElementById('auth-drawer').classList.add('open');
-      if (flowTimer) toggle0DTEFlow();
       return;
     }
+    runSpikeScan();
+    const sec = parseInt(document.getElementById('spike-auto').value, 10) || 0;
+    if (sec > 0) {
+      spikeTimer = setInterval(() => { if (!document.hidden) runSpikeScan(); }, sec * 1000);
+      const btn = document.getElementById('spike-scan-btn');
+      btn.textContent = '⏹ Stop';
+      btn.className = 'btn-danger';
+    }
+  }
 
-    let expDate = expInput.value || getTodayEST();
-    if (autoResolveExp) {
-      expDate = await resolveNextExpiration(symbol, getTodayEST());
-      expInput.value = expDate;
+  function stopSpikeAuto() {
+    clearInterval(spikeTimer);
+    spikeTimer = null;
+    const btn = document.getElementById('spike-scan-btn');
+    btn.textContent = '▶ Scan';
+    btn.className = 'btn-primary';
+  }
+
+  // One underlying: chain snapshots (volume) + contracts (open interest). Returns spikes plus chain-wide call/put totals.
+  async function scanSpikesFor(sym, gte, lte, cfg) {
+    const chain = { callVol: 0, putVol: 0, callOI: 0, putOI: 0 };
+    const tr = await fetchJSON(`https://data.alpaca.markets/v2/stocks/${sym}/trades/latest?feed=iex`);
+    const spot = tr?.trade?.p || 0;
+    if (!spot) return { rows: [], spot: 0, oiOk: true, chain };
+
+    const lo = (spot * (1 - cfg.pct / 100)).toFixed(2);
+    const hi = (spot * (1 + cfg.pct / 100)).toFixed(2);
+
+    // Open interest (only the contracts endpoint has it)
+    const oiMap = {};
+    let oiOk = true;
+    try {
+      let token = null;
+      for (let p = 0; p < 6; p++) {
+        const url = `https://paper-api.alpaca.markets/v2/options/contracts?underlying_symbols=${sym}&status=active` +
+          `&expiration_date_gte=${gte}&expiration_date_lte=${lte}&strike_price_gte=${lo}&strike_price_lte=${hi}&limit=1000` +
+          (token ? `&page_token=${token}` : '');
+        const d = await fetchJSON(url);
+        (d.option_contracts || []).forEach(c => { oiMap[c.symbol] = parseInt(c.open_interest || '0', 10) || 0; });
+        token = d.next_page_token;
+        if (!token) break;
+      }
+    } catch (e) {
+      oiOk = false;
+      console.warn('OI fetch failed for', sym, e);
+    }
+    Object.entries(oiMap).forEach(([occ, oi]) => {
+      const p = parseOCCSymbol(occ);
+      if (!p) return;
+      if (p.type === 'CALL') chain.callOI += oi; else chain.putOI += oi;
+    });
+
+    // Volume + greeks
+    const snaps = {};
+    let token = null;
+    for (let p = 0; p < 6; p++) {
+      const url = `https://data.alpaca.markets/v1beta1/options/snapshots/${sym}?feed=indicative` +
+        `&expiration_date_gte=${gte}&expiration_date_lte=${lte}&strike_price_gte=${lo}&strike_price_lte=${hi}&limit=1000` +
+        (token ? `&page_token=${token}` : '');
+      const d = await fetchJSON(url);
+      Object.assign(snaps, d.snapshots || {});
+      token = d.next_page_token;
+      if (!token) break;
     }
 
+    const today = getTodayEST();
+    const rows = [];
+    for (const [occ, snap] of Object.entries(snaps)) {
+      const p = parseOCCSymbol(occ);
+      if (!p) continue;
+      const vol = snap.dailyBar?.v || 0;
+      if (p.type === 'CALL') chain.callVol += vol; else chain.putVol += vol;
+
+      const prev = spikePrevVol.get(occ);
+      spikePrevVol.set(occ, vol);
+      const dVol = prev === undefined ? null : vol - prev;
+      if (vol < cfg.minVol) continue;
+
+      const oi = oiMap[occ] ?? 0;
+      const ratio = oiOk ? vol / Math.max(oi, 1) : null;
+      if (oiOk && ratio < cfg.minRatio) continue;
+
+      const expDate = `20${p.exp.slice(0, 2)}-${p.exp.slice(2, 4)}-${p.exp.slice(4, 6)}`;
+      rows.push({
+        sym, occ, type: p.type, strike: p.strike, expDate,
+        dte: dteBetween(today, expDate),
+        vol, oi, ratio, dVol,
+        last: snap.latestTrade?.p ?? null,
+        delta: snap.greeks?.delta ?? null,
+        score: ratio !== null ? ratio : vol,
+        t5: null, t15: null
+      });
+    }
+    rows.sort((a, b) => b.score - a.score);
+    return { rows, spot, oiOk, chain };
+  }
+
+  function trendOf(bars) {
+    if (!bars || bars.length < 10) return null;
+    const closes = bars.map(b => b.c);
+    const e10 = calcEMA(closes, 10).pop();
+    const e20 = calcEMA(closes, 20).pop();
+    return { bull: e10 > e20, n: bars.length };
+  }
+
+  async function fetchOptionBarsMap(occs, tf, startISO) {
+    const out = {};
+    for (let i = 0; i < occs.length; i += 5) {
+      const chunk = occs.slice(i, i + 5);
+      try {
+        const d = await fetchJSON(
+          `https://data.alpaca.markets/v1beta1/options/bars?symbols=${chunk.join(',')}&timeframe=${tf}&start=${startISO}&sort=desc&limit=2500`
+        );
+        Object.entries(d.bars || {}).forEach(([k, v]) => { out[k] = v.slice().reverse(); });
+      } catch (e) {
+        console.warn('Option bars chunk failed', tf, e);
+      }
+    }
+    return out;
+  }
+
+  async function fetchStockTrend(sym, tf, startISO) {
     try {
-      const stockRes = await fetch(`https://data.alpaca.markets/v2/stocks/${symbol}/trades/latest?feed=iex`, { headers });
-      const stockData = await stockRes.json();
-      const spot = stockData?.trade?.p || 0;
-      document.getElementById('flow-spot').textContent = `$${spot.toFixed(2)}`;
-      if (!spot) return;
+      const d = await fetchJSON(
+        `https://data.alpaca.markets/v2/stocks/${sym}/bars?timeframe=${tf}&start=${startISO}&sort=desc&limit=300&feed=iex`
+      );
+      return trendOf((d.bars || []).slice().reverse());
+    } catch (e) {
+      return null;
+    }
+  }
 
-      const minStrike = (spot * 0.95).toFixed(2);
-      const maxStrike = (spot * 1.05).toFixed(2);
-      const url = `https://data.alpaca.markets/v1beta1/options/snapshots/${symbol}?feed=indicative&expiration_date=${expDate}&strike_price_gte=${minStrike}&strike_price_lte=${maxStrike}&limit=250`;
+  async function attachTrends(rows, syms) {
+    const startISO = new Date(Date.now() - 5 * 86400000).toISOString();
+    if (rows.length > 0) {
+      const occs = rows.map(r => r.occ);
+      const map5 = await fetchOptionBarsMap(occs, '5Min', startISO);
+      const map15 = await fetchOptionBarsMap(occs, '15Min', startISO);
+      rows.forEach(r => {
+        r.t5 = trendOf(map5[r.occ]);
+        r.t15 = trendOf(map15[r.occ]);
+      });
+    }
+    const und = {};
+    for (let i = 0; i < syms.length; i += 5) {
+      await Promise.all(syms.slice(i, i + 5).map(async s => {
+        und[s] = {
+          t5: await fetchStockTrend(s, '5Min', startISO),
+          t15: await fetchStockTrend(s, '15Min', startISO)
+        };
+      }));
+    }
+    return und;
+  }
 
-      const optRes = await fetch(url, { headers });
-      const optData = await optRes.json();
-      const snapshots = optData.snapshots || {};
+  async function runSpikeScan() {
+    if (spikeBusy) return;
+    if (!getHeaders()['APCA-API-KEY-ID']) {
+      document.getElementById('auth-drawer').classList.add('open');
+      return;
+    }
+    spikeBusy = true;
+    const cfg = readSpikeCfg();
+    const scope = document.getElementById('spike-scope').value;
+    const one = document.getElementById('spike-symbol').value.trim().toUpperCase();
+    const symbols = scope === 'one' && one ? [one] : watchlist.slice();
+    const today = getTodayEST();
+    const gte = addDaysStr(today, cfg.minDte);
+    const lte = addDaysStr(today, cfg.maxDte);
 
-      let totalCallVol = 0;
-      let totalPutVol = 0;
-      let totalNetGex = 0;
-      const strikeMap = new Map();
-      const newPrints = [];
-
-      for (const [occ, snap] of Object.entries(snapshots)) {
-        const parsed = parseOCCSymbol(occ);
-        if (!parsed) continue;
-
-        const trade = snap.latestTrade;
-        const quote = snap.latestQuote;
-        const greeks = snap.greeks || {};
-        const tradeSize = trade?.s || 0;
-        const gamma = greeks.gamma || 0;
-
-        const gexVal = gamma * tradeSize * 100 * (spot * spot) * 0.01 * (parsed.type === 'CALL' ? 1 : -1);
-        totalNetGex += gexVal;
-
-        if (parsed.type === 'CALL') totalCallVol += tradeSize;
-        else totalPutVol += tradeSize;
-
-        if (!strikeMap.has(parsed.strike)) {
-          strikeMap.set(parsed.strike, { strike: parsed.strike, callVol: 0, putVol: 0, gex: 0, iv: snap.impliedVolatility || 0 });
-        }
-        const row = strikeMap.get(parsed.strike);
-        if (parsed.type === 'CALL') row.callVol += tradeSize;
-        else row.putVol += tradeSize;
-        row.gex += gexVal;
-        if (snap.impliedVolatility) row.iv = snap.impliedVolatility;
-
-        if (trade && trade.t && seenTrades.get(occ) !== trade.t) {
-          seenTrades.set(occ, trade.t);
-          if (trade.s >= minSize) {
-            const ask = quote?.ap || 0;
-            const bid = quote?.bp || 0;
-            let side = 'MID';
-            let isBullish = null;
-
-            if (ask > 0 && trade.p >= ask) {
-              side = 'ASK+';
-              isBullish = parsed.type === 'CALL';
-            } else if (bid > 0 && trade.p <= bid) {
-              side = 'BID-';
-              isBullish = parsed.type === 'PUT';
-            }
-
-            newPrints.push({
-              occ,
-              time: new Date(trade.t).toLocaleTimeString('en-US', { hour12: false }),
-              strike: parsed.strike,
-              type: parsed.type,
-              size: trade.s,
-              price: trade.p.toFixed(2),
-              bidAsk: `${bid.toFixed(2)}/${ask.toFixed(2)}`,
-              side,
-              isBullish,
-              delta: greeks.delta ? greeks.delta.toFixed(2) : '—'
-            });
-          }
+    const stocks = {};
+    let oiWarn = false;
+    try {
+      for (let i = 0; i < symbols.length; i++) {
+        setSpikeStatus(`Scanning ${symbols[i]} (${i + 1}/${symbols.length})…`);
+        try {
+          const res = await scanSpikesFor(symbols[i], gte, lte, cfg);
+          if (!res.oiOk) oiWarn = true;
+          stocks[symbols[i]] = { sym: symbols[i], chain: res.chain, rows: res.rows, spot: res.spot, oiOk: res.oiOk, und5: null, und15: null };
+        } catch (e) {
+          console.warn('Spike scan failed for', symbols[i], e);
         }
       }
 
-      document.getElementById('flow-call-vol').textContent = totalCallVol.toLocaleString();
-      document.getElementById('flow-put-vol').textContent = totalPutVol.toLocaleString();
-      document.getElementById('flow-pc-ratio').textContent = totalCallVol > 0 ? (totalPutVol / totalCallVol).toFixed(2) : '0.00';
-      const gexEl = document.getElementById('flow-net-gex');
-      gexEl.textContent = `$${(totalNetGex / 1e6).toFixed(2)}M`;
-      gexEl.className = totalNetGex >= 0 ? 'bull' : 'bear';
-
-      const tapeBody = document.getElementById('flow-tape-body');
-      newPrints.forEach(p => {
-        const tr = document.createElement('tr');
-        const sideCls = p.isBullish === true ? 'bull' : p.isBullish === false ? 'bear' : '';
-        tr.innerHTML = `
-          <td>${p.time}</td>
-          <td><span class="ticker-link" onclick="openInChart('${symbol}', '${p.occ}', '${expDate}')">${p.strike}</span></td>
-          <td class="${p.type === 'CALL' ? 'bull' : 'bear'}">${p.type[0]}</td>
-          <td><strong>${p.size}</strong></td>
-          <td>$${p.price}</td>
-          <td>${p.bidAsk}</td>
-          <td class="${sideCls}">${p.side}</td>
-          <td>${p.delta}</td>
-        `;
-        tapeBody.prepend(tr);
+      // EMA checks: top N spiking calls and top N spiking puts per stock
+      const toCheck = [];  // contract-level chart checks are no longer shown on the cards; only the stock's own 5m/15m trend is fetched
+      setSpikeStatus('Checking stock 5m/15m trend…');
+      const und = await attachTrends(toCheck, Object.keys(stocks));
+      Object.values(stocks).forEach(st => {
+        st.und5 = und[st.sym]?.t5 || null;
+        st.und15 = und[st.sym]?.t15 || null;
       });
 
-      while (tapeBody.children.length > 100) tapeBody.removeChild(tapeBody.lastChild);
-
-      const wallsBody = document.getElementById('flow-walls-body');
-      const sortedStrikes = Array.from(strikeMap.values()).sort((a, b) => b.strike - a.strike);
-      wallsBody.innerHTML = sortedStrikes.length
-        ? sortedStrikes.map(s => `
-            <tr class="${Math.abs(s.strike - spot) < (spot * 0.003) ? 'spot-row' : ''}">
-              <td><strong>${s.strike}</strong></td>
-              <td class="bull">${s.callVol.toLocaleString()}</td>
-              <td class="bear">${s.putVol.toLocaleString()}</td>
-              <td class="${s.gex >= 0 ? 'bull' : 'bear'}">$${(s.gex / 1e3).toFixed(1)}K</td>
-              <td>${(s.iv * 100).toFixed(1)}%</td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="5" class="muted">No contracts found for ${symbol} on ${expDate}.</td></tr>`;
-
-    } catch (err) {
-      console.error('Flow Poll Error:', err);
+      spikeStocks = stocks;
+      renderSpikes();
+      const nSpikes = Object.values(stocks).reduce((s, st) => s + st.rows.length, 0);
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setSpikeStatus(`${Object.keys(stocks).length} stocks · ${nSpikes} spikes @ ${t}${oiWarn ? ' (OI unavailable for some)' : ''}`);
+    } catch (e) {
+      setSpikeStatus(`Error: ${e.message}`);
+    } finally {
+      spikeBusy = false;
     }
   }
+
+  function spikeToggle(sym, isOpen) {
+    if (isOpen) spikeOpen.add(sym); else spikeOpen.delete(sym);
+  }
+
+  function trendGlyph(t) {
+    if (!t) return '<span class="dim">—</span>';
+    return t.bull ? '<span class="bull">▲</span>' : '<span class="bear">▼</span>';
+  }
+
+  function fmtK(v) {
+    return v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(v);
+  }
+
+  function sideStats(rows, type) {
+    const r = rows.filter(x => x.type === type);
+    const both = r.filter(x => x.t5?.bull && x.t15?.bull);
+    return {
+      n: r.length,
+      vol: r.reduce((s, x) => s + x.vol, 0),
+      checked: r.filter(x => x.t5 && x.t15).length,
+      both: both.length,
+      bothVol: both.reduce((s, x) => s + x.vol, 0)
+    };
+  }
+
+  // Per-stock verdict: where is volume skewed, and which side has the bullish chart?
+  function summarizeStock(st, skewHi) {
+    const cv = st.chain.callVol, pv = st.chain.putVol, tot = cv + pv;
+    const callShare = tot > 0 ? cv / tot : null;
+    let skew = 'NONE';
+    if (callShare !== null) skew = callShare >= skewHi ? 'CALL' : callShare <= 1 - skewHi ? 'PUT' : 'BAL';
+
+    const cs = sideStats(st.rows, 'CALL');
+    const ps = sideStats(st.rows, 'PUT');
+    let chartSide = 'NONE';
+    if (cs.bothVol > ps.bothVol) chartSide = 'CALL';
+    else if (ps.bothVol > cs.bothVol) chartSide = 'PUT';
+
+    const aligned = (skew === 'CALL' || skew === 'PUT') && skew === chartSide;
+    const oiTot = st.chain.callOI + st.chain.putOI;
+    const oiShare = st.oiOk && oiTot > 0 ? st.chain.callOI / oiTot : null;
+    const strength = callShare === null ? 0 : Math.abs(callShare - 0.5) * Math.log10(tot + 10);
+    return { st, tot, callShare, oiShare, skew, cs, ps, chartSide, aligned, strength };
+  }
+
+  function verdictText(s) {
+    const sk = s.skew, ch = s.chartSide;
+    if (sk === 'NONE') return '<span class="dim">No option volume yet for this ticker.</span>';
+    const skTxt = sk === 'CALL' ? 'Volume is skewed to calls'
+      : sk === 'PUT' ? 'Volume is skewed to puts'
+      : 'Volume is balanced between calls and puts';
+    if (s.st.rows.length === 0) return `${skTxt}. No contract is spiking vs open interest.`;
+    if (ch === 'NONE') return `${skTxt}. No spiking call or put has a bullish 5m + 15m chart.`;
+    const chTxt = ch === 'CALL' ? 'calls' : 'puts';
+    if (s.aligned) {
+      return `<strong class="${ch === 'CALL' ? 'bull' : 'bear'}">✓ Aligned:</strong> ${skTxt.toLowerCase()} and ${chTxt} have the bullish chart${ch === 'PUT' ? ' (bearish for the stock)' : ''}.`;
+    }
+    if (sk === 'BAL') return `${skTxt}; the bullish chart is on ${chTxt}.`;
+    return `<strong class="warn">⚠ Mixed:</strong> ${skTxt.toLowerCase()}, but the bullish chart is on ${chTxt}.`;
+  }
+
+  function contractTable(rows, bullOnly) {
+    let r = rows;
+    if (bullOnly) r = r.filter(x => x.t5?.bull && x.t15?.bull);
+    if (r.length === 0) return '<div class="dim" style="padding:3px 0; font-size:11px;">None</div>';
+    const shown = r.slice(0, SPIKE_LIST_LIMIT);
+    const body = shown.map(x => {
+      const cls = x.type === 'CALL' ? 'bull' : 'bear';
+      const ratioTxt = x.ratio === null ? '—' : (x.oi === 0 ? 'new' : x.ratio.toFixed(1) + 'x');
+      const dTxt = x.dVol === null ? '—' : (x.dVol > 0 ? '+' + fmtK(x.dVol) : '0');
+      return `<tr>
+        <td><button class="link-btn ticker-link ${cls}" onclick="openInChart('${x.sym}', '${x.occ}', '${x.expDate}')">${x.strike}${x.type[0]} <span class="dim">${x.expDate.slice(5)}</span></button></td>
+        <td>${x.dte}d</td>
+        <td><strong>${fmtK(x.vol)}</strong></td>
+        <td>${ratioTxt}</td>
+        <td class="${x.dVol > 0 ? 'bull' : 'dim'}">${dTxt}</td>
+        <td>${trendGlyph(x.t5)}</td>
+        <td>${trendGlyph(x.t15)}</td>
+      </tr>`;
+    }).join('');
+    const more = r.length > shown.length ? `<div class="dim" style="font-size:10.5px; padding-top:2px;">+${r.length - shown.length} more</div>` : '';
+    return `<div style="overflow-x:auto;"><table class="mini-table">
+      <thead><tr><th>Contract</th><th>DTE</th><th>Vol</th><th>V/OI</th><th>Δ</th><th>5m</th><th>15m</th></tr></thead>
+      <tbody>${body}</tbody></table></div>${more}`;
+  }
+
+  function stockCardHTML(s, bullOnly) {
+    const st = s.st;
+    const cShare = s.callShare === null ? 0 : Math.round(s.callShare * 100);
+    const pShare = s.callShare === null ? 0 : 100 - cShare;
+    const pc = st.chain.callVol > 0 ? (st.chain.putVol / st.chain.callVol).toFixed(2) : '—';
+
+    let badgeCls = 'skew-none', badgeTxt = 'NO VOLUME';
+    if (s.skew === 'CALL') { badgeCls = 'skew-call'; badgeTxt = `CALL-HEAVY ${cShare}%`; }
+    else if (s.skew === 'PUT') { badgeCls = 'skew-put'; badgeTxt = `PUT-HEAVY ${pShare}%`; }
+    else if (s.skew === 'BAL') { badgeCls = 'skew-bal'; badgeTxt = `BALANCED ${cShare}/${pShare}`; }
+
+    let oiLine = '';
+    if (s.oiShare !== null && s.callShare !== null) {
+      const oiPct = Math.round(s.oiShare * 100);
+      const diff = cShare - oiPct;
+      oiLine = `<div class="oi-line">Calls are ${cShare}% of today's volume vs ${oiPct}% of open interest (${diff >= 0 ? '+' : ''}${diff} pts)</div>`;
+    }
+
+    const callRows = st.rows.filter(r => r.type === 'CALL');
+    const putRows = st.rows.filter(r => r.type === 'PUT');
+    const cardCls = s.skew === 'CALL' ? 'call-heavy' : s.skew === 'PUT' ? 'put-heavy' : '';
+
+    const sideBox = (label, cls, ss) => `
+      <div class="side-box">
+        <b class="${cls}">${label} spikes</b><br>
+        ${ss.n} · vol ${fmtK(ss.vol)}<br>
+        ${ss.checked ? `bullish chart <strong class="${ss.both ? cls : 'dim'}">${ss.both}/${ss.checked}</strong>` : '<span class="dim">no chart check</span>'}
+      </div>`;
+
+    const details = st.rows.length === 0 ? '' : `
+      <details ${spikeOpen.has(st.sym) ? 'open' : ''} ontoggle="spikeToggle('${st.sym}', this.open)">
+        <summary>Show spiking contracts (${st.rows.length})</summary>
+        <div class="mini-title bull">CALLS</div>${contractTable(callRows, bullOnly)}
+        <div class="mini-title bear">PUTS</div>${contractTable(putRows, bullOnly)}
+      </details>`;
+
+    return `
+      <div class="stock-card ${cardCls}">
+        <div class="stock-head">
+          <span><button class="link-btn stock-sym" onclick="openInChart('${st.sym}')" aria-label="Open ${st.sym} chart">${st.sym}</button>
+            <span class="dim" style="font-size:10.5px; margin-left:4px;">stock 5m/15m</span> ${trendGlyph(st.und5)} ${trendGlyph(st.und15)}</span>
+          <span class="skew-badge ${badgeCls}">${badgeTxt}</span>
+        </div>
+        <div class="split-bar"><span class="c" style="width:${cShare}%"></span><span class="p" style="width:${pShare}%"></span></div>
+        <div class="split-legend">
+          <span class="bull">Calls ${fmtK(st.chain.callVol)}</span>
+          <span class="bear">Puts ${fmtK(st.chain.putVol)}</span>
+        </div>
+      </div>`;
+  }
+
+  function renderSpikes() {
+    const grid = document.getElementById('spike-grid');
+    const overview = document.getElementById('spike-overview');
+    const cfg = readSpikeCfg();
+    const bullOnly = document.getElementById('spike-bull-only').checked;
+    const view = document.getElementById('spike-view').value;
+    const filter = document.getElementById('spike-filter').value;
+
+    let list = Object.values(spikeStocks).map(st => summarizeStock(st, cfg.skew));
+    if (list.length === 0) {
+      overview.style.display = 'none';
+      grid.innerHTML = '<div class="panel muted">No data yet. Tap "▶ Scan".</div>';
+      return;
+    }
+
+    const nCall = list.filter(s => s.skew === 'CALL').length;
+    const nPut = list.filter(s => s.skew === 'PUT').length;
+    overview.innerHTML = `<strong>${list.length} scanned:</strong>
+      <span class="bull">${nCall} call-heavy</span> ·
+      <span class="bear">${nPut} put-heavy</span> ·
+      <span class="dim">${list.length - nCall - nPut} balanced (hidden)</span>`;
+    overview.style.display = 'block';
+
+    // Only skewed stocks are shown; balanced ones are hidden
+    list = list.filter(s => s.skew === 'CALL' || s.skew === 'PUT');
+    if (filter === 'CALL') list = list.filter(s => s.skew === 'CALL');
+    else if (filter === 'PUT') list = list.filter(s => s.skew === 'PUT');
+
+    if (view === 'sym') list.sort((a, b) => a.st.sym.localeCompare(b.st.sym));
+    else if (view === 'vol') list.sort((a, b) => b.tot - a.tot);
+    else list.sort((a, b) => b.strength - a.strength);
+
+    grid.innerHTML = list.length
+      ? list.map(s => stockCardHTML(s, bullOnly)).join('')
+      : '<div class="panel muted">No stock is skewed to calls or puts right now. Lower the Skew% setting to see more.</div>';
+  }
+
+  // Refresh once when the tab comes back to the foreground (interval skips scans while hidden)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && spikeTimer && !spikeBusy) runSpikeScan();
+  });
 
   // Boot
   initAuth();
