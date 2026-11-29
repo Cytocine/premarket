@@ -33,36 +33,36 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 8px 12px;
+      padding: 6px 10px;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .brand { font-weight: 700; font-size: 15px; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .brand { font-weight: 700; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 5px; }
     .brand span { color: var(--accent); }
-    .header-right { display: flex; align-items: center; gap: 8px; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
 
     .auth-drawer {
       display: none;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       background: var(--bg-elevated);
       border-bottom: 1px solid var(--border);
     }
     .auth-drawer.open { display: flex; }
-    .auth-drawer input { flex: 1 1 140px; }
+    .auth-drawer input { flex: 1 1 130px; }
 
     input, select, button {
       background: var(--bg-elevated);
       color: var(--text-main);
       border: 1px solid #363a45;
-      padding: 7px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      min-height: 38px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      min-height: 32px;
       outline: none;
     }
     input:focus, select:focus { border-color: var(--accent); }
@@ -85,14 +85,14 @@
       border: 1px solid transparent;
       border-bottom: none;
       color: var(--text-muted);
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 6px 6px 0 0;
       font-size: 13px;
-      min-height: 40px;
+      min-height: 36px;
     }
     .tab-btn.active { background: var(--bg-main); color: #fff; border-color: var(--border); }
 
-    main { padding: 10px 12px; max-width: 1600px; margin: 0 auto; }
+    main { padding: 8px 10px; max-width: 1600px; margin: 0 auto; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
@@ -102,54 +102,55 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
+      gap: 6px;
+      padding: 6px 8px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
     }
     .control-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .scroll-strip {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       width: 100%;
-      padding-bottom: 2px;
     }
     .scroll-strip::-webkit-scrollbar { display: none; }
 
     .metrics-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill {
       background: var(--bg-elevated);
-      padding: 5px 9px;
-      border-radius: 5px;
+      padding: 4px 8px;
+      border-radius: 4px;
       font-size: 11px;
       color: var(--text-muted);
       white-space: nowrap;
     }
     .pill strong { color: #fff; margin-left: 3px; }
-    .badge-bull { background: rgba(38, 166, 154, 0.18); color: var(--bull); padding: 3px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
-    .badge-neutral { background: rgba(245, 158, 11, 0.18); color: var(--warn); padding: 3px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+    .badge-bull { background: rgba(38, 166, 154, 0.18); color: var(--bull); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10px; }
+    .badge-neutral { background: rgba(245, 158, 11, 0.18); color: var(--warn); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10px; }
 
     .panel {
       background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
+      border-radius: 6px;
+      padding: 6px;
+      min-width: 0;
     }
     .panel h4 {
-      margin: 0 0 8px 0;
-      font-size: 12px;
+      margin: 0 0 4px 0;
+      font-size: 11px;
       color: #fff;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      line-height: 1.2;
     }
 
     /* Tables */
@@ -160,12 +161,12 @@
       top: 0;
       background: var(--bg-elevated);
       color: var(--text-muted);
-      padding: 9px 6px;
+      padding: 8px 6px;
       border-bottom: 1px solid var(--border);
       z-index: 2;
       white-space: nowrap;
     }
-    td { padding: 8px 6px; border-bottom: 1px solid var(--bg-elevated); white-space: nowrap; }
+    td { padding: 7px 6px; border-bottom: 1px solid var(--bg-elevated); white-space: nowrap; }
     th:first-child, td:first-child {
       text-align: left;
       position: sticky;
@@ -179,19 +180,20 @@
     .muted { text-align: center !important; color: var(--text-muted) !important; padding: 20px !important; }
     .ticker-link { color: #60a5fa; font-weight: 700; cursor: pointer; font-size: 13px; }
 
-    /* Dual Side-by-Side Chart Grid */
+    /* Dual Side-by-Side Chart Grid (Fits Viewport Without Vertical Scrolling) */
     .dual-chart-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
     .chart-box {
       position: relative;
       width: 100%;
-      height: 480px;
+      height: calc(100dvh - 190px);
+      min-height: 260px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 5px;
       overflow: hidden;
     }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
@@ -200,23 +202,34 @@
     .flow-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
     .spot-row { background: rgba(41, 98, 255, 0.16) !important; }
 
-    /* Mobile-First Responsive Overrides */
+    /* Mobile-First Viewport Fit (Both Charts Visible Above the Fold) */
     @media (max-width: 860px) {
-      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-      .dual-chart-grid, .flow-grid { grid-template-columns: 1fr; }
-      .chart-box { height: 340px; }
-      main { padding: 8px; }
-      .toolbar { padding: 8px; gap: 6px; }
-      button, input, select { min-height: 40px; font-size: 13px; }
+      body { padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
+      .flow-grid { grid-template-columns: 1fr; }
+      main { padding: 4px 6px; }
+      .toolbar { padding: 5px 6px; gap: 4px; margin-bottom: 5px; }
+      button, input, select { min-height: 32px; padding: 4px 7px; font-size: 12px; }
 
-      /* Dock Navigation Bar to Bottom for Thumb Access */
+      /* Keep both charts visible simultaneously without scrolling down */
+      .dual-chart-grid {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      .chart-box {
+        height: calc((100dvh - 225px) / 2);
+        min-height: 155px;
+      }
+      .panel { padding: 5px; }
+      .panel h4 { font-size: 10.5px; margin-bottom: 3px; }
+
+      /* Compact Bottom Tab Bar */
       .tab-bar {
         position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
         z-index: 30;
-        padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+        padding: 3px 6px calc(3px + env(safe-area-inset-bottom));
         background: var(--bg-panel);
         border-top: 1px solid var(--border);
         border-bottom: none;
@@ -224,10 +237,11 @@
       }
       .tab-btn {
         flex: 1;
-        border-radius: 6px;
+        border-radius: 5px;
         border: none;
-        padding: 8px 4px;
+        padding: 6px 4px;
         font-size: 12px;
+        min-height: 36px;
         text-align: center;
       }
       .tab-btn.active {
@@ -242,7 +256,7 @@
 <header>
   <div class="brand">⚡ <span>CytoSwing</span></div>
   <div class="header-right">
-    <span id="auth-status" style="font-size: 11px; color: var(--text-muted);">Keys not set</span>
+    <span id="auth-status" style="font-size: 11px; color: var(--text-muted);">Keys needed</span>
     <button onclick="toggleAuthDrawer()">🔑 Keys</button>
   </div>
 </header>
@@ -264,7 +278,7 @@
   <section id="watchlist-tab" class="tab-pane active">
     <div class="toolbar">
       <div class="control-group" style="flex: 1;">
-        <input type="text" id="add-ticker-input" placeholder="Add Ticker (e.g. PLTR)" style="width: 135px; text-transform: uppercase;" />
+        <input type="text" id="add-ticker-input" placeholder="Add Ticker (e.g. PLTR)" style="width: 130px; text-transform: uppercase;" />
         <button onclick="addTicker()">+ Add</button>
         <button class="btn-primary" onclick="refreshWatchlist()">↻ Sync</button>
       </div>
@@ -296,13 +310,13 @@
     </div>
   </section>
 
-  <!-- TAB 2: DUAL SIDE-BY-SIDE STOCK & OPTION CHARTS -->
+  <!-- TAB 2: DUAL STOCK & OPTION CHARTS -->
   <section id="chart-tab" class="tab-pane">
     <div class="toolbar">
       <!-- Primary Ticker & Contract Strip -->
       <div class="scroll-strip">
         <button onclick="stepWatchlist(-1)" title="Previous Stock">◀</button>
-        <input type="text" id="chart-symbol" value="SPY" style="width: 72px; text-transform: uppercase; font-weight: 700; text-align: center;" onchange="loadDualCharts()" />
+        <input type="text" id="chart-symbol" value="SPY" style="width: 64px; text-transform: uppercase; font-weight: 700; text-align: center;" onchange="loadDualCharts()" />
         <button onclick="stepWatchlist(1)" title="Next Stock">▶</button>
         <span id="wl-pos-badge" class="pill">1/10</span>
 
@@ -314,10 +328,10 @@
         </select>
 
         <input type="date" id="chart-opt-exp" onchange="loadOptionChainForChart(null, false)" />
-        <select id="chart-opt-contract" onchange="loadSelectedOptionBars()" style="max-width: 210px;">
+        <select id="chart-opt-contract" onchange="loadSelectedOptionBars()" style="max-width: 195px;">
           <option value="">Scanning bullish contracts...</option>
         </select>
-        <button class="btn-primary" onclick="loadDualCharts()">↻ Live</button>
+        <button class="btn-primary" onclick="loadDualCharts()">↻</button>
       </div>
 
       <!-- Swipeable Drawing & Zoom Tool Strip -->
@@ -326,34 +340,34 @@
         <button class="btn-tool" data-tool="hline" onclick="setDrawTool('hline', this)">― H-Line</button>
         <button class="btn-tool" data-tool="trend" onclick="setDrawTool('trend', this)">╱ Trend</button>
         <button class="btn-tool" data-tool="fib" onclick="setDrawTool('fib', this)">⫼ Fib</button>
-        <button onclick="undoDrawing()">↩ Undo</button>
-        <button onclick="clearDrawings()">🗑 Clear</button>
-        <button onclick="zoomChart(0.75)">＋ Zoom</button>
-        <button onclick="zoomChart(1.33)">－ Zoom</button>
+        <button onclick="undoDrawing()">↩</button>
+        <button onclick="clearDrawings()">🗑</button>
+        <button onclick="zoomChart(0.75)">＋</button>
+        <button onclick="zoomChart(1.33)">－</button>
         <button onclick="resetChartView()">Reset</button>
       </div>
     </div>
 
     <div class="dual-chart-grid">
-      <!-- Left Section: Underlying Stock Chart -->
-      <div class="panel" style="padding: 8px;">
+      <!-- Top / Left Section: Underlying Stock Chart -->
+      <div class="panel">
         <h4>
-          <span id="stock-chart-title">SPY — Equity (10/20 Cloud)</span>
-          <span id="stock-ohlc-readout" style="font-size: 11px; color: var(--text-muted); font-weight: 400;">Touch or hover chart</span>
+          <span id="stock-chart-title">SPY — Equity</span>
+          <span id="stock-ohlc-readout" style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">Touch/hover chart</span>
         </h4>
         <div class="chart-box">
           <canvas id="price-canvas"></canvas>
         </div>
       </div>
 
-      <!-- Right Section: Bullish Option Contract Chart -->
-      <div class="panel" style="padding: 8px;">
+      <!-- Bottom / Right Section: Bullish Option Contract Chart -->
+      <div class="panel">
         <h4>
           <span>
-            <span id="option-chart-title">Bullish Option Signal</span>
-            <span id="option-signal-badge" class="badge-bull" style="margin-left: 4px;">EMA10 &gt; EMA20 | Vol &gt; 1K</span>
+            <span id="option-chart-title">Option Signal</span>
+            <span id="option-signal-badge" class="badge-bull" style="margin-left: 4px;">EMA10&gt;20 | Vol&gt;1K</span>
           </span>
-          <span id="option-ohlc-readout" style="font-size: 11px; color: var(--text-muted); font-weight: 400;">Scanning...</span>
+          <span id="option-ohlc-readout" style="font-size: 10.5px; color: var(--text-muted); font-weight: 400;">Scanning...</span>
         </h4>
         <div class="chart-box">
           <canvas id="option-canvas"></canvas>
@@ -367,10 +381,10 @@
     <div class="toolbar">
       <div class="scroll-strip">
         <button onclick="stepFlowWatchlist(-1)">◀</button>
-        <input type="text" id="flow-symbol" value="SPY" maxlength="6" style="width: 72px; text-transform: uppercase; font-weight: 700; text-align: center;" />
+        <input type="text" id="flow-symbol" value="SPY" maxlength="6" style="width: 66px; text-transform: uppercase; font-weight: 700; text-align: center;" />
         <button onclick="stepFlowWatchlist(1)">▶</button>
         <input type="date" id="flow-exp-date" />
-        <input type="number" id="flow-min-size" value="25" min="1" step="10" style="width: 68px;" title="Min Size" />
+        <input type="number" id="flow-min-size" value="25" min="1" step="10" style="width: 64px;" title="Min Size" />
         <select id="flow-poll-interval">
           <option value="15000">15s</option>
           <option value="30000" selected>30s</option>
@@ -742,7 +756,7 @@
     const headers = getHeaders();
     if (!headers['APCA-API-KEY-ID']) return;
 
-    document.getElementById('stock-chart-title').textContent = `${sym} — Equity (${tf})`;
+    document.getElementById('stock-chart-title').textContent = `${sym} (${tf})`;
     const daysBack = tf === '1Day' ? 240 : 12;
     const start = new Date(Date.now() - daysBack * 86400000).toISOString();
 
@@ -883,7 +897,7 @@
 
         displayList = (chosenSide === 'CALL' ? bullCalls : bullPuts);
         badge.className = 'badge-bull';
-        badge.textContent = `BULLISH ${chosenSide} ONLY (Cloud+ | Vol > 1K)`;
+        badge.textContent = `${chosenSide} ONLY (Cloud+ | V>1K)`;
       } else {
         const fallbackSorted = evaluated.filter(e => e.bars.length > 0).sort((a, b) => b.totalVol - a.totalVol);
         if (fallbackSorted.length > 0) {
@@ -893,13 +907,13 @@
           displayList = allParsed;
         }
         badge.className = 'badge-neutral';
-        badge.textContent = `No Cloud+ & Vol>1K Match`;
+        badge.textContent = `No Cloud+ & V>1K Match`;
       }
 
       select.innerHTML = displayList.map(item => {
         const lastP = item.snap?.latestTrade?.p ? `$${item.snap.latestTrade.p.toFixed(2)}` : '—';
         const volK = item.totalVol >= 1000 ? `${(item.totalVol / 1000).toFixed(1)}K` : item.totalVol;
-        return `<option value="${item.occ}">${item.parsed.strike} ${item.parsed.type} (${expDate.slice(5)}) ${lastP} | V:${volK}</option>`;
+        return `<option value="${item.occ}">${item.parsed.strike}${item.parsed.type[0]} (${expDate.slice(5)}) ${lastP} | V:${volK}</option>`;
       }).join('');
 
       if (preselectOcc && displayList.some(d => d.occ === preselectOcc)) {
@@ -927,7 +941,7 @@
     const ivStr = snap.impliedVolatility !== undefined ? `${(snap.impliedVolatility * 100).toFixed(1)}%` : '—';
 
     document.getElementById('option-chart-title').textContent = parsed
-      ? `${parsed.root} ${parsed.strike} ${parsed.type} (${tf})`
+      ? `${parsed.strike}${parsed.type[0]} (${tf})`
       : occ;
     document.getElementById('option-ohlc-readout').textContent = `Δ ${deltaStr} | IV ${ivStr}`;
 
@@ -1041,19 +1055,19 @@
     const startIdx = Math.max(0, endIdx - visCount);
     const bars = allBars.slice(startIdx, endIdx);
 
-    const padRight = 54;
-    const padBottom = 22;
+    const padRight = W < 500 ? 44 : 54;
+    const padBottom = 18;
     const chartH = H - padBottom;
-    const priceH = chartH * 0.74;
-    const subTop = chartH * 0.78;
-    const subH = chartH * 0.19;
+    const priceH = chartH * 0.76;
+    const subTop = chartH * 0.80;
+    const subH = chartH * 0.18;
     const plotW = W - padRight;
     const stepX = plotW / bars.length;
 
     // 1. Alternating Day Background Shading
     let dayToggle = false;
     let lastDay = null;
-    ctx.font = '10px sans-serif';
+    ctx.font = '9px sans-serif';
     bars.forEach((b, i) => {
       const dayStr = b.t ? getDateStrEST(b.t) : '';
       if (dayStr !== lastDay) {
@@ -1061,7 +1075,7 @@
         lastDay = dayStr;
         if (i > 0 && dayStr) {
           ctx.fillStyle = '#787b86';
-          ctx.fillText(dayStr.slice(5), i * stepX + 3, 12);
+          ctx.fillText(dayStr.slice(5), i * stepX + 3, 11);
         }
       }
       if (dayToggle) {
@@ -1076,19 +1090,20 @@
     const minP = Math.min(...lows);
     const rangeP = maxP - minP || 0.01;
 
-    const yOf = p => 18 + ((maxP - p) / rangeP) * (priceH - 30);
-    const priceOfY = y => maxP - ((y - 18) / (priceH - 30)) * rangeP;
+    const yOf = p => 14 + ((maxP - p) / rangeP) * (priceH - 22);
+    const priceOfY = y => maxP - ((y - 14) / (priceH - 22)) * rangeP;
 
     // 2. Price Grid Lines
     ctx.strokeStyle = '#1e222d';
     ctx.lineWidth = 1;
-    ctx.font = '11px sans-serif';
-    for (let i = 0; i <= 4; i++) {
-      const p = minP + (rangeP * i) / 4;
+    ctx.font = '10px sans-serif';
+    const gridSteps = H < 220 ? 3 : 4;
+    for (let i = 0; i <= gridSteps; i++) {
+      const p = minP + (rangeP * i) / gridSteps;
       const y = yOf(p);
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
       ctx.fillStyle = '#787b86';
-      ctx.fillText(p.toFixed(2), plotW + 5, y + 4);
+      ctx.fillText(p.toFixed(2), plotW + 4, y + 3);
     }
 
     // 3. Shaded EMA 10 / EMA 20 Cloud ONLY (No EMA lines)
@@ -1099,7 +1114,7 @@
     for (let i = 1; i < bars.length; i++) {
       const x0 = (i - 0.5) * stepX;
       const x1 = (i + 0.5) * stepX;
-      ctx.fillStyle = ema10[i] >= ema20[i] ? 'rgba(38, 166, 154, 0.24)' : 'rgba(239, 83, 80, 0.24)';
+      ctx.fillStyle = ema10[i] >= ema20[i] ? 'rgba(38, 166, 154, 0.25)' : 'rgba(239, 83, 80, 0.25)';
       ctx.beginPath();
       ctx.moveTo(x0, yOf(ema10[i - 1]));
       ctx.lineTo(x1, yOf(ema10[i]));
@@ -1127,7 +1142,7 @@
       ctx.fillRect(x - candleW / 2, top, candleW, Math.max(1.5, bot - top));
     });
 
-    // 5. Advanced Drawings (Stock Chart)
+    // 5. Advanced Drawings (Stock Chart — No circled anchor dot)
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
     if (isStock) {
       const drawings = drawingsBySym[sym] || [];
@@ -1140,7 +1155,7 @@
             ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
             ctx.setLineDash([]);
             ctx.fillStyle = '#f59e0b';
-            ctx.fillText(d.p1.price.toFixed(2), plotW + 5, y + 4);
+            ctx.fillText(d.p1.price.toFixed(2), plotW + 4, y + 3);
           }
         } else if (d.type === 'trend' && d.p2) {
           const x1 = (d.p1.idx - startIdx + 0.5) * stepX;
@@ -1166,19 +1181,12 @@
               ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
               ctx.setLineDash([]);
               ctx.fillStyle = colors[idx];
-              ctx.font = '10px sans-serif';
+              ctx.font = '9px sans-serif';
               ctx.fillText(`${(lvl * 100).toFixed(1)}% (${pLvl.toFixed(2)})`, x1 + 4, y - 2);
             }
           });
         }
       });
-
-      if (pendingAnchor) {
-        const ax = (pendingAnchor.idx - startIdx + 0.5) * stepX;
-        const ay = yOf(pendingAnchor.price);
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.arc(ax, ay, 4, 0, Math.PI * 2); ctx.fill();
-      }
 
       // Bottom Pane: PVT
       let pvt = [0];
@@ -1218,13 +1226,13 @@
     const targetLabels = W < 420 ? 4 : 6;
     const labelStep = Math.max(1, Math.floor(bars.length / targetLabels));
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '10px sans-serif';
+    ctx.font = '9.5px sans-serif';
     ctx.textAlign = 'center';
     for (let i = 0; i < bars.length; i += labelStep) {
       if (!bars[i].t) continue;
       const x = (i + 0.5) * stepX;
-      if (x > 24 && x < plotW - 24) {
-        ctx.fillText(formatAxisTimeEST(bars[i].t, tf), x, chartH + 14);
+      if (x > 22 && x < plotW - 22) {
+        ctx.fillText(formatAxisTimeEST(bars[i].t, tf), x, chartH + 12);
       }
     }
     ctx.textAlign = 'left';
@@ -1248,22 +1256,22 @@
       if (cy <= priceH) {
         const hoverPrice = priceOfY(cy);
         ctx.fillStyle = '#2962ff';
-        ctx.fillRect(plotW, cy - 9, padRight, 18);
+        ctx.fillRect(plotW, cy - 8, padRight, 16);
         ctx.fillStyle = '#fff';
-        ctx.font = '11px sans-serif';
-        ctx.fillText(hoverPrice.toFixed(2), plotW + 4, cy + 4);
+        ctx.font = '10px sans-serif';
+        ctx.fillText(hoverPrice.toFixed(2), plotW + 3, cy + 3);
       }
 
       if (hoveredBar && hoveredBar.t) {
         const timePill = formatFullTimeEST(hoveredBar.t);
-        const pillW = 78;
+        const pillW = 74;
         const pillX = Math.max(0, Math.min(plotW - pillW, snapX - pillW / 2));
         ctx.fillStyle = '#2962ff';
-        ctx.fillRect(pillX, chartH + 2, pillW, 18);
+        ctx.fillRect(pillX, chartH + 1, pillW, 16);
         ctx.fillStyle = '#fff';
-        ctx.font = '10px sans-serif';
+        ctx.font = '9.5px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(timePill, pillX + pillW / 2, chartH + 14);
+        ctx.fillText(timePill, pillX + pillW / 2, chartH + 12);
         ctx.textAlign = 'left';
 
         const volStr = hoveredBar.v ? ` V:${hoveredBar.v.toLocaleString()}` : '';
