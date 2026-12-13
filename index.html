@@ -133,6 +133,7 @@
     .pill strong { color: #fff; margin-left: 3px; }
     .badge-bull { background: rgba(38, 166, 154, 0.2); color: #4dd0e1; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10.5px; }
     .badge-neutral { background: rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10.5px; }
+    .badge-bear { background: rgba(255, 0, 93, 0.2); color: #ff6b9d; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 10.5px; }
 
     .panel {
       background: var(--bg-panel);
@@ -302,6 +303,13 @@
     button.stock-sym { font-size: 16px; font-weight: 800; }
     button.rm-x { background: none; border: none; color: var(--text-muted); min-height: 32px; min-width: 32px; padding: 0 6px; font-size: 13px; }
     .wl-row { cursor: pointer; }
+    .trend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+    .trend-up { border-left: 3px solid var(--bull); }
+    .trend-dn { border-left: 3px solid var(--bear); }
+    .trend-chop { margin-top: 6px; }
+    .chop-row { display: flex; gap: 8px; align-items: center; font-size: 12px; border-bottom: 1px solid var(--bg-elevated); }
+    .chop-row button { min-width: 56px; }
+    @media (max-width: 860px) { .trend-grid { grid-template-columns: 1fr; } .trend-grid .table-wrap { max-height: none; } }
     :focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
     .scroll-strip { padding-right: 24px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
     @media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
@@ -341,6 +349,7 @@
 
 <nav class="tab-bar" role="tablist" aria-label="Terminal Sections">
   <button id="tab-btn-watchlist" class="tab-btn active" role="tab" aria-selected="true" aria-controls="watchlist-tab" tabindex="0" onclick="switchTab('watchlist-tab', this)">📋 Watchlist</button>
+  <button id="tab-btn-trend" class="tab-btn" role="tab" aria-selected="false" aria-controls="trend-tab" tabindex="-1" onclick="switchTab('trend-tab', this)">🧭 Trends</button>
   <button id="tab-btn-chart" class="tab-btn" role="tab" aria-selected="false" aria-controls="chart-tab" tabindex="-1" onclick="switchTab('chart-tab', this)">📈 Charts</button>
   <button id="tab-btn-spike" class="tab-btn" role="tab" aria-selected="false" aria-controls="spike-tab" tabindex="-1" onclick="switchTab('spike-tab', this)">🔥 Spikes</button>
 </nav>
@@ -392,6 +401,45 @@
     </div>
   </section>
 
+  <!-- TREND TAB: CLEAN BULL / BEAR, CHOP REMOVED -->
+  <section id="trend-tab" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-trend">
+    <div class="toolbar">
+      <div class="control-group">
+        <select id="tr-scope" aria-label="Symbols to scan" onchange="onTrendSetting()">
+          <option value="watch">My watchlist</option>
+          <option value="liquid">Watchlist + liquid names</option>
+        </select>
+        <select id="tr-tf" aria-label="Trend timeframe" onchange="onTrendSetting()">
+          <option value="5">5m (+15m flow)</option>
+          <option value="10">10m (+30m flow)</option>
+          <option value="15">15m (+45m flow)</option>
+        </select>
+        <select id="tr-mode" aria-label="Chop filter strictness" onchange="onTrendSetting()">
+          <option value="strict">Strict</option>
+          <option value="normal" selected>Normal</option>
+          <option value="loose">Loose</option>
+        </select>
+        <button class="btn-primary" onclick="scanTrends()">↻ Scan</button>
+      </div>
+      <span class="pill" id="tr-status" role="status" aria-live="polite">Not scanned yet</span>
+    </div>
+    <div class="trend-grid">
+      <div class="panel trend-up">
+        <h4><span class="bull">▲ Clear Bullish</span><span class="pill" id="tr-bull-count">0</span></h4>
+        <div class="table-wrap" id="tr-bull"></div>
+      </div>
+      <div class="panel trend-dn">
+        <h4><span class="bear">▼ Clear Bearish</span><span class="pill" id="tr-bear-count">0</span></h4>
+        <div class="table-wrap" id="tr-bear"></div>
+      </div>
+    </div>
+    <details class="spike-settings trend-chop">
+      <summary>Left out as chop / no clear trend (<span id="tr-chop-count">0</span>)</summary>
+      <div class="panel" id="tr-chop"></div>
+    </details>
+    <div class="spike-note">A stock is listed only when flow signals (base and 3×), Supertrend, price vs EMA 200/220, stacked and sloping flow lines all agree, and price has not been whipping across the fast line. Uses completed candles only. Tap a symbol to open its chart.</div>
+  </section>
+
   <!-- TAB 2: DUAL STOCK & OPTION CHARTS -->
   <section id="chart-tab" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-chart">
     <div class="toolbar">
@@ -419,6 +467,8 @@
 
       <!-- Swipeable Drawing, Overlay & Zoom Tool Strip -->
       <div class="scroll-strip" role="toolbar" aria-label="Chart drawing and indicator tools">
+        <button id="tc-toggle" class="btn-toggle active" aria-pressed="true" onclick="toggleTrendColor(this)" title="Colour candles by trend: cyan bullish, pink bearish, gray chop">🎨 Trend Candles</button>
+        <button id="al-toggle" class="btn-toggle active" aria-pressed="true" onclick="toggleAutoLines(this)" title="Automatic support and resistance trend lines">📐 Auto Trend</button>
         <button class="btn-tool active" data-tool="cursor" aria-pressed="true" onclick="setDrawTool('cursor', this)">✚ Pan</button>
         <button class="btn-tool" data-tool="hline" aria-pressed="false" onclick="setDrawTool('hline', this)">― H-Line</button>
         <button class="btn-tool" data-tool="trend" aria-pressed="false" onclick="setDrawTool('trend', this)">╱ Trend</button>
@@ -704,6 +754,7 @@
       if (stockBars.length === 0) loadDualCharts();
       else renderAllCharts();
     }
+    if (tabId === 'trend-tab' && Date.now() - trLastScan > 60000) scanTrends();
     if (tabId === 'spike-tab' && !spikeTimer && !spikeBusy && Object.keys(spikeStocks).length === 0 && getHeaders()['APCA-API-KEY-ID']) {
       onSpikeScanClick();
     }
@@ -1132,6 +1183,200 @@
     }
   }
 
+  /* ================= TREND TAB: CLEAN BULL / BEAR, CHOP REMOVED ================= */
+  const TR_LIQUID = ['SPY','QQQ','IWM','DIA','SMH','XLF','XLE','NVDA','TSLA','AAPL','AMD','META','MSFT','AMZN','GOOGL','NFLX','AVGO','PLTR','MU','INTC',
+    'SMCI','ARM','TSM','QCOM','ORCL','CRM','ADBE','NOW','SHOP','UBER','COIN','MSTR','HOOD','SOFI','PYPL','JPM','BAC','GS','V','MA',
+    'XOM','CVX','OXY','UNH','LLY','PFE','MRNA','WMT','COST','HD','NKE','DIS','BA','CAT','GE','F','GM','RIVN','BABA','CRWD'];
+  // sep / slope are in ATRs; hold = share of last 24 closes on the trend side of the fast line; cross = fast-line crosses in last 36 bars
+  const TR_MODES = {
+    strict: { sep: 1.0,  slope: 1.0, hold: 0.85, cross: 1 },
+    normal: { sep: 0.5,  slope: 0.5, hold: 0.75, cross: 2 },
+    loose:  { sep: 0.25, slope: 0.2, hold: 0.65, cross: 4 }
+  };
+  const TR_MIN_BARS = 400;
+  let trBusy = false, trAgain = false, trLastScan = 0;
+
+  function trendContext(bars, mode) {
+    const n = bars.length;
+    const cfg = TR_MODES[mode] || TR_MODES.normal;
+    const close = bars.map(b => b.c);
+    const tr = bars.map((b, i) => {
+      const pc = i === 0 ? b.c : bars[i - 1].c;
+      return Math.max(b.h - b.l, Math.abs(b.h - pc), Math.abs(b.l - pc));
+    });
+    const rawMF = bars.map(b => (((b.c - b.l) - (b.h - b.c)) / (b.h - b.l + 0.0000001)) * (b.v || 0));
+    const absMF = rawMF.map(Math.abs);
+
+    // Flow basis + adaptive-band signal, same as the indicator (mult 1 = chart TF, 3 = higher TF)
+    const flow = mult => {
+      const basis = emaSeries(emaSeries(close, FB.len * mult), FB.basisSmooth * mult);
+      const num = smaSeries(rawMF, FB.mfLen * mult), den = smaSeries(absMF, FB.mfLen * mult);
+      const mf = emaSeries(num.map((v, i) => v / (den[i] + 0.000000001)), FB.mfSmooth * mult);
+      const atr = emaSeries(tr, FB.atrLen * mult * 2 - 1);
+      const sig = new Array(n);
+      let cur = 0, pu = NaN, pl = NaN;
+      for (let i = 0; i < n; i++) {
+        const a = Math.abs(mf[i]);
+        const str = Math.min(1, Math.max(0, a * (1 + (FB.mfPower - 1) * (a - 1))));
+        const k = FB.minMult + (FB.maxMult - FB.minMult) * str;
+        const up = basis[i] + atr[i] * k, lo = basis[i] - atr[i] * k;
+        // seed on the first bar where the bands exist
+        if (cur === 0) { if (!Number.isNaN(up)) cur = close[i] >= basis[i] ? 1 : -1; }
+        else if (close[i] > up && close[i - 1] <= pu) cur = 1;
+        else if (close[i] < lo && close[i - 1] >= pl) cur = -1;
+        sig[i] = cur; pu = up; pl = lo;
+      }
+      return { basis, sig, atr };
+    };
+    const f = flow(1), h = flow(3);
+    const e200 = emaSeries(close, 200), e220 = emaSeries(close, 220);
+
+    // Supertrend cloud (length 20, factor 2.5), same formula as the indicator
+    const stAtr = emaSeries(tr, 39);
+    const stDir = new Array(n), stLine = new Array(n);
+    let st = 1;
+    for (let i = 0; i < n; i++) {
+      let hi = -Infinity, lo = Infinity;
+      for (let j = Math.max(0, i - 19); j <= i; j++) { hi = Math.max(hi, bars[j].h); lo = Math.min(lo, bars[j].l); }
+      const upB = lo + 2.5 * stAtr[i], dnB = hi - 2.5 * stAtr[i];
+      st = close[i] > upB ? 1 : close[i] < dnB ? -1 : st;
+      stDir[i] = st;
+      stLine[i] = st === 1 ? dnB : upB;
+    }
+
+    // Evaluate one bar in the direction d; returns the first failed rule, or the measurements
+    const check = (i, d) => {
+      const fast = f.basis[i], slow = h.basis[i], atr = f.atr[i];
+      if (!(atr > 0)) return { why: 'no price movement' };
+      if (f.sig[i] !== d || h.sig[i] !== d) return { why: 'flow signals disagree' };
+      if (stDir[i] !== d || d * (stLine[i] - fast) <= 0 || d * (close[i] - stLine[i]) <= 0) return { why: 'Supertrend not aligned' };
+      if (d * (close[i] - fast) <= 0 || d * (close[i] - slow) <= 0) return { why: 'price inside the flow lines' };
+      const edge = d > 0 ? Math.max(e200[i], e220[i]) : Math.min(e200[i], e220[i]);
+      if (d * (close[i] - edge) <= 0) return { why: 'wrong side of EMA 200/220' };
+      const sep = d * (fast - slow) / atr;
+      if (sep < cfg.sep) return { why: 'flow lines tangled' };
+      const slope = Math.min(d * (fast - f.basis[i - 12]), d * (slow - h.basis[i - 12])) / atr;
+      if (slope < cfg.slope) return { why: 'flow lines flat' };
+      let held = 0, cross = 0;
+      for (let j = i - 23; j <= i; j++) if (d * (close[j] - f.basis[j]) > 0) held++;
+      for (let j = i - 35; j <= i; j++) if ((close[j] > f.basis[j]) !== (close[j - 1] > f.basis[j - 1])) cross++;
+      const hold = held / 24;
+      if (hold < cfg.hold || cross > cfg.cross) return { why: 'whipsawing around fast line' };
+      return { sep, slope, hold, cross };
+    };
+
+    return { check, f, close };
+  }
+
+  function trendAnalyze(bars, mode) {
+    const n = bars.length;
+    if (n < TR_MIN_BARS) return null;
+    const { check, f, close } = trendContext(bars, mode);
+    const L = n - 1, dir = f.sig[L];
+    const now = check(L, dir);
+    if (now.why) return { dir: 0, why: now.why };
+    let age = 1;
+    while (age < 200 && !check(L - age, dir).why) age++;
+    const score = Math.round(35 * Math.min(1, now.sep / 2) + 35 * Math.min(1, now.slope / 2.5) + 30 * now.hold - 3 * now.cross);
+    // Distance from the fast line: large = stretched, poor place to chase
+    const ext = dir * (close[L] - f.basis[L]) / f.atr[L];
+    return { dir, score: Math.max(0, Math.min(100, score)), age, ext, price: close[L] };
+  }
+
+  function aggregate10(bars5) {
+    const out = [];
+    for (const b of bars5) {
+      const t = Math.floor(Date.parse(b.t) / 600000) * 600000;
+      const last = out[out.length - 1];
+      if (last && last.ms === t) {
+        last.h = Math.max(last.h, b.h); last.l = Math.min(last.l, b.l); last.c = b.c; last.v += b.v || 0;
+      } else out.push({ ms: t, t: new Date(t).toISOString(), o: b.o, h: b.h, l: b.l, c: b.c, v: b.v || 0 });
+    }
+    return out;
+  }
+
+  function onTrendSetting() {
+    ['scope', 'tf', 'mode'].forEach(k => localStorage.setItem('cytoswing_tr_' + k, document.getElementById('tr-' + k).value));
+    scanTrends();
+  }
+
+  function trendTable(rows, cls) {
+    if (!rows.length) return '<div class="muted">None right now.</div>';
+    return `<table><thead><tr><th>Symbol</th><th>Day %</th><th title="0-100: line spacing, slope and how well price holds">Score</th><th title="How long it has stayed clean">For</th><th title="Distance from the fast flow line in ATRs">Stretch</th></tr></thead><tbody>` +
+      rows.map(r => `<tr class="wl-row" onclick="openTrend('${r.sym}')">
+        <td><button class="link-btn ${cls}" onclick="event.stopPropagation(); openTrend('${r.sym}')" aria-label="Open ${r.sym} chart">${r.sym}</button></td>
+        <td class="${r.chg === null ? 'dim' : r.chg >= 0 ? 'bull' : 'bear'}">${r.chg === null ? '—' : (r.chg >= 0 ? '+' : '') + r.chg.toFixed(2) + '%'}</td>
+        <td><strong>${r.score}</strong></td>
+        <td class="dim">${r.age >= 200 ? '>' : ''}${ageTxt(r.age * r.tf)}</td>
+        <td class="${r.ext > 3 ? 'warn' : 'dim'}">${r.ext.toFixed(1)}${r.ext > 3 ? ' ⚠' : ''}</td>
+      </tr>`).join('') + '</tbody></table>';
+  }
+
+  function openTrend(sym) {
+    const sel = document.getElementById('chart-tf');
+    const want = document.getElementById('tr-tf').value + 'Min';
+    if (sel && Array.from(sel.options).some(o => o.value === want)) sel.value = want;
+    openInChart(sym);
+  }
+
+  async function scanTrends() {
+    const status = document.getElementById('tr-status');
+    if (!getHeaders()['APCA-API-KEY-ID']) { status.textContent = 'Add your Alpaca keys (🔑) first'; return; }
+    if (trBusy) { trAgain = true; return; }
+    trBusy = true;
+    const scope = document.getElementById('tr-scope').value;
+    const tf = parseInt(document.getElementById('tr-tf').value, 10);
+    const mode = document.getElementById('tr-mode').value;
+    const syms = scope === 'liquid' ? Array.from(new Set([...watchlist, ...TR_LIQUID])) : watchlist.slice();
+    const bull = [], bear = [], chop = [];
+    try {
+      for (let i = 0; i < syms.length; i += 8) {
+        status.textContent = `Scanning ${Math.min(i + 8, syms.length)}/${syms.length}…`;
+        const chunk = syms.slice(i, i + 8), list = chunk.join(',');
+        const [snaps, raw] = await Promise.all([
+          fetchJSON(`https://data.alpaca.markets/v2/stocks/snapshots?symbols=${list}&feed=iex`),
+          fetchBarsMulti(list, tf === 15 ? '15Min' : '5Min', tf === 5 ? 16 : tf === 10 ? 28 : 40)
+        ]);
+        chunk.forEach(sym => {
+          let bars = raw[sym] || [];
+          if (tf === 10) bars = aggregate10(bars);
+          const r = trendAnalyze(closedBars(bars, tf), mode);
+          if (!r) { chop.push({ sym, why: 'not enough bar history' }); return; }
+          if (!r.dir) { chop.push({ sym, why: r.why }); return; }
+          const price = snaps[sym]?.latestTrade?.p, prev = snaps[sym]?.prevDailyBar?.c;
+          const row = { ...r, sym, tf, chg: price && prev ? (price - prev) / prev * 100 : null };
+          (r.dir > 0 ? bull : bear).push(row);
+        });
+      }
+      const byScore = (a, b) => b.score - a.score || a.sym.localeCompare(b.sym);
+      bull.sort(byScore); bear.sort(byScore);
+      document.getElementById('tr-bull').innerHTML = trendTable(bull, 'bull');
+      document.getElementById('tr-bear').innerHTML = trendTable(bear, 'bear');
+      document.getElementById('tr-bull-count').textContent = bull.length;
+      document.getElementById('tr-bear-count').textContent = bear.length;
+      document.getElementById('tr-chop-count').textContent = chop.length;
+      document.getElementById('tr-chop').innerHTML = chop.map(c =>
+        `<div class="chop-row"><button class="link-btn" onclick="openTrend('${c.sym}')">${c.sym}</button><span class="dim">${c.why}</span></div>`).join('') || '<div class="muted">Nothing left out.</div>';
+      trLastScan = Date.now();
+      status.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (err) {
+      status.textContent = 'Scan failed: ' + err.message;
+    } finally {
+      trBusy = false;
+      if (trAgain) { trAgain = false; scanTrends(); }
+    }
+  }
+
+  (function initTrendControls() {
+    ['scope', 'tf', 'mode'].forEach(k => {
+      const v = localStorage.getItem('cytoswing_tr_' + k), el = document.getElementById('tr-' + k);
+      if (v && el.querySelector(`option[value="${v}"]`)) el.value = v;
+    });
+    setInterval(() => {
+      if (!document.hidden && document.getElementById('trend-tab').classList.contains('active')) scanTrends();
+    }, 120000);
+  })();
+
   /* ================= TAB 2: DUAL CHARTS & LIQUID DIRECTIONAL OPTION FILTER ================= */
   async function loadDualCharts(preselectOcc = null, autoResolveExp = true) {
     if (chartAbortController) chartAbortController.abort();
@@ -1156,6 +1401,13 @@
     const e10 = calcEMA(closes, 10).pop();
     const e20 = calcEMA(closes, 20).pop();
     const cloudBull = e10 > e20;
+    const states = trendStates(bars);
+    if (states) {
+      const d = states[states.length - 1];
+      badge.className = d === 1 ? 'badge-bull' : d === -1 ? 'badge-bear' : 'badge-neutral';
+      badge.textContent = d === 1 ? 'CLEAN BULL ▲' : d === -1 ? 'CLEAN BEAR ▼' : 'CHOP ◆';
+      return;
+    }
 
     if (fb) {
       badge.className = fb.bull ? 'badge-bull' : 'badge-neutral';
@@ -1172,10 +1424,10 @@
     if (!headers['APCA-API-KEY-ID']) return;
 
     document.getElementById('stock-chart-title').textContent = `${sym} (${tf})`;
-    const daysBack = tf === '1Day' ? 240 : 12;
+    const daysBack = { '5Min': 16, '15Min': 40, '1Hour': 150, '1Day': 1100 }[tf] || 16;
     const start = new Date(Date.now() - daysBack * 86400000).toISOString();
 
-    const barsUrl = `https://data.alpaca.markets/v2/stocks/${sym}/bars?timeframe=${tf}&start=${start}&sort=desc&limit=350&feed=iex`;
+    const barsUrl = `https://data.alpaca.markets/v2/stocks/${sym}/bars?timeframe=${tf}&start=${start}&sort=desc&limit=1000&feed=iex`;
     const snapUrl = `https://data.alpaca.markets/v2/stocks/${sym}/snapshot?feed=iex`;
 
     const [barRes, snapRes] = await Promise.all([
@@ -1481,6 +1733,104 @@
     if (atrBtn) { atrBtn.classList.toggle('active', showATRLevels); atrBtn.setAttribute('aria-pressed', String(showATRLevels)); }
   })();
 
+  /* ---- Trend-coloured candles ---- */
+  const TC = { 1: '#00C8FF', '-1': '#FF005D', 0: '#787b86' };
+  const TC_MIN_BARS = 150;
+  let showTrendColor = localStorage.getItem('cytoswing_show_tc') !== '0';
+  let showAutoLines = localStorage.getItem('cytoswing_show_al') !== '0';
+
+  function syncToggle(id, on) {
+    const b = document.getElementById(id);
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
+  function toggleTrendColor() {
+    showTrendColor = !showTrendColor;
+    localStorage.setItem('cytoswing_show_tc', showTrendColor ? '1' : '0');
+    syncToggle('tc-toggle', showTrendColor);
+    renderAllCharts();
+  }
+  function toggleAutoLines() {
+    showAutoLines = !showAutoLines;
+    localStorage.setItem('cytoswing_show_al', showAutoLines ? '1' : '0');
+    syncToggle('al-toggle', showAutoLines);
+    renderAllCharts();
+  }
+  syncToggle('tc-toggle', showTrendColor);
+  syncToggle('al-toggle', showAutoLines);
+
+  // Per-bar state: 1 clean bull, -1 clean bear, 0 chop. null = not enough history.
+  function trendStates(bars) {
+    const n = bars.length;
+    if (n < TC_MIN_BARS) return null;
+    const mode = document.getElementById('tr-mode').value;
+    const key = mode + ':' + n + ':' + bars[n - 1].c + ':' + bars[n - 1].t;
+    if (bars._tc && bars._tc.key === key) return bars._tc.out;
+    const { check, f } = trendContext(bars, mode);
+    const out = new Array(n).fill(0);
+    for (let i = 40; i < n; i++) {
+      const d = f.sig[i];
+      if (d && !check(i, d).why) out[i] = d;
+    }
+    bars._tc = { key, out };
+    return out;
+  }
+
+  /* ---- Auto trend lines from swing highs / lows ---- */
+  function autoTrendLines(bars) {
+    const n = bars.length;
+    if (n < 40) return [];
+    const key = n + ':' + bars[n - 1].c + ':' + bars[n - 1].t;
+    if (bars._al && bars._al.key === key) return bars._al.out;
+    const from = Math.max(0, n - 160), K = 4;
+    let atr = 0;
+    for (let i = from; i < n; i++) atr += bars[i].h - bars[i].l;
+    atr = atr / (n - from) || 0.01;
+
+    const find = side => { // +1 resistance (highs), -1 support (lows)
+      const px = b => side > 0 ? b.h : b.l;
+      const piv = [];
+      for (let i = from + K; i < n - K; i++) {
+        let ok = true;
+        for (let j = i - K; j <= i + K && ok; j++) if (side * (px(bars[j]) - px(bars[i])) > 0) ok = false;
+        if (ok && (!piv.length || i - piv[piv.length - 1] > K)) piv.push(i);
+      }
+      let best = null;
+      for (let a = 0; a < piv.length; a++) {
+        for (let b = a + 1; b < piv.length; b++) {
+          const i = piv[a], j = piv[b];
+          if (j - i < 10) continue;
+          const slope = (px(bars[j]) - px(bars[i])) / (j - i);
+          const at = x => px(bars[i]) + slope * (x - i);
+          let broken = false;
+          // a close through the line before the last 3 bars invalidates it
+          for (let x = i + 1; x < n - 3 && !broken; x++) if (side * (bars[x].c - at(x)) > 0.25 * atr) broken = true;
+          if (broken) continue;
+          // skip lines that have drifted far from current price
+          if (Math.abs(at(n - 1) - bars[n - 1].c) > 14 * atr) continue;
+          const touches = piv.filter(p => p >= i && Math.abs(px(bars[p]) - at(p)) <= 0.35 * atr).length;
+          const score = touches * 10 + ((j - from) / (n - from)) * 15 + Math.min(j - i, 80) / 10;
+          if (!best || score > best.score) best = { i, j, slope, p: px(bars[i]), side, score, touches, brk: side * (bars[n - 1].c - at(n - 1)) > 0 };
+        }
+      }
+      return best;
+    };
+    const out = [find(1), find(-1)].filter(Boolean);
+    bars._al = { key, out };
+    return out;
+  }
+
+  // Drawings are anchored by candle time, so they stay put as new bars arrive
+  function drawIdx(pt, bars) {
+    if (pt.t) {
+      const ts = Date.parse(pt.t);
+      let lo = 0, hi = bars.length - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (Date.parse(bars[m].t) < ts) lo = m + 1; else hi = m; }
+      return lo;
+    }
+    return pt.idx + Math.max(0, bars.length - 350); // drawings saved before this change
+  }
+
   let _renderRaf = 0;
   function scheduleRender() {
     if (_renderRaf) return;
@@ -1603,11 +1953,13 @@
 
     // 4. Candlesticks
     const candleW = Math.max(2, stepX * 0.64);
+    const states = showTrendColor ? trendStates(allBars) : null;
     bars.forEach((b, i) => {
       const x = (i + 0.5) * stepX;
       const isUp = b.c >= b.o;
-      ctx.strokeStyle = isUp ? '#26a69a' : '#ef5350';
-      ctx.fillStyle = isUp ? '#26a69a' : '#ef5350';
+      const col = states ? TC[states[startIdx + i]] : (isUp ? '#26a69a' : '#ef5350');
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
 
       ctx.beginPath();
       ctx.moveTo(x, yOf(b.h));
@@ -1616,7 +1968,15 @@
 
       const top = yOf(Math.max(b.o, b.c));
       const bot = yOf(Math.min(b.o, b.c));
-      ctx.fillRect(x - candleW / 2, top, candleW, Math.max(1.5, bot - top));
+      const bodyH = Math.max(1.5, bot - top);
+      // with trend colours on, up candles are hollow and down candles solid
+      if (states && isUp && candleW >= 4 && bodyH > 2) {
+        ctx.fillStyle = '#131722';
+        ctx.fillRect(x - candleW / 2, top, candleW, bodyH);
+        ctx.strokeRect(x - candleW / 2 + 0.5, top + 0.5, candleW - 1, bodyH - 1);
+      } else {
+        ctx.fillRect(x - candleW / 2, top, candleW, bodyH);
+      }
     });
 
     // 4b. Flow Basis overlay + 1:2 ATR Risk/Reward Projection from Latest Flip
@@ -1698,6 +2058,29 @@
       }
     }
 
+    // 4d. Auto trend lines
+    if (isStock && showAutoLines) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, plotW, priceH); ctx.clip();
+      autoTrendLines(allBars).forEach(l => {
+        const at = x => l.p + l.slope * (x - l.i);
+        const xOf = g => (g - startIdx + 0.5) * stepX;
+        const color = l.side > 0 ? '#f59e0b' : '#a3e635';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(xOf(l.i), yOf(at(l.i))); ctx.lineTo(plotW, yOf(at(startIdx - 0.5 + plotW / stepX))); ctx.stroke();
+        const last = allBars.length - 1;
+        ctx.fillStyle = color;
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${l.side > 0 ? 'Res' : 'Sup'} ${at(last).toFixed(2)}${l.brk ? (l.side > 0 ? ' BREAK ▲' : ' BREAK ▼') : ''}`,
+          plotW - 3, Math.max(10, Math.min(priceH - 3, yOf(at(last)) - 4)));
+        ctx.textAlign = 'left';
+      });
+      ctx.restore();
+      ctx.lineWidth = 1;
+    }
+
     // 5. User Drawings (Stock Chart) or Volume Sub-Pane (Option Chart)
     const sym = document.getElementById('chart-symbol').value.trim().toUpperCase();
     if (isStock) {
@@ -1714,17 +2097,17 @@
             ctx.fillText(d.p1.price.toFixed(2), plotW + 4, y + 3);
           }
         } else if (d.type === 'trend' && d.p2) {
-          const x1 = (d.p1.idx - startIdx + 0.5) * stepX;
+          const x1 = (drawIdx(d.p1, allBars) - startIdx + 0.5) * stepX;
           const y1 = yOf(d.p1.price);
-          const x2 = (d.p2.idx - startIdx + 0.5) * stepX;
+          const x2 = (drawIdx(d.p2, allBars) - startIdx + 0.5) * stepX;
           const y2 = yOf(d.p2.price);
           ctx.strokeStyle = '#38bdf8';
           ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
           ctx.lineWidth = 1;
         } else if (d.type === 'fib' && d.p2) {
-          const x1 = Math.max(0, (Math.min(d.p1.idx, d.p2.idx) - startIdx) * stepX);
-          const x2 = Math.min(plotW, (Math.max(d.p1.idx, d.p2.idx) - startIdx + 1) * stepX);
+          const x1 = Math.max(0, (Math.min(drawIdx(d.p1, allBars), drawIdx(d.p2, allBars)) - startIdx) * stepX);
+          const x2 = Math.min(plotW, (Math.max(drawIdx(d.p1, allBars), drawIdx(d.p2, allBars)) - startIdx + 1) * stepX);
           const diff = d.p2.price - d.p1.price;
           const levels = [0, 0.382, 0.5, 0.618, 1];
           const colors = ['#94a3b8', '#26a69a', '#f59e0b', '#60a5fa', '#94a3b8'];
@@ -1866,14 +2249,14 @@
       if (!drawingsBySym[sym]) drawingsBySym[sym] = [];
 
       if (activeTool === 'hline') {
-        drawingsBySym[sym].push({ type: 'hline', p1: { idx: globalIdx, price } });
+        drawingsBySym[sym].push({ type: 'hline', p1: { idx: globalIdx, t: meta.bars[globalIdx - meta.startIdx]?.t, price } });
         localStorage.setItem('cytoswing_drawings_v2', JSON.stringify(drawingsBySym));
         renderAllCharts();
       } else if (activeTool === 'trend' || activeTool === 'fib') {
         if (!pendingAnchor) {
-          pendingAnchor = { idx: globalIdx, price };
+          pendingAnchor = { idx: globalIdx, t: meta.bars[globalIdx - meta.startIdx]?.t, price };
         } else {
-          drawingsBySym[sym].push({ type: activeTool, p1: pendingAnchor, p2: { idx: globalIdx, price } });
+          drawingsBySym[sym].push({ type: activeTool, p1: pendingAnchor, p2: { idx: globalIdx, t: meta.bars[globalIdx - meta.startIdx]?.t, price } });
           pendingAnchor = null;
           localStorage.setItem('cytoswing_drawings_v2', JSON.stringify(drawingsBySym));
         }
